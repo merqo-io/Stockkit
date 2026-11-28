@@ -109,6 +109,11 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
+`@merqo/ui` is pinned at v0.63.0. The theme defines `--warning`, `--gold` and
+`--gold-foreground` (light and dark) for the shared `Badge` variants, and the
+unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
+local `src/components/ui/`.
+
 `@merqo/ui` bumped to v0.27.0 (2026-09-15), which adds `DashboardTours` — a
 route-matched multi-tour router for kits with more than one dashboard-page
 tour (qkit's first consumer); purely additive, this kit's own `DashboardTour`

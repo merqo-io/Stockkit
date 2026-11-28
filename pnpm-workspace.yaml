@@ -8,7 +8,7 @@ blockExoticSubdeps: true
 # Explicitly allowlist packages permitted to run install-time build scripts.
 # pnpm 11 blocks all install scripts by default; add native packages here as needed.
 allowBuilds:
-  '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/eaec999a51442ccab9ef0ad2f9fa89a7bf6dffaa': true
+  '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/13c3d3f9d54b20c1615dfba5fe7222b3f47f2a2d': true
   'unrs-resolver@1.12.2': true
   sharp: false
 
