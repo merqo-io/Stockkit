@@ -1,369 +1,168 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { PasswordRequirementsTip } from '@/components/password-requirements-tip';
 import { BrandText } from '@/components/widgets';
-import { navigatingAway, useAsyncAction } from '@/hooks';
+import { navigatingAway } from '@/hooks';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
-import { loginSchema, vendorSchema, type LoginInput } from '@/lib/schemas';
+import { vendorSchema } from '@/lib/schemas';
 import { createClient } from '@/lib/supabase/client';
 import {
-  AsyncSubmitButton,
   authErrorMessage,
-  ElevatedCard,
-  FORM_ERROR_CLASS,
+  AuthShell,
   FORM_LABEL_CLASS,
+  LoginForm as SharedLoginForm,
+  type LoginCredentials,
+  type LoginMode,
 } from '@merqo/ui';
-import { Button, Input, Label } from '@merqo/ui/primitives';
+import { Input, Label } from '@merqo/ui/primitives';
 
-import { GoogleMark } from '@merqo/ui';
 import { completeSignup } from './actions';
 
-type Mode = 'signin' | 'signup';
-
 const GENERIC_ERROR = 'Something went wrong. Try again.';
+const LINK_ERROR = 'That link is invalid or has expired. Request a new one.';
 
-function ExpiredLinkNotice() {
-  const searchParams = useSearchParams();
-  if (searchParams.get('error') !== 'link') return null;
-  return (
-    <p role="alert" className={`${FORM_ERROR_CLASS} mt-4`}>
-      That link is invalid or has expired. Request a new one.
-    </p>
-  );
-}
-
-type Sent = { email: string; kind: 'signup' | 'reset' };
-
-function SentNotice({ sent, onBack }: { sent: Sent; onBack: () => void }) {
-  const isReset = sent.kind === 'reset';
-  return (
-    <main className="flex min-h-screen items-center justify-center p-5">
-      <div className="w-full max-w-md text-center">
-        <ElevatedCard className="px-7 py-10">
-          <Link
-            href={PAGE_ROUTES.HOME}
-            className="font-display text-2xl font-semibold tracking-tight"
-          >
-            <BrandText />
-          </Link>
-          <h1 className="mt-6 text-3xl leading-tight font-semibold">Check your email</h1>
-          <p className="text-muted-foreground mt-3 text-sm">
-            {isReset ? (
-              <>
-                We sent a password reset link to{' '}
-                <span className="text-foreground font-medium">{sent.email}</span>. Open it to choose
-                a new password.
-              </>
-            ) : (
-              <>
-                We sent a confirmation link to{' '}
-                <span className="text-foreground font-medium">{sent.email}</span>. Click it to
-                activate your account, then sign in.
-              </>
-            )}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-7 w-full rounded-xl"
-            onClick={onBack}
-          >
-            Back to sign in
-          </Button>
-        </ElevatedCard>
-      </div>
-    </main>
-  );
-}
-
-function PasswordLabelRow({
-  isSignin,
-  loading,
-  onForgot,
-}: {
-  isSignin: boolean;
-  loading: boolean;
-  onForgot: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-1">
-        <Label htmlFor="password" className={FORM_LABEL_CLASS}>
-          Password
-        </Label>
-        {!isSignin && <PasswordRequirementsTip />}
-      </div>
-      {isSignin && (
-        <button
-          type="button"
-          onClick={onForgot}
-          disabled={loading}
-          className="text-primary text-xs font-semibold underline-offset-4 hover:underline disabled:opacity-50"
-        >
-          Forgot password?
-        </button>
-      )}
-    </div>
-  );
+// Callbacks return final vendor copy or `{ error }`, and a thrown rejection
+// (a raw network failure) becomes the generic line, so provider text never
+// reaches the page.
+async function guarded<T>(run: () => Promise<T>): Promise<T | string> {
+  try {
+    return await run();
+  } catch {
+    return GENERIC_ERROR;
+  }
 }
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
-  const [mode, setMode] = useState<Mode>(
+  const [mode, setMode] = useState<LoginMode>(
     searchParams.get('mode') === 'signup' ? 'signup' : 'signin'
   );
   const [businessName, setBusinessName] = useState('');
-  const [businessNameError, setBusinessNameError] = useState<string | null>(null);
-  const { pending: loading, run } = useAsyncAction();
-  const [sent, setSent] = useState<Sent | null>(null);
-
-  const {
-    register,
-    handleSubmit,
-    getValues,
-    formState: { errors },
-  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
-
-  function signInWithGoogle() {
-    return run(async () => {
-      try {
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
-            queryParams: { hl: 'en' },
-          },
-        });
-        if (error) toast.error(authErrorMessage(error, 'oauth'));
-      } catch {
-        toast.error(GENERIC_ERROR);
-      }
-    });
-  }
-
-  function onSubmit(data: LoginInput) {
-    if (mode === 'signup') {
-      const parsedName = vendorSchema.safeParse({ name: businessName });
-      if (!parsedName.success) {
-        setBusinessNameError(parsedName.error.issues[0]?.message ?? 'Enter your business name');
-        return;
-      }
-    }
-    setBusinessNameError(null);
-
-    return run(async () => {
-      try {
-        if (mode === 'signup') {
-          // Land the confirmation-email link back on stockkit — the shared
-          // Supabase project's Site URL may point at another kit, so without
-          // this the confirm link would bounce the vendor to the wrong app.
-          const { data: result, error } = await supabase.auth.signUp({
-            ...data,
-            options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-          });
-          if (error) {
-            toast.error(authErrorMessage(error, 'signup'));
-            return;
-          }
-          if (!result.session) {
-            setSent({ email: data.email, kind: 'signup' });
-            return;
-          }
-          const signupResult = await completeSignup(businessName);
-          if (!signupResult.success) toast.error(signupResult.error);
-          router.push(PAGE_ROUTES.DASHBOARD);
-          router.refresh();
-          await navigatingAway();
-          return;
-        }
-
-        const { error } = await supabase.auth.signInWithPassword(data);
-        if (error) {
-          toast.error(authErrorMessage(error, 'signin'));
-          return;
-        }
-        router.push(PAGE_ROUTES.DASHBOARD);
-        router.refresh();
-        await navigatingAway();
-      } catch {
-        toast.error(GENERIC_ERROR);
-      }
-    });
-  }
-
-  function sendReset() {
-    const email = getValues('email');
-    const parsed = loginSchema.shape.email.safeParse(email);
-    if (!parsed.success) {
-      toast.error('Enter your email first');
-      return;
-    }
-    return run(async () => {
-      try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=${PAGE_ROUTES.RESET_PASSWORD}`,
-        });
-        if (error) {
-          toast.error(authErrorMessage(error, 'reset'));
-          return;
-        }
-        setSent({ email, kind: 'reset' });
-      } catch {
-        toast.error(GENERIC_ERROR);
-      }
-    });
-  }
-
   const isSignin = mode === 'signin';
 
-  if (sent) {
-    return (
-      <SentNotice
-        sent={sent}
-        onBack={() => {
-          setSent(null);
-          setMode('signin');
-        }}
-      />
-    );
+  function goToDashboard() {
+    router.push(PAGE_ROUTES.DASHBOARD);
+    router.refresh();
+    return navigatingAway();
   }
+
+  const signIn = ({ email, password }: LoginCredentials) =>
+    guarded(async () => {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { error };
+      await goToDashboard();
+    });
+
+  const signUp = ({ email, password }: LoginCredentials) =>
+    guarded(async () => {
+      const parsedName = vendorSchema.safeParse({ name: businessName });
+      if (!parsedName.success) {
+        return parsedName.error.issues[0]?.message ?? 'Enter your business name';
+      }
+      const supabase = createClient();
+      // Land the confirmation-email link back on stockkit: the shared
+      // Supabase project's Site URL may point at another kit, so without
+      // this the confirm link would bounce the vendor to the wrong app.
+      const { data: result, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) return { error };
+      if (!result.session) return { confirmEmail: email };
+      const signupResult = await completeSignup(businessName);
+      if (!signupResult.success) toast.error(signupResult.error);
+      await goToDashboard();
+    });
+
+  const google = () =>
+    guarded(async () => {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: { hl: 'en' },
+        },
+      });
+      if (error) return { error };
+    });
+
+  const forgotPassword = (email: string) =>
+    guarded(async () => {
+      const supabase = createClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/callback?next=${PAGE_ROUTES.RESET_PASSWORD}`,
+      });
+      if (error) return { error };
+      return {
+        notice: `We sent a password reset link to ${email}. Open it to choose a new password.`,
+      };
+    });
 
   return (
     <main className="flex min-h-screen items-center justify-center p-5">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
+      <AuthShell
+        wordmark={
           <Link
             href={PAGE_ROUTES.HOME}
             className="font-display text-3xl font-semibold tracking-tight"
           >
             <BrandText />
           </Link>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Track stock in and out, and know your costs.
-          </p>
-        </div>
-
-        <ElevatedCard>
-          <div className="px-7 pt-9 pb-8">
-            <h1 className="text-3xl leading-tight font-semibold">
-              {isSignin ? 'Welcome back' : 'Create your account'}
-            </h1>
-            <p className="text-muted-foreground mt-1.5 text-sm">
-              {isSignin
-                ? 'Sign in to your vendor dashboard.'
-                : 'Create an account to start tracking stock.'}
-            </p>
-            <ExpiredLinkNotice />
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={signInWithGoogle}
-              disabled={loading}
-              className="mt-7 h-12 w-full gap-2.5 rounded-xl text-[0.95rem] font-medium"
-            >
-              <GoogleMark />
-              Continue with Google
-            </Button>
-
-            <div className="my-6 flex items-center gap-3">
-              <span className="bg-border h-px flex-1" />
-              <span className="text-muted-foreground text-[0.7rem] font-semibold tracking-[0.18em] uppercase">
-                or with email
-              </span>
-              <span className="bg-border h-px flex-1" />
+        }
+        tagline="Track stock in and out, and know your costs."
+        title={isSignin ? 'Welcome back' : 'Create your account'}
+        subtitle={
+          isSignin
+            ? 'Sign in to your vendor dashboard.'
+            : 'Create an account to start tracking stock.'
+        }
+      >
+        <SharedLoginForm
+          defaultMode={mode}
+          onModeChange={setMode}
+          onPasswordSignIn={signIn}
+          onPasswordSignUp={signUp}
+          onGoogleSignIn={google}
+          onForgotPassword={forgotPassword}
+          mapError={(raw) => raw}
+          mapErrorObject={(error, context) => authErrorMessage(error, context)}
+          initialError={searchParams.get('error') === 'link' ? LINK_ERROR : undefined}
+          emailPlaceholder="you@business.sg"
+          modeTogglePrompt={{ signin: 'New to stockkit?', signup: 'Already have an account?' }}
+          confirmEmailBody={(email) => (
+            <>
+              We sent a confirmation link to{' '}
+              <span className="text-foreground font-medium">{email}</span>. Click it to activate
+              your account, then sign in.
+            </>
+          )}
+          passwordLabelSlot={(m) => (m === 'signup' ? <PasswordRequirementsTip /> : null)}
+          signUpFields={
+            <div className="space-y-2">
+              <Label htmlFor="businessName" className={FORM_LABEL_CLASS}>
+                Business name
+              </Label>
+              <Input
+                id="businessName"
+                name="businessName"
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                placeholder="Mama's Kitchen"
+                className="h-11 rounded-xl"
+              />
             </div>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              {mode === 'signup' && (
-                <div className="space-y-2">
-                  <Label htmlFor="businessName" className={FORM_LABEL_CLASS}>
-                    Business name
-                  </Label>
-                  <Input
-                    id="businessName"
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="Mama's Kitchen"
-                    className="h-11 rounded-xl"
-                    aria-invalid={!!businessNameError}
-                    aria-describedby={businessNameError ? 'businessName-error' : undefined}
-                  />
-                  {businessNameError && (
-                    <p id="businessName-error" role="alert" className={FORM_ERROR_CLASS}>
-                      {businessNameError}
-                    </p>
-                  )}
-                </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email" className={FORM_LABEL_CLASS}>
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@business.sg"
-                  className="h-11 rounded-xl"
-                  aria-invalid={!!errors.email}
-                  aria-describedby={errors.email ? 'email-error' : undefined}
-                  {...register('email')}
-                />
-                {errors.email && (
-                  <p id="email-error" role="alert" className={FORM_ERROR_CLASS}>
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <PasswordLabelRow isSignin={isSignin} loading={loading} onForgot={sendReset} />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  className="h-11 rounded-xl"
-                  aria-invalid={!!errors.password}
-                  aria-describedby={errors.password ? 'password-error' : undefined}
-                  {...register('password')}
-                />
-                {errors.password && (
-                  <p id="password-error" role="alert" className={FORM_ERROR_CLASS}>
-                    {errors.password.message}
-                  </p>
-                )}
-              </div>
-              <AsyncSubmitButton
-                pending={loading}
-                pendingChildren="Please wait…"
-                className="h-12 w-full rounded-xl text-base font-semibold"
-              >
-                {isSignin ? 'Sign in' : 'Create account'}
-              </AsyncSubmitButton>
-            </form>
-          </div>
-
-          <div className="border-t" />
-          <p className="text-muted-foreground px-7 py-4 text-center text-sm">
-            {isSignin ? 'New to stockkit? ' : 'Already have an account? '}
-            <button
-              type="button"
-              className="text-primary font-semibold underline-offset-4 hover:underline"
-              onClick={() => setMode(isSignin ? 'signup' : 'signin')}
-            >
-              {isSignin ? 'Create an account' : 'Sign in'}
-            </button>
-          </p>
-        </ElevatedCard>
-      </div>
+          }
+        />
+      </AuthShell>
     </main>
   );
 }
