@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- End-to-end coverage for the vendor stock flow: creating a product, logging stock in and out, the low-stock flag and overview tile, archiving, and CSV export gating (blocked on Free, downloadable on Pro). The Supabase stand-in used by the signed-in specs now keeps state, so inserts, updates and the stock-movement call are read back by later page renders.
+
 ### Changed
 
 - Login follow-ups: the business-name field now sets `aria-invalid` and `aria-describedby` while its validation error shows, `completeSignup` receives the trimmed name so the stored stall name has no surrounding spaces, and the unused `loginSchema` and `LoginInput` are removed.

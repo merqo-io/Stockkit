@@ -368,7 +368,7 @@ transaction). See `AGENTS.md` for full conventions.
 - `src/components/layout/site-footer.tsx` — the mandatory footer (wordmark + tagline + `© <year> stockkit · a Merqo kit` credit line) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
 - `@merqo/ui`'s `Providers` — mounts the theme provider and `sonner`'s `Toaster` in the root layout; no `QueryClientProvider` (this app uses Server Components + Server Actions throughout, per AGENTS.md, so there's no client-side query cache to wire up). Kit-local copies of shared pieces are banned by `merqoNoLocalCopies` in `eslint.config.mjs`; the Supabase, legal-gate, rate-limit and tour modules stay as config-binding wrappers over the shared code.
 - `src/proxy.ts` — Next 16's middleware entrypoint; guards `/dashboard` and `/admin` behind a session check.
-- `e2e/` — Playwright public smoke and auth-guard specs (own README).
+- `e2e/` — Playwright public smoke, auth-guard, signed-in render smoke and stock-flow specs (own README).
 - `supabase/` — `config.toml` (Supabase CLI local-dev config) and
   `migrations/` (the ordered SQL schema history) — own README.
 

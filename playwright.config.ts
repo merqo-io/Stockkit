@@ -11,18 +11,24 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
   },
-  // The signed-in smoke binds the Supabase stand-in to the dummy URL's port, so it
-  // runs after the specs that expect no database there.
+  // The signed-in specs bind the Supabase stand-in to the dummy URL's port, so
+  // they run after the specs that expect no database there, one project at a time.
   projects: [
     {
       name: 'chromium',
-      testIgnore: /signed-in-smoke/,
+      testIgnore: /(signed-in-smoke|stock-flow)\.spec/,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'signed-in',
       testMatch: /signed-in-smoke/,
       dependencies: ['chromium'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'stock-flow',
+      testMatch: /stock-flow\.spec/,
+      dependencies: ['signed-in'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],
