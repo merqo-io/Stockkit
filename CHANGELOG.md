@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] - 2026-12-01
 
 ### Added
 
@@ -8,6 +8,7 @@
 
 ### Changed
 
+- The footer now matches qkit, paykit and printkit: `layout="compact"` single row, tagline `a Merqo kit` and copyright `© 2026 Merqo`. Nothing passed a custom tagline or credit text to `SiteFooter`.
 - Login follow-ups: the business-name field now sets `aria-invalid` and `aria-describedby` while its validation error shows, `completeSignup` receives the trimmed name so the stored stall name has no surrounding spaces, and the unused `loginSchema` and `LoginInput` are removed.
 - The login page now uses the shared `LoginForm` from `@merqo/ui` inside `AuthShell`, replacing the hand-built form. Sign-in, sign-up (business name, then `completeSignup`), Google, forgot password and the expired-link notice behave as before, but auth errors now show inline in the form instead of as toasts. The local zod and react-hook-form wiring for this form is gone; the local auth error helper was already replaced by `authErrorMessage` from `@merqo/ui`.
 - Repinned `@merqo/ui` to v0.65.1 (commit `35444a3c`), also taking in 0.65.0. Signed in, at the `sm` breakpoint and up, the landing header now sits the Dashboard link 4px from About (was 16px), so Dashboard, FAQ and About are evenly spaced. 0.65.0 removes the `PricingLadder` `founders` prop and the `FoundersOffer` type, and 0.65.1 makes `fetchPlanCatalog` read only the flat `event_pass` shape; the plan page uses none of the removed items and no kit code changed.
