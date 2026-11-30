@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 
 // Stands in for GoTrue and PostgREST on the CI dummy project URL, where the
@@ -7,11 +8,16 @@ const USER_ID = '6df824a1-9da2-4608-ad13-2400a9114ec0';
 const USER_EMAIL = 'e2e-vendor@merqo.test';
 const OBJECT_ACCEPT = 'application/vnd.pgrst.object+json';
 
+type Row = Record<string, unknown>;
+
 export type MockFixtures = {
-  /** Rows PostgREST returns per table; a table not listed is empty. */
-  tables?: Record<string, unknown[]>;
-  /** JSON an RPC returns; an RPC not listed returns null. */
-  rpc?: Record<string, unknown>;
+  /**
+   * Rows PostgREST holds per table; a table not listed is empty. Inserts and
+   * updates mutate these arrays, so a spec reassigns `tables` to reset state.
+   */
+  tables?: Record<string, Row[]>;
+  /** What an RPC returns, or a function of its args and the tables; an RPC not listed returns null. */
+  rpc?: Record<string, unknown | ((args: Row, tables: Record<string, Row[]>) => unknown)>;
 };
 
 function base64url(value: unknown): string {
@@ -67,37 +73,97 @@ export function signedInCookie(
 
 type Send = (status: number, body: unknown, headers?: object) => void;
 
-function readRows(
-  method: string | undefined,
-  accept: string | undefined,
-  rows: unknown[],
-  send: Send
-) {
+function readRows(req: IncomingMessage, rows: unknown[], send: Send, status = 200) {
+  const { method } = req;
+  const { accept } = req.headers;
   const range = {
     'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}`,
   };
   if (method === 'HEAD') return send(200, undefined, range);
-  if (!accept?.includes(OBJECT_ACCEPT)) return send(200, rows, range);
+  if (!accept?.includes(OBJECT_ACCEPT)) return send(status, rows, range);
   return rows.length === 1
-    ? send(200, rows[0], range)
+    ? send(status, rows[0], range)
     : send(406, { code: 'PGRST116', message: 'no single row' });
 }
 
-function handleRest(req: IncomingMessage, pathname: string, fixtures: MockFixtures, send: Send) {
-  const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(pathname);
-  if (rpc) return send(200, fixtures.rpc?.[rpc[1]] ?? null);
+const NON_FILTER_PARAMS = new Set(['select', 'order', 'limit', 'offset', 'or', 'on_conflict']);
 
-  const table = /^\/rest\/v1\/([^/]+)$/.exec(pathname)?.[1];
-  if (!table) return send(404, { message: 'not mocked' });
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return send(204, undefined);
+function applyQuery(rows: Row[], params: URLSearchParams): Row[] {
+  // A keyset cursor (`or`) only ever asks for the page after the fixture rows.
+  if (params.has('or')) return [];
+  let out = rows.filter((row) => {
+    for (const [column, expr] of params) {
+      if (NON_FILTER_PARAMS.has(column)) continue;
+      const [, op, value] = /^(\w+)\.(.*)$/.exec(expr) ?? [];
+      if (op === 'eq' && String(row[column]) !== value) return false;
+      if (op === 'gt' && String(row[column]) <= value) return false;
+    }
+    return true;
+  });
+  for (const key of [...(params.get('order')?.split(',') ?? [])].reverse()) {
+    const [column, direction] = key.split('.');
+    const sign = direction === 'desc' ? -1 : 1;
+    out = [...out].sort((a, b) => sign * String(a[column]).localeCompare(String(b[column])));
   }
-  return readRows(req.method, req.headers.accept, fixtures.tables?.[table] ?? [], send);
+  const limit = Number(params.get('limit'));
+  return limit > 0 ? out.slice(0, limit) : out;
+}
+
+function readBody(req: IncomingMessage): Promise<unknown> {
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk: Buffer) => (raw += chunk));
+    req.on('end', () => resolve(raw ? JSON.parse(raw) : null));
+  });
+}
+
+async function writeRows(req: IncomingMessage, rows: Row[], url: URL, send: Send) {
+  const body = await readBody(req);
+  const now = new Date().toISOString();
+  if (req.method === 'POST') {
+    const inserted = (Array.isArray(body) ? body : [body]).map((row) => ({
+      id: randomUUID(),
+      created_at: now,
+      updated_at: now,
+      ...(row as Row),
+    }));
+    rows.push(...inserted);
+    return readRows(req, inserted, send, 201);
+  }
+  const matched = applyQuery(rows, url.searchParams);
+  for (const row of matched) Object.assign(row, body as Row, { updated_at: now });
+  return readRows(req, matched, send);
+}
+
+async function handleRest(
+  req: IncomingMessage,
+  url: URL,
+  fixtures: MockFixtures,
+  send: Send
+): Promise<void> {
+  const tables = (fixtures.tables ??= {});
+  const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
+  if (rpc) {
+    const handler = fixtures.rpc?.[rpc[1]];
+    const args = ((await readBody(req)) ?? {}) as Row;
+    return send(200, typeof handler === 'function' ? handler(args, tables) : (handler ?? null));
+  }
+
+  const table = /^\/rest\/v1\/([^/]+)$/.exec(url.pathname)?.[1];
+  if (!table) return send(404, { message: 'not mocked' });
+  const rows = (tables[table] ??= []);
+
+  if (req.method === 'POST' || req.method === 'PATCH') {
+    return writeRows(req, rows, url, send);
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(204, undefined);
+  return readRows(req, applyQuery(rows, url.searchParams), send);
 }
 
 export function startSupabaseMock(fixtures: MockFixtures = {}): Server {
   return createServer((req, res) => {
-    const { pathname } = new URL(req.url ?? '/', 'https://mock.invalid');
+    const url = new URL(req.url ?? '/', 'https://mock.invalid');
+    const { pathname } = url;
     const send: Send = (status, body, headers = {}) => {
       res.writeHead(status, { 'content-type': 'application/json', ...headers });
       res.end(body === undefined ? '' : JSON.stringify(body));
@@ -111,6 +177,6 @@ export function startSupabaseMock(fixtures: MockFixtures = {}): Server {
     if (pathname === '/auth/v1/admin/users') {
       return send(200, { users: [user], aud: 'authenticated' });
     }
-    return handleRest(req, pathname, fixtures, send);
+    return void handleRest(req, url, fixtures, send);
   });
 }
