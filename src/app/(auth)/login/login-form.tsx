@@ -44,6 +44,7 @@ export function LoginForm() {
     searchParams.get('mode') === 'signup' ? 'signup' : 'signin'
   );
   const [businessName, setBusinessName] = useState('');
+  const [nameInvalid, setNameInvalid] = useState(false);
   const isSignin = mode === 'signin';
 
   function goToDashboard() {
@@ -62,8 +63,10 @@ export function LoginForm() {
 
   const signUp = ({ email, password }: LoginCredentials) =>
     guarded(async () => {
-      const parsedName = vendorSchema.safeParse({ name: businessName });
+      setNameInvalid(false);
+      const parsedName = vendorSchema.safeParse({ name: businessName.trim() });
       if (!parsedName.success) {
+        setNameInvalid(true);
         return parsedName.error.issues[0]?.message ?? 'Enter your business name';
       }
       const supabase = createClient();
@@ -77,7 +80,7 @@ export function LoginForm() {
       });
       if (error) return { error };
       if (!result.session) return { confirmEmail: email };
-      const signupResult = await completeSignup(businessName);
+      const signupResult = await completeSignup(parsedName.data.name);
       if (!signupResult.success) toast.error(signupResult.error);
       await goToDashboard();
     });
@@ -155,7 +158,12 @@ export function LoginForm() {
                 id="businessName"
                 name="businessName"
                 value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
+                onChange={(e) => {
+                  setBusinessName(e.target.value);
+                  setNameInvalid(false);
+                }}
+                aria-invalid={nameInvalid || undefined}
+                aria-describedby={nameInvalid ? 'login-form-error' : undefined}
                 placeholder="Mama's Kitchen"
                 className="h-11 rounded-xl"
               />

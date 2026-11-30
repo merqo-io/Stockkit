@@ -30,3 +30,5 @@ Login copy keeps real UTF-8 characters (password bullets). Rate limiting and the
 `login-form.dom.test.tsx` relies on `test/setup.ts`'s global RTL
 `cleanup()` rather than its own per-file `afterEach`, and drives the toggle,
 Google, sign-in and forgot-password buttons by touch where it matters.
+
+The business name field sets `aria-invalid` and `aria-describedby` (the shared form's `login-form-error` alert) while its validation error shows, and `completeSignup` receives the trimmed name.
