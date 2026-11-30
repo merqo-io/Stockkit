@@ -73,12 +73,13 @@ afterEach(() => {
 });
 
 describe('PlanPage', () => {
-  it('shows the pilot pricing notice from the shared ladder', async () => {
+  it('shows the charging-start notice above the shared ladder', async () => {
     realLadder.on = true;
     fetchPlanCatalogMock.mockResolvedValue({ plans: [] });
     render(await PlanPage());
 
-    expect(screen.getByText(/Merqo is free during the pilot\./)).toBeInTheDocument();
+    expect(screen.getByText('Charging starts 1 January 2027.')).toBeInTheDocument();
+    expect(screen.queryByText(/free during the pilot/)).not.toBeInTheDocument();
   });
 
   it('renders the ladder highlighting qkit when the catalog loads', async () => {
@@ -92,6 +93,7 @@ describe('PlanPage', () => {
       catalog,
       highlight: 'qkit',
       showEventPass: false,
+      notice: 'Charging starts 1 January 2027.',
     });
     expect(screen.queryByText(/Prices are unavailable/)).toBeNull();
   });

@@ -16,8 +16,9 @@ enforced by `dashboard/products/actions.ts` and the database.
 
 - `page.dom.test.tsx`: covers the ladder, the null-catalog fallback and the
   base-URL resolution with `@merqo/ui` mocked, and asserts that the real
-  `PricingLadder` renders its pilot notice (added in `@merqo/ui` v0.46.0) above
-  the plans.
+  `PricingLadder` renders the `notice` prop ("Charging starts 1 January 2027.")
+  above the plans and that the old pilot sentence is absent. The page passes
+  `notice` because the shared ladder shows no notice by default.
 - `page.tsx`, `PlanPage()` (server, `revalidate = 0`): auth guard, reads the
   vendor's tier from the merqo entitlement cache via `readVendorTier`
   (`@/lib/vendor-entitlement`, failing closed to Free), and hands it to
