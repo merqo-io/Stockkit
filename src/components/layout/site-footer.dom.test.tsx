@@ -21,6 +21,12 @@ describe('SiteFooter', () => {
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/legal/terms');
   });
 
+  it('renders the compact kit tagline and copyright', () => {
+    render(<SiteFooter />);
+    expect(screen.getByText('a Merqo kit')).toBeInTheDocument();
+    expect(screen.getByText('© 2026 Merqo')).toBeInTheDocument();
+  });
+
   it('links to the About page', () => {
     render(<SiteFooter />);
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
