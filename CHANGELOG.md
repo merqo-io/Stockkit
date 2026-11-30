@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0] - 2026-12-01
+
+### Added
+
+- The dashboard account menu now has a "Text size" row so vendors can scale dashboard text, as in qkit. `@merqo/ui` is re-pinned to v0.67.0.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added
