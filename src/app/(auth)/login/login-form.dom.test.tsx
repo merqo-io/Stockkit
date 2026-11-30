@@ -138,6 +138,29 @@ describe('LoginForm', () => {
     expect(completeSignupMock).not.toHaveBeenCalled();
   });
 
+  it('links the business name field to its validation error', async () => {
+    searchParamsValue.current = 'mode=signup';
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const field = screen.getByLabelText('Business name');
+    expect(field.getAttribute('aria-invalid')).toBeNull();
+    await fillSignUp(user, '');
+    const alert = await screen.findByRole('alert');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.getAttribute('aria-describedby')).toBe(alert.id);
+    await user.type(field, 'M');
+    expect(field.getAttribute('aria-invalid')).toBeNull();
+    expect(field.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('passes the trimmed business name to completeSignup', async () => {
+    searchParamsValue.current = 'mode=signup';
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await fillSignUp(user, "  Mama's Kitchen  ");
+    await waitFor(() => expect(completeSignupMock).toHaveBeenCalledWith("Mama's Kitchen"));
+  });
+
   it('signs up, completes vendor setup, and redirects when a session is returned', async () => {
     searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();

@@ -6,11 +6,6 @@ import { z } from 'zod';
 // well inside a safe JS integer even at a large on-hand count.
 export const MAX_MONEY_CENTS = 10_000_00;
 
-export const loginSchema = z.object({
-  email: z.email('Invalid email'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-});
-
 export const passwordChangeSchema = z
   .object({
     password: z.string().min(8, 'Password must be at least 8 characters'),
@@ -73,7 +68,6 @@ export const stockMovementFormSchema = z
     { message: 'Restock adds stock and waste removes stock', path: ['delta'] }
   );
 
-export type LoginInput = z.infer<typeof loginSchema>;
 export type ProductFormInput = z.infer<typeof productFormSchema>;
 export type StockMovementFormInput = z.infer<typeof stockMovementFormSchema>;
 
