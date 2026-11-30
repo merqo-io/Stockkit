@@ -24,7 +24,7 @@ product's movement history.
 - `product-form.tsx` — create/edit form. Starting quantity is only
   editable when creating a new product; an existing product's `on_hand`
   only ever moves through `StockLogForm`. The unit field is a
-  `UnitPicker`, a shadcn `Command` plus `@merqo/ui/primitives` `Popover` combobox (free text plus
+  `UnitPicker`, `Command` plus `Popover` combobox, both from `@merqo/ui/primitives` (free text plus
   `UNIT_PRESETS` suggestions), replacing a raw `<input list>`/`<datalist>` for
   consistent cross-browser rendering. The unit-cost field is
   `@merqo/ui`'s `MoneyInput` (the same one qkit's menu prices use): it
@@ -118,3 +118,7 @@ UI primitives (badge, card, dialog, input, label, select, switch, textarea) and 
 Field errors render through `@merqo/ui`'s `FormError`, and the "No products yet" and "No matching products" lists use its `EmptyState`.
 
 Movement history times render via `@merqo/ui` `Timestamp` (Singapore time).
+
+Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
+
+Tabs on the product detail page come from `@merqo/ui/primitives`, not a local copy.

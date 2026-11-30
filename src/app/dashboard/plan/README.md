@@ -4,7 +4,7 @@
 
 The vendor-facing plan page. It shows the vendor's current plan, what it
 includes. Merqo owns subscriptions and pricing, so stockkit stores no price: the page fetches merqo's public
-`GET /api/plans` catalog (`fetchPlanCatalog` from `@merqo/ui`, base URL from `merqoBaseUrl()` in `@/lib/merqo-base-url`, which reads
+`GET /api/plans` catalog (`fetchPlanCatalog` from `@merqo/ui`, base URL from `merqoBaseUrl()` from `@merqo/ui/kit-api`, which reads
 `MERQO_BASE_URL`), sending `Authorization: Bearer $MERQO_CUSTOMER_SECRET` when that server-only variable is set (omitted otherwise), and renders the shared `PricingLadder`, highlighting
 Pro without Event Pass (it does not cover stockkit). When merqo is
 unreachable the page shows the current plan plus a muted "Prices are
@@ -16,8 +16,9 @@ enforced by `dashboard/products/actions.ts` and the database.
 
 - `page.dom.test.tsx`: covers the ladder, the null-catalog fallback and the
   base-URL resolution with `@merqo/ui` mocked, and asserts that the real
-  `PricingLadder` renders its pilot notice (added in `@merqo/ui` v0.46.0) above
-  the plans.
+  `PricingLadder` renders the `notice` prop ("Charging starts 1 January 2027.")
+  above the plans and that the old pilot sentence is absent. The page passes
+  `notice` because the shared ladder shows no notice by default.
 - `page.tsx`, `PlanPage()` (server, `revalidate = 0`): auth guard, reads the
   vendor's tier from the merqo entitlement cache via `readVendorTier`
   (`@/lib/vendor-entitlement`, failing closed to Free), and hands it to

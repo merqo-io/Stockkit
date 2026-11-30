@@ -12,19 +12,24 @@ import { Archive, ArchiveRestore, Check, ChevronsUpDown } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
+import { useAsyncAction } from '@/hooks';
+import { productFormSchema, type ProductFormInput } from '@/lib/schemas';
+import type { Product } from '@/lib/types';
 import {
+  Button,
+  cn,
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { useAsyncAction } from '@/hooks';
-import { productFormSchema, type ProductFormInput } from '@/lib/schemas';
-import type { Product } from '@/lib/types';
-import { cn, Input, Label, Popover, PopoverContent, PopoverTrigger } from '@merqo/ui/primitives';
+  Input,
+  Label,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@merqo/ui/primitives';
 import { archiveProduct, saveProduct } from './actions';
 import {
   cancelPendingArchive,
@@ -385,7 +390,7 @@ export function ProductForm({ product, onSaved, onArchiveRolledBack, onCancel }:
           <Button
             type="button"
             variant="outline"
-            className="border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
+            className="border-destructive/40 text-destructive hover:bg-destructive hover:text-background"
             disabled={saving}
             onClick={onArchive}
           >
