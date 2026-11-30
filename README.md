@@ -171,7 +171,7 @@ The public landing is waitlist-only and publishes no pricing; `/login` and `/das
 
 `/legal/accept` is the shared `AuthShell` and `AcceptTermsForm` with a ghost Sign out exit; the plan page and the accept page share a local `PageHeader` (eyebrow, display title, muted sentence), mirroring qkit. The profile page uses the same header, flat bordered sections (the shared `Section`), and "Business name" wording, with one filled button ("Save name") and action-specific failure toasts.
 
-Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("Business name" instead of stall/shop). Supabase auth errors go through `authErrorMessage` from `@merqo/ui` (with a context such as `signin` or `update`) to fixed friendly messages; the raw error text is never shown. A weak password on sign-up, reset or profile change-password names the rule it failed (length, missing character types, known breach), and a tap requirements hint sits beside the password label on sign-up, reset and profile.
+Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("Business name" instead of stall/shop). Supabase auth errors go through `authErrorMessage` from `@merqo/ui` (with a context such as `signin` or `update`) to fixed friendly messages; the raw error text is never shown. A weak password on sign-up, reset or profile change-password names the rule it failed (length, missing character types, known breach), and a tap requirements hint sits beside the password label on sign-up, reset and profile. On sign-up the business name is trimmed before it is stored, and its validation error is announced on the field (`aria-invalid` and `aria-describedby`).
 
 ## Routes
 
