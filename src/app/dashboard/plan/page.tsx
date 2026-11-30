@@ -64,7 +64,12 @@ export default async function PlanPage() {
           Plans
         </h2>
         {catalog ? (
-          <PricingLadder catalog={catalog} highlight="qkit" showEventPass={false} />
+          <PricingLadder
+            catalog={catalog}
+            highlight="qkit"
+            showEventPass={false}
+            notice="Charging starts 1 January 2027."
+          />
         ) : (
           <p className="text-muted-foreground text-sm">
             Prices are unavailable right now. Check back shortly.
