@@ -28,3 +28,4 @@ overrides:
   postcss-selector-parser@<7.1.6: '>=7.1.6 <8'
   fast-copy@<4.1.0: '>=4.1.0 <5'
   zod@<4.6.6: '4.6.6'
+  cross-spawn@>=7.0.0 <7.1.0: '7.1.2' # patches critical GHSA-ghv9-86vm-4v8m
