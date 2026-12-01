@@ -2,7 +2,7 @@
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
 
-import { DownloadButton, downloadBlob } from '@merqo/ui';
+import { DownloadButton, downloadCsv } from '@merqo/ui';
 import { Button } from '@merqo/ui/primitives';
 import { exportProductMovementsCsv } from './actions';
 
@@ -22,7 +22,7 @@ export function ExportHistoryButton({ productId, locked = false }: Props) {
       setError(result.error);
       return;
     }
-    downloadBlob(new Blob([result.csv], { type: 'text/csv;charset=utf-8' }), 'stock-history.csv');
+    downloadCsv('stock-history.csv', result.csv);
   }
   function onError() {
     setError('Could not download the CSV. Try again.');
