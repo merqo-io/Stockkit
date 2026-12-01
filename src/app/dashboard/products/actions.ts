@@ -15,6 +15,7 @@ import {
 import { createServerClient } from '@/lib/supabase/server';
 import type { Product, StockMovement } from '@/lib/types';
 import { readVendorTier } from '@/lib/vendor-entitlement';
+import { toCsv } from '@merqo/ui';
 import type { ActionResult } from '@merqo/ui/kit-api';
 
 type SaveProductResult = ActionResult<{ productId: string }>;
@@ -291,25 +292,17 @@ export async function exportProductMovementsCsv(productId: string): Promise<Expo
   const { movements, failed } = await readMovementPages(supabase, productId, null);
   if (failed) return { success: false, error: 'Could not export history' };
 
-  const rows = movements.map((m) =>
-    [m.created_at, m.reason, String(m.delta), csvNote(m.note ?? '')].map(csvField).join(',')
+  const csv = toCsv(
+    [
+      ['date', 'reason', 'delta', 'note'],
+      ...movements.map((m) => [m.created_at, m.reason, m.delta, csvNote(m.note ?? '')]),
+    ],
+    { eol: '\n' }
   );
-  const csv = ['date,reason,delta,note', ...rows].join('\n');
   return { success: true, csv };
 }
 
-/**
- * RFC 4180 field escaping: a field containing a comma, double-quote, or
- * newline is wrapped in double quotes, with embedded double-quotes doubled.
- * Applied uniformly to all CSV fields (not just the free-text ones) —
- * simpler and safer than special-casing which columns need it.
- */
-function csvField(value: string): string {
-  if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
-}
-
-/** Keep user-controlled notes as spreadsheet text, including control-prefixed formulas. */
+// csvCell skips leading-whitespace and newline-prefixed formulas that notes can carry.
 function csvNote(value: string): string {
   return /^\s*[=+@-]|^[\t\r\n]/.test(value) ? `'${value}` : value;
 }

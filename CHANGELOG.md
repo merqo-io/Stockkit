@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.3] - 2026-12-01
+
+### Changed
+
+- The stock-history CSV, its download and the viewport checks in the dashboard tour and products list now use the shared `@merqo/ui` helpers (`toCsv`, `downloadCsv`, `useMediaQuery`) instead of local copies. The downloaded CSV now starts with a UTF-8 byte-order mark so Excel reads non-ASCII text correctly.
+
 ## [0.7.2] - 2026-12-01
 
 ### Security
