@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+
+- `next.config.ts` no longer sets its own `Content-Security-Policy` (`script-src 'self' 'unsafe-inline'`). The CSP comes only from `proxy.ts`: a nonce on per-request routes, the static policy elsewhere.
+
 ## [0.7.1] - 2026-12-01
 
 ### Changed
