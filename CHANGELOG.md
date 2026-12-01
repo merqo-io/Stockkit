@@ -1,9 +1,30 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.1] - 2026-12-01
 
 ### Changed
 
+- Stock mock-up font sizes on the landing page are now rem (same rendered size at 100%), so the vendor text-size adjuster scales them.
+
+## [0.7.0] - 2026-12-01
+
+### Added
+
+- The dashboard account menu now has a "Text size" row so vendors can scale dashboard text, as in qkit. `@merqo/ui` is re-pinned to v0.67.0.
+
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- End-to-end coverage for the vendor stock flow: creating a product, logging stock in and out, the low-stock flag and overview tile, archiving, and CSV export gating (blocked on Free, downloadable on Pro). The Supabase stand-in used by the signed-in specs now keeps state, so inserts, updates and the stock-movement call are read back by later page renders.
+
+### Changed
+
+- The "No products yet" empty state now has an "Add your first product" button that opens the same add-product flow as the header button. The overview first-run card and its link are now covered by tests, including that it hides once a product exists. The mobile nav keeps Overview and Products only, since the nav standard puts Plan and Profile in the account menu.
+- The footer now matches qkit, paykit and printkit: `layout="compact"` single row, tagline `a Merqo kit` and copyright `© 2026 Merqo`. Nothing passed a custom tagline or credit text to `SiteFooter`.
+- Login follow-ups: the business-name field now sets `aria-invalid` and `aria-describedby` while its validation error shows, `completeSignup` receives the trimmed name so the stored stall name has no surrounding spaces, and the unused `loginSchema` and `LoginInput` are removed.
+- The login page now uses the shared `LoginForm` from `@merqo/ui` inside `AuthShell`, replacing the hand-built form. Sign-in, sign-up (business name, then `completeSignup`), Google, forgot password and the expired-link notice behave as before, but auth errors now show inline in the form instead of as toasts. The local zod and react-hook-form wiring for this form is gone; the local auth error helper was already replaced by `authErrorMessage` from `@merqo/ui`.
+- Repinned `@merqo/ui` to v0.65.1 (commit `35444a3c`), also taking in 0.65.0. Signed in, at the `sm` breakpoint and up, the landing header now sits the Dashboard link 4px from About (was 16px), so Dashboard, FAQ and About are evenly spaced. 0.65.0 removes the `PricingLadder` `founders` prop and the `FoundersOffer` type, and 0.65.1 makes `fetchPlanCatalog` read only the flat `event_pass` shape; the plan page uses none of the removed items and no kit code changed.
 - Repinned `@merqo/ui` to v0.64.1 (commit `855c2fd4`). 0.64.0 adds the 2027 pricing exports (`PricingLadder`, tiers, catalog parser) and 0.64.1 makes `authErrorMessage` match rate-limit and network messages on word boundaries. No exports are removed. The plan page passes `notice="Charging starts 1 January 2027."` to `PricingLadder`, replacing the pilot notice the 0.64.x ladder no longer shows by default.
 - Repinned `@merqo/ui` to v0.63.0. The unit picker's `Command` now comes from `@merqo/ui/primitives` (rows and the search row reach 44px on touch), so the local `src/components/ui/command.tsx` and the direct `cmdk` dependency are removed. `--warning`, `--gold` and `--gold-foreground` are defined in light and dark for the shared `Badge` `warning` and `gold` variants (text reaches 4.5:1). The login form stays local: it is a React Hook Form form with inline field errors and a business-name check that the shared `LoginForm` and its `signUpFields` slot do not replicate. The products workspace keeps its own `(min-width: 768px)` query because the shared `useWide` switches at 960px.
 - The profile page uses `@merqo/ui`'s `Section` directly (rounded-xl flat card); the local `section.tsx` adapter and its test are removed. The legal-acceptance client passes `development` outside production so an `http://localhost` `MERQO_BASE_URL` works in dev. The archive button hover text uses `text-background` (no destructive-foreground token exists).

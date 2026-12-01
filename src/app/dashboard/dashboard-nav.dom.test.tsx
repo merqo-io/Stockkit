@@ -173,7 +173,7 @@ describe('DashboardNav', () => {
     );
   });
 
-  it('account menu has Switch products, Profile, Plan, Get help, Feedback, Theme, then Sign out', async () => {
+  it('account menu has Switch products, Profile, Plan, Get help, Feedback, Theme, Text size, then Sign out', async () => {
     const user = userEvent.setup();
     render(<DashboardNav accountLabel="Ah Huat Chicken Rice" />);
     await user.click(screen.getByRole('button', { name: /account menu/i }));
@@ -185,8 +185,18 @@ describe('DashboardNav', () => {
       'Get help',
       'Feedback',
       'Theme · System',
+      'A-',
+      '100%',
+      'A+',
       'Sign out',
     ]);
+  });
+
+  it('shows the Text size row when the account menu opens', async () => {
+    const user = userEvent.setup();
+    render(<DashboardNav accountLabel="Ah Huat Chicken Rice" />);
+    await user.click(screen.getByRole('button', { name: /account menu/i }));
+    expect(screen.getByText('Text size')).toBeInTheDocument();
   });
 
   it('passes switchKits through to the account menu, listing the other three live kits', async () => {

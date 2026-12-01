@@ -1,6 +1,6 @@
 {
   "name": "stockkit",
-  "version": "0.5.1",
+  "version": "0.7.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.10.0",
@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.0",
-    "@merqo/ui": "github:merqo-io/merqo-ui#855c2fd421514bb0c11feff2194302ec38a1d47e",
+    "@merqo/ui": "github:merqo-io/merqo-ui#8d2da3abcb4e5c3bab2b3a3482c740797e2d5c03",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "2.110.7",
     "class-variance-authority": "^0.7.1",

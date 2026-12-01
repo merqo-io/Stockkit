@@ -193,3 +193,5 @@ via the `*.merqo.io` cookie). Logs and swallows errors.
 Auth error copy and the password policy hint come from `@merqo/ui` (`authErrorMessage`, `PASSWORD_REQUIREMENTS_HINT`); there is no local copy.
 
 `schemas.ts` is UTF-8 and its user-facing messages must keep real characters (em dash, ellipsis); `schemas.test.ts` fails on double-encoded text.
+
+The unused `loginSchema` and `LoginInput` are removed; Supabase enforces the sign-in password rules.

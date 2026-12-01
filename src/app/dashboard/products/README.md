@@ -115,7 +115,7 @@ The page sets `metadata.title` "Products" (rendered through the root `%s | stock
 
 UI primitives (badge, card, dialog, input, label, select, switch, textarea) and `cn` used here come from `@merqo/ui/primitives`, not local copies.
 
-Field errors render through `@merqo/ui`'s `FormError`, and the "No products yet" and "No matching products" lists use its `EmptyState`.
+Field errors render through `@merqo/ui`'s `FormError`, and the "No products yet" and "No matching products" lists use its `EmptyState`. "No products yet" carries an "Add your first product" action that opens the same add flow as the header button.
 
 Movement history times render via `@merqo/ui` `Timestamp` (Singapore time).
 

@@ -147,6 +147,12 @@ export function ProductsWorkspace({
         <EmptyState
           title="No products yet"
           description="Add your first product to start tracking stock."
+          actions={
+            <Button onClick={startNew}>
+              <Plus className="size-4" />
+              Add your first product
+            </Button>
+          }
         />
       );
     }

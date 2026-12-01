@@ -82,6 +82,13 @@ it('lets a vendor create their first product from the empty desktop workspace', 
   expect(screen.getByTestId('product-form')).toBeInTheDocument();
 });
 
+it('opens the add-product form from the empty-state action', async () => {
+  const user = userEvent.setup();
+  render(<ProductsWorkspace initialProducts={[]} />);
+  await user.click(screen.getByRole('button', { name: /add your first product/i }));
+  expect(screen.getByTestId('product-form')).toBeInTheDocument();
+});
+
 describe('ProductsWorkspace filter and search', () => {
   const items = [
     product({ id: 'a', name: 'Rice', on_hand: 10 }),

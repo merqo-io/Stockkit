@@ -5,7 +5,7 @@ Public page rules (radius, shadow, hover and motion) are recorded in `DESIGN.md`
 Inventory tracking for small vendors. Vendors sign in, add the products they
 stock, log restocks/waste/adjustments against a running on-hand count, and
 see stock value and low-stock flags on a dashboard. The landing footer
-matches qkit's exactly (single-row wordmark/tagline/copyright/sign-in
+matches qkit's exactly (`layout="compact"`, single-row wordmark, `a Merqo kit` tagline, `© 2026 Merqo`, sign-in
 link, no bottom CTA band above it), and the page's `BackToTop` button and
 "Join the waitlist" CTA size match the cross-kit landing-page parity pass.
 Google OAuth sign-in forces the consent screen
@@ -109,7 +109,7 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.63.0. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.67.0. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
@@ -171,27 +171,27 @@ The public landing is waitlist-only and publishes no pricing; `/login` and `/das
 
 `/legal/accept` is the shared `AuthShell` and `AcceptTermsForm` with a ghost Sign out exit; the plan page and the accept page share a local `PageHeader` (eyebrow, display title, muted sentence), mirroring qkit. The profile page uses the same header, flat bordered sections (the shared `Section`), and "Business name" wording, with one filled button ("Save name") and action-specific failure toasts.
 
-Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("Business name" instead of stall/shop). Supabase auth errors go through `authErrorMessage` from `@merqo/ui` (with a context such as `signin` or `update`) to fixed friendly messages; the raw error text is never shown. A weak password on sign-up, reset or profile change-password names the rule it failed (length, missing character types, known breach), and a tap requirements hint sits beside the password label on sign-up, reset and profile.
+Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("Business name" instead of stall/shop). Supabase auth errors go through `authErrorMessage` from `@merqo/ui` (with a context such as `signin` or `update`) to fixed friendly messages; the raw error text is never shown. A weak password on sign-up, reset or profile change-password names the rule it failed (length, missing character types, known breach), and a tap requirements hint sits beside the password label on sign-up, reset and profile. On sign-up the business name is trimmed before it is stored, and its validation error is announced on the field (`aria-invalid` and `aria-describedby`).
 
 ## Routes
 
-| Route                 | Who                       | Purpose                                                                                                                               |
-| --------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                   | anyone                    | landing page, "In build" badge, waitlist CTA                                                                                          |
-| `/login`              | anyone                    | Supabase email/password + Google OAuth sign-in / sign-up                                                                              |
-| `/reset-password`     | anyone                    | set a new password on a recovery session from `/auth/callback`                                                                        |
-| `/auth/confirm`       | anyone                    | continue page for emailed auth links; its button POSTs to `/auth/confirm/verify`, which verifies the token hash                       |
-| `/auth/callback`      | anyone                    | exchanges an OAuth/recovery code for a session, then redirects                                                                        |
-| `/dashboard`          | vendor (auth)             | inventory value + low/out-of-stock stats                                                                                              |
-| `/dashboard/products` | vendor (auth)             | product list with filter and search; log stock, edit products, view movement history                                                  |
-| `/dashboard/plan`     | vendor (auth)             | current plan and what it includes                                                                                                     |
-| `/admin`              | Merqo admin               | platform totals (vendors/products/plan mix), recent cross-vendor stock activity                                                       |
-| `/admin/vendors`      | Merqo admin               | every vendor with a health-triage status and plan badge, sorted most-urgent first                                                     |
-| `/admin/activity`     | Merqo admin               | `admin_audit` viewer — the most recent admin/vendor actions worth reconstructing later                                                |
-| `/legal/*`            | anyone / vendor (auth)    | Terms of Service, Privacy Policy, and the accept interstitial for a stale vendor — own README (`src/app/legal/`)                      |
-| `/about`              | anyone                    | "Why Merqo" page, `@merqo/ui`'s shared `AboutMerqo` component (`v0.25.0`) — own README (`src/app/(public)/about/`)                    |
-| `/faq`                | anyone                    | standalone FAQ, `@merqo/ui`'s shared `FaqPage` (`v0.50.1`; the footer's FAQ link is `v0.51.0`) — own README (`src/app/(public)/faq/`) |
-| `/api/merqo/*`        | merqo hub (bearer-secret) | metrics poll, vendor status/activity lookup, vendor provisioning — own README (`src/app/api/merqo/`)                                  |
+| Route                 | Who                       | Purpose                                                                                                                                     |
+| --------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                   | anyone                    | landing page, "In build" badge, waitlist CTA                                                                                                |
+| `/login`              | anyone                    | Supabase email/password + Google OAuth sign-in / sign-up                                                                                    |
+| `/reset-password`     | anyone                    | set a new password on a recovery session from `/auth/callback`                                                                              |
+| `/auth/confirm`       | anyone                    | continue page for emailed auth links; its button POSTs to `/auth/confirm/verify`, which verifies the token hash                             |
+| `/auth/callback`      | anyone                    | exchanges an OAuth/recovery code for a session, then redirects                                                                              |
+| `/dashboard`          | vendor (auth)             | inventory value + low/out-of-stock stats                                                                                                    |
+| `/dashboard/products` | vendor (auth)             | product list with filter and search; log stock, edit products, view movement history; the empty list has an "Add your first product" button |
+| `/dashboard/plan`     | vendor (auth)             | current plan and what it includes                                                                                                           |
+| `/admin`              | Merqo admin               | platform totals (vendors/products/plan mix), recent cross-vendor stock activity                                                             |
+| `/admin/vendors`      | Merqo admin               | every vendor with a health-triage status and plan badge, sorted most-urgent first                                                           |
+| `/admin/activity`     | Merqo admin               | `admin_audit` viewer — the most recent admin/vendor actions worth reconstructing later                                                      |
+| `/legal/*`            | anyone / vendor (auth)    | Terms of Service, Privacy Policy, and the accept interstitial for a stale vendor — own README (`src/app/legal/`)                            |
+| `/about`              | anyone                    | "Why Merqo" page, `@merqo/ui`'s shared `AboutMerqo` component (`v0.25.0`) — own README (`src/app/(public)/about/`)                          |
+| `/faq`                | anyone                    | standalone FAQ, `@merqo/ui`'s shared `FaqPage` (`v0.50.1`; the footer's FAQ link is `v0.51.0`) — own README (`src/app/(public)/faq/`)       |
+| `/api/merqo/*`        | merqo hub (bearer-secret) | metrics poll, vendor status/activity lookup, vendor provisioning — own README (`src/app/api/merqo/`)                                        |
 
 ## Getting started
 
@@ -344,7 +344,7 @@ transaction). See `AGENTS.md` for full conventions.
 - `knip.json`: entry points and three justified dependency ignores for `pnpm dlx knip@6.44.2` (dead-code scan, not a dependency); the latest findings are in `docs/meta/2026-10-24-fresh-eyes-sweep.md`.
 - `scripts/check-route-logging.mjs` — pre-existing scaffold check that every API route under `src/app/api` uses the `withLogging` wrapper; still guards `src/app/api/health/route.ts`.
 - `src/app/error.tsx` + `src/app/not-found.tsx` + `src/app/global-error.tsx` — thin files over `@merqo/ui`'s `ErrorPage`, `NotFound` and `GlobalError` (v0.45.1), with stockkit's copy and colours passed in.
-- `src/app/(auth)/login/` — the combined sign-in/sign-up page (email/password + Google OAuth, plus a forgot-password flow) and its `completeSignup` server action (creates the `vendors` row, best-effort registers the vendor into the shared `merqo.vendor_profile` table).
+- `src/app/(auth)/login/` — the combined sign-in/sign-up page (`@merqo/ui`'s `LoginForm`: email/password + Google OAuth, forgot password, inline errors) and its `completeSignup` server action (creates the `vendors` row, best-effort registers the vendor into the shared `merqo.vendor_profile` table).
 - `src/app/(auth)/reset-password/` — completes a password reset on the recovery session `/auth/callback` establishes.
 - `src/app/auth/confirm/` — the page and `verify/` POST handler for emailed auth links verified on this origin (`handleAuthConfirm` from `@merqo/ui/auth`).
 - `src/app/auth/callback/` — the `GET` Route Handler both Google OAuth and password-recovery links redirect through; on a successful exchange also self-heals a local `vendors` row for the signed-in user (`ensureVendorRow` from `src/lib/ensure-vendor-row.ts`, upsert + `ignoreDuplicates`; `dashboard/layout.tsx` runs the same self-heal when a vendor arrives via the shared `*.merqo.io` cookie without a row), since Google OAuth sign-in has no `completeSignup`-equivalent step to create one — without it, `markTourSeen`'s update silently no-ops and the onboarding tour re-runs on every dashboard visit.
@@ -365,10 +365,10 @@ transaction). See `AGENTS.md` for full conventions.
 - `src/lib/brand.ts` + `src/app/icon.tsx` + `src/app/apple-icon.tsx` — the generated favicon/Apple-touch-icon (stockkit's monogram and colours over `@merqo/ui`'s `brandIcon`, no image assets), per `docs/business/2026-07-21-brand-icon-family-standard.md`'s shared cross-kit formula.
 - `@merqo/ui`'s `ImageUploader` + `src/lib/image-upload-adapter.ts` — the profile page's avatar uploader (client-side resize to WebP, upload to the `vendor-avatars` Storage bucket via the local `uploadVendorAvatar` adapter).
 - `@merqo/ui`'s `SocialLinksFields` — the shared social-link field list (real brand icons via `@icons-pack/react-simple-icons`) and the labeled-icon input group built from it.
-- `src/components/layout/site-footer.tsx` — the mandatory footer (wordmark + tagline + `© <year> stockkit · a Merqo kit` credit line) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
+- `src/components/layout/site-footer.tsx` — the mandatory footer (compact single row: wordmark, `a Merqo kit` tagline, `© 2026 Merqo`) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
 - `@merqo/ui`'s `Providers` — mounts the theme provider and `sonner`'s `Toaster` in the root layout; no `QueryClientProvider` (this app uses Server Components + Server Actions throughout, per AGENTS.md, so there's no client-side query cache to wire up). Kit-local copies of shared pieces are banned by `merqoNoLocalCopies` in `eslint.config.mjs`; the Supabase, legal-gate, rate-limit and tour modules stay as config-binding wrappers over the shared code.
 - `src/proxy.ts` — Next 16's middleware entrypoint; guards `/dashboard` and `/admin` behind a session check.
-- `e2e/` — Playwright public smoke and auth-guard specs (own README).
+- `e2e/` — Playwright public smoke, auth-guard, signed-in render smoke and stock-flow specs (own README).
 - `supabase/` — `config.toml` (Supabase CLI local-dev config) and
   `migrations/` (the ordered SQL schema history) — own README.
 
@@ -378,7 +378,7 @@ transaction). See `AGENTS.md` for full conventions.
 policies it depends on, applied via the Supabase CLI or the SQL Editor. `test/` holds the
 API-route logging tests; colocated `src/**/*.test.ts` and `src/**/*.dom.test.tsx` files cover authentication, dashboard behavior, business logic and components. `pnpm test:ci` enforces at least 80% statements, branches, functions and lines.
 
-Source lives in the `merqo-io` GitHub organization (`github.com/merqo-io/stockkit`); `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the v0.64.1 commit (`855c2fd4`).
+Source lives in the `merqo-io` GitHub organization (`github.com/merqo-io/stockkit`); `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the v0.65.1 commit (`35444a3c`).
 
 Products are archived with is_active=false so identity and ledger remain
 available. Migration 0018 blocks deletion of products/vendors/accounts with
@@ -433,4 +433,4 @@ The root layout mounts `@merqo/ui`'s `AppLinkProvider` with `next/link` (v0.57.0
 
 Money and time display use `@merqo/ui` (v0.61.1): `formatMoney` for the inventory value ("S$30.00") and `Timestamp` for admin activity, vendor joined dates and movement history, all in Singapore time.
 
-The public landing is a hero showing the Overview screen in a phone frame, a 3-step journey (Count, Restock, Low stock), three FAQ rows and a closing call; `CHANGELOG.md` has the entry.
+The public landing is a hero showing the Overview screen in a phone frame, a 3-step journey (Count, Restock, Low stock), three FAQ rows and a closing call; its mock-up font sizes are rem so the vendor text-size adjuster scales them. `CHANGELOG.md` has the entry.

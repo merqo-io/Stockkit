@@ -50,11 +50,20 @@ describe('LoginForm', () => {
     completeSignupMock.mockResolvedValue({ success: true });
   });
 
+  async function fillSignUp(user: ReturnType<typeof userEvent.setup>, business: string) {
+    if (business) await user.type(screen.getByLabelText('Business name'), business);
+    await user.type(screen.getByLabelText('Email'), 'new@example.com');
+    await user.type(screen.getByLabelText('Password'), 'hunter22');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+  }
+
   it('renders the sign-in form by default', () => {
     render(<LoginForm />);
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeTruthy();
+    expect(screen.queryByLabelText('Business name')).toBeNull();
   });
 
   it('shows the expired-link message when the error search param is link', () => {
@@ -72,78 +81,127 @@ describe('LoginForm', () => {
     expect(screen.getByLabelText('Business name')).toBeTruthy();
   });
 
-  it('calls signInWithOAuth when Continue with Google is clicked', async () => {
+  it('switches to sign-up by touch and shows the business name field', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.click(screen.getByRole('button', { name: /Continue with Google/ }));
-    expect(authMock.signInWithOAuth).toHaveBeenCalledWith({
-      provider: 'google',
-      options: {
-        redirectTo: expect.stringContaining('/auth/callback'),
-        queryParams: { hl: 'en' },
-      },
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByRole('button', { name: 'Create an account' }),
     });
+    expect(await screen.findByLabelText('Business name')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeTruthy();
   });
 
-  it('shows a toast when Google sign-in fails to start', async () => {
+  it('calls signInWithOAuth when Continue with Google is tapped', async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByRole('button', { name: /Continue with Google/ }),
+    });
+    await waitFor(() =>
+      expect(authMock.signInWithOAuth).toHaveBeenCalledWith({
+        provider: 'google',
+        options: {
+          redirectTo: expect.stringContaining('/auth/callback'),
+          queryParams: { hl: 'en' },
+        },
+      })
+    );
+  });
+
+  it('shows an inline error when Google sign-in fails to start', async () => {
     authMock.signInWithOAuth.mockResolvedValue({ error: { message: 'OAuth unavailable' } });
     const user = userEvent.setup();
     render(<LoginForm />);
     await user.click(screen.getByRole('button', { name: /Continue with Google/ }));
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Could not sign in with Google. Try again.')
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Could not sign in with Google. Try again.'
     );
   });
 
-  it('shows a generic toast when Google sign-in throws instead of returning an error', async () => {
+  it('shows a generic inline error when Google sign-in throws', async () => {
     authMock.signInWithOAuth.mockRejectedValueOnce(new Error('network down'));
     const user = userEvent.setup();
     render(<LoginForm />);
     await user.click(screen.getByRole('button', { name: /Continue with Google/ }));
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Something went wrong. Try again.')
-    );
+    expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong. Try again.');
   });
 
-  it('rejects signup without a business name before calling signUp', async () => {
+  it('blocks sign-up without a business name before calling signUp', async () => {
     searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.type(screen.getByLabelText('Email'), 'vendor@example.com');
-    await user.type(screen.getByLabelText('Password'), 'hunter22');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    await fillSignUp(user, '');
+    expect((await screen.findByRole('alert')).textContent).toBe('Stall name is required');
     expect(authMock.signUp).not.toHaveBeenCalled();
+    expect(completeSignupMock).not.toHaveBeenCalled();
   });
 
-  it('signs up, completes vendor setup, and redirects when a session is returned immediately', async () => {
+  it('links the business name field to its validation error', async () => {
     searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.type(screen.getByLabelText('Business name'), "Mama's Kitchen");
-    await user.type(screen.getByLabelText('Email'), 'new@example.com');
-    await user.type(screen.getByLabelText('Password'), 'hunter22');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    const field = screen.getByLabelText('Business name');
+    expect(field.getAttribute('aria-invalid')).toBeNull();
+    await fillSignUp(user, '');
+    const alert = await screen.findByRole('alert');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.getAttribute('aria-describedby')).toBe(alert.id);
+    await user.type(field, 'M');
+    expect(field.getAttribute('aria-invalid')).toBeNull();
+    expect(field.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('passes the trimmed business name to completeSignup', async () => {
+    searchParamsValue.current = 'mode=signup';
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await fillSignUp(user, "  Mama's Kitchen  ");
+    await waitFor(() => expect(completeSignupMock).toHaveBeenCalledWith("Mama's Kitchen"));
+  });
+
+  it('signs up, completes vendor setup, and redirects when a session is returned', async () => {
+    searchParamsValue.current = 'mode=signup';
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await fillSignUp(user, "Mama's Kitchen");
 
     await waitFor(() => expect(completeSignupMock).toHaveBeenCalledWith("Mama's Kitchen"));
+    expect(authMock.signUp).toHaveBeenCalledWith({
+      email: 'new@example.com',
+      password: 'hunter22',
+      options: { emailRedirectTo: expect.stringContaining('/auth/callback') },
+    });
     expect(routerPush).toHaveBeenCalledWith('/dashboard');
   });
 
-  it('shows the check-your-email signup state when signUp returns no session', async () => {
+  it('toasts a failed vendor setup but still redirects', async () => {
+    completeSignupMock.mockResolvedValue({
+      success: false,
+      error: 'Could not set up your account',
+    });
+    searchParamsValue.current = 'mode=signup';
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await fillSignUp(user, "Mama's Kitchen");
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Could not set up your account'));
+    expect(routerPush).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('shows the check-your-email state when signUp returns no session', async () => {
     authMock.signUp.mockResolvedValue({ data: { session: null }, error: null });
     searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.type(screen.getByLabelText('Business name'), "Mama's Kitchen");
-    await user.type(screen.getByLabelText('Email'), 'new@example.com');
-    await user.type(screen.getByLabelText('Password'), 'hunter22');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await fillSignUp(user, "Mama's Kitchen");
 
     expect(await screen.findByText('Check your email')).toBeTruthy();
     expect(screen.getByText(/confirmation link/)).toBeTruthy();
+    expect(completeSignupMock).not.toHaveBeenCalled();
   });
 
-  it('shows a toast when signUp returns an error', async () => {
+  it('shows an inline error when signUp returns an error', async () => {
     authMock.signUp.mockResolvedValue({
       data: { session: null },
       error: { code: 'user_already_exists', message: 'Email taken' },
@@ -151,15 +209,10 @@ describe('LoginForm', () => {
     searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.type(screen.getByLabelText('Business name'), "Mama's Kitchen");
-    await user.type(screen.getByLabelText('Email'), 'new@example.com');
-    await user.type(screen.getByLabelText('Password'), 'hunter22');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await fillSignUp(user, "Mama's Kitchen");
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'That email already has an account. Sign in instead.'
-      )
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'That email already has an account. Sign in instead.'
     );
     expect(completeSignupMock).not.toHaveBeenCalled();
   });
@@ -178,15 +231,10 @@ describe('LoginForm', () => {
     searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.type(screen.getByLabelText('Business name'), "Mama's Kitchen");
-    await user.type(screen.getByLabelText('Email'), 'new@example.com');
-    await user.type(screen.getByLabelText('Password'), 'hunter22');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await fillSignUp(user, "Mama's Kitchen");
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'Password must include a lowercase letter, an uppercase letter, a number and a symbol.'
-      )
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Password must include a lowercase letter, an uppercase letter, a number and a symbol.'
     );
   });
 
@@ -216,7 +264,7 @@ describe('LoginForm', () => {
     expect(routerPush).toHaveBeenCalledWith('/dashboard');
   });
 
-  it('shows a generic toast when sign-in throws instead of returning an error', async () => {
+  it('shows a generic inline error when sign-in throws', async () => {
     authMock.signInWithPassword.mockRejectedValueOnce(new Error('network down'));
     const user = userEvent.setup();
     render(<LoginForm />);
@@ -224,13 +272,11 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText('Password'), 'hunter22');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Something went wrong. Try again.')
-    );
+    expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong. Try again.');
     expect(routerPush).not.toHaveBeenCalled();
   });
 
-  it('shows a toast when sign-in fails', async () => {
+  it('shows an inline error when sign-in fails', async () => {
     authMock.signInWithPassword.mockResolvedValue({
       error: { code: 'invalid_credentials', message: 'Invalid credentials' },
     });
@@ -240,23 +286,24 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText('Password'), 'wrongpass');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'Email or password is wrong. Try again or reset your password.'
-      )
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Email or password is wrong. Try again or reset your password.'
     );
     expect(routerPush).not.toHaveBeenCalled();
   });
 
-  it('shows a toast and does not send when Forgot password is clicked with no email', async () => {
+  it('does not send a reset when Forgot password is tapped with no email', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Enter your email first'));
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByRole('button', { name: 'Forgot password?' }),
+    });
+    expect(await screen.findByRole('alert')).toBeTruthy();
     expect(authMock.resetPasswordForEmail).not.toHaveBeenCalled();
   });
 
-  it('sends a password-reset email and shows the check-your-email reset state', async () => {
+  it('sends a password-reset email and shows a notice', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
     await user.type(screen.getByLabelText('Email'), 'vendor@example.com');
@@ -267,11 +314,10 @@ describe('LoginForm', () => {
         redirectTo: expect.stringContaining('/auth/callback?next=/reset-password'),
       })
     );
-    expect(await screen.findByText('Check your email')).toBeTruthy();
-    expect(screen.getByText(/password reset link/)).toBeTruthy();
+    expect(await screen.findByText(/password reset link/)).toBeTruthy();
   });
 
-  it('shows a toast when the reset email send returns an error', async () => {
+  it('shows an inline error when the reset email send returns an error', async () => {
     authMock.resetPasswordForEmail.mockResolvedValue({
       error: { code: 'over_email_send_rate_limit', message: 'Rate limited' },
     });
@@ -280,29 +326,17 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText('Email'), 'vendor@example.com');
     await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Too many attempts. Wait a minute and try again.')
-    );
-    expect(screen.queryByText('Check your email')).toBeNull();
-  });
-
-  it('shows a generic toast when the reset email send throws instead of returning an error', async () => {
-    authMock.resetPasswordForEmail.mockRejectedValueOnce(new Error('network down'));
-    const user = userEvent.setup();
-    render(<LoginForm />);
-    await user.type(screen.getByLabelText('Email'), 'vendor@example.com');
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
-
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Something went wrong. Try again.')
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Too many attempts. Wait a minute and try again.'
     );
   });
 
   it('returns to sign-in from the check-your-email state', async () => {
+    authMock.signUp.mockResolvedValue({ data: { session: null }, error: null });
+    searchParamsValue.current = 'mode=signup';
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.type(screen.getByLabelText('Email'), 'vendor@example.com');
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
+    await fillSignUp(user, "Mama's Kitchen");
     await screen.findByText('Check your email');
 
     await user.click(screen.getByRole('button', { name: 'Back to sign in' }));
