@@ -401,7 +401,7 @@ Line 1 of `AGENTS.md` carries the templateCentral version marker (`nextjs@7.2.2`
 
 ## Security headers and MFA
 
-`src/proxy.ts` sets the CSP (nonce on per-request routes) and `X-Robots-Tag` off production. The admin area requires TOTP MFA; see `src/app/mfa/README.md` and `docs/security/`.
+`src/proxy.ts` is the only source of the CSP (`next.config.ts` sets no CSP header; nonce on per-request routes) and `X-Robots-Tag` off production. The admin area requires TOTP MFA; see `src/app/mfa/README.md` and `docs/security/`.
 
 ## Database indexes
 

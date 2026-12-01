@@ -5,6 +5,7 @@
 ### Security
 
 - `next.config.ts` no longer sets its own `Content-Security-Policy` (`script-src 'self' 'unsafe-inline'`). The CSP comes only from `proxy.ts`: a nonce on per-request routes, the static policy elsewhere.
+- Pinned `cross-spawn` to 7.1.2 through a pnpm override to patch the critical advisory GHSA-ghv9-86vm-4v8m (dev tooling only, via eslint).
 
 ## [0.7.1] - 2026-12-01
 
