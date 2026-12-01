@@ -58,6 +58,7 @@ export function DashboardNav({ accountLabel, avatarUrl = null }: Props) {
       switchKits={getSwitchKits('stockkit')}
       getHelp={getHelp}
       onFeedbackSubmit={onFeedbackSubmit}
+      textSizeKey="stockkit:scale:dashboard"
       showNps
     />
   );

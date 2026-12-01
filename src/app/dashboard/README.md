@@ -127,3 +127,5 @@ The layout renders `DashboardTour` with `renderTourExample()` markup (trusted co
 The layout owns the page's vertical padding (`px-5 py-7`); pages add none of their own. Page titles come from the root `%s | stockkit` template. The nav shows only two links and no vendor subtitle.
 
 `dashboard-nav.tsx` takes a required `accountLabel` (shown as the account menu trigger label), `signOutAction` (server action, redirects to `/login`), `getHelp` and `onFeedbackSubmit` from `@/components/account-menu-wiring`, shared with the landing account menu.
+
+The dashboard account menu passes `textSizeKey="stockkit:scale:dashboard"`, which adds the shared "Text size" row (A-, percent reset, A+) and applies the saved root font scale. The landing menu does not get it.

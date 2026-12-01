@@ -1,10 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0] - 2026-12-01
+
+### Added
+
+- The dashboard account menu now has a "Text size" row so vendors can scale dashboard text, as in qkit. `@merqo/ui` is re-pinned to v0.67.0.
+
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- End-to-end coverage for the vendor stock flow: creating a product, logging stock in and out, the low-stock flag and overview tile, archiving, and CSV export gating (blocked on Free, downloadable on Pro). The Supabase stand-in used by the signed-in specs now keeps state, so inserts, updates and the stock-movement call are read back by later page renders.
 
 ### Changed
 
 - The "No products yet" empty state now has an "Add your first product" button that opens the same add-product flow as the header button. The overview first-run card and its link are now covered by tests, including that it hides once a product exists. The mobile nav keeps Overview and Products only, since the nav standard puts Plan and Profile in the account menu.
+- The footer now matches qkit, paykit and printkit: `layout="compact"` single row, tagline `a Merqo kit` and copyright `© 2026 Merqo`. Nothing passed a custom tagline or credit text to `SiteFooter`.
 - Login follow-ups: the business-name field now sets `aria-invalid` and `aria-describedby` while its validation error shows, `completeSignup` receives the trimmed name so the stored stall name has no surrounding spaces, and the unused `loginSchema` and `LoginInput` are removed.
 - The login page now uses the shared `LoginForm` from `@merqo/ui` inside `AuthShell`, replacing the hand-built form. Sign-in, sign-up (business name, then `completeSignup`), Google, forgot password and the expired-link notice behave as before, but auth errors now show inline in the form instead of as toasts. The local zod and react-hook-form wiring for this form is gone; the local auth error helper was already replaced by `authErrorMessage` from `@merqo/ui`.
 - Repinned `@merqo/ui` to v0.65.1 (commit `35444a3c`), also taking in 0.65.0. Signed in, at the `sm` breakpoint and up, the landing header now sits the Dashboard link 4px from About (was 16px), so Dashboard, FAQ and About are evenly spaced. 0.65.0 removes the `PricingLadder` `founders` prop and the `FoundersOffer` type, and 0.65.1 makes `fetchPlanCatalog` read only the flat `event_pass` shape; the plan page uses none of the removed items and no kit code changed.

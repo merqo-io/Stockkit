@@ -16,8 +16,8 @@ interface SiteFooterProps {
  * from one.
  */
 export function SiteFooter({
-  tagline = 'Inventory tracking for small vendors.',
-  creditText = '© 2026 stockkit · a Merqo kit',
+  tagline = 'a Merqo kit',
+  creditText = '© 2026 Merqo',
   showSignIn = false,
 }: SiteFooterProps) {
   return (
@@ -26,6 +26,7 @@ export function SiteFooter({
       tagline={tagline}
       copyright={creditText}
       showSignIn={showSignIn}
+      layout="compact"
       faqHref="/faq"
       wordmark={
         // eslint-disable-next-line @next/next/no-html-link-for-pages -- Link leaves the old hash in the URL bar on a fragment-only jump

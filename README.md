@@ -5,7 +5,7 @@ Public page rules (radius, shadow, hover and motion) are recorded in `DESIGN.md`
 Inventory tracking for small vendors. Vendors sign in, add the products they
 stock, log restocks/waste/adjustments against a running on-hand count, and
 see stock value and low-stock flags on a dashboard. The landing footer
-matches qkit's exactly (single-row wordmark/tagline/copyright/sign-in
+matches qkit's exactly (`layout="compact"`, single-row wordmark, `a Merqo kit` tagline, `© 2026 Merqo`, sign-in
 link, no bottom CTA band above it), and the page's `BackToTop` button and
 "Join the waitlist" CTA size match the cross-kit landing-page parity pass.
 Google OAuth sign-in forces the consent screen
@@ -109,7 +109,7 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.63.0. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.67.0. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
@@ -365,10 +365,10 @@ transaction). See `AGENTS.md` for full conventions.
 - `src/lib/brand.ts` + `src/app/icon.tsx` + `src/app/apple-icon.tsx` — the generated favicon/Apple-touch-icon (stockkit's monogram and colours over `@merqo/ui`'s `brandIcon`, no image assets), per `docs/business/2026-07-21-brand-icon-family-standard.md`'s shared cross-kit formula.
 - `@merqo/ui`'s `ImageUploader` + `src/lib/image-upload-adapter.ts` — the profile page's avatar uploader (client-side resize to WebP, upload to the `vendor-avatars` Storage bucket via the local `uploadVendorAvatar` adapter).
 - `@merqo/ui`'s `SocialLinksFields` — the shared social-link field list (real brand icons via `@icons-pack/react-simple-icons`) and the labeled-icon input group built from it.
-- `src/components/layout/site-footer.tsx` — the mandatory footer (wordmark + tagline + `© <year> stockkit · a Merqo kit` credit line) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
+- `src/components/layout/site-footer.tsx` — the mandatory footer (compact single row: wordmark, `a Merqo kit` tagline, `© 2026 Merqo`) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
 - `@merqo/ui`'s `Providers` — mounts the theme provider and `sonner`'s `Toaster` in the root layout; no `QueryClientProvider` (this app uses Server Components + Server Actions throughout, per AGENTS.md, so there's no client-side query cache to wire up). Kit-local copies of shared pieces are banned by `merqoNoLocalCopies` in `eslint.config.mjs`; the Supabase, legal-gate, rate-limit and tour modules stay as config-binding wrappers over the shared code.
 - `src/proxy.ts` — Next 16's middleware entrypoint; guards `/dashboard` and `/admin` behind a session check.
-- `e2e/` — Playwright public smoke and auth-guard specs (own README).
+- `e2e/` — Playwright public smoke, auth-guard, signed-in render smoke and stock-flow specs (own README).
 - `supabase/` — `config.toml` (Supabase CLI local-dev config) and
   `migrations/` (the ordered SQL schema history) — own README.
 
