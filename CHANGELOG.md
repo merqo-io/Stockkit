@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0] - 2026-12-02
+
+### Changed
+
+- Re-pinned `@merqo/ui` to v0.68.0. In the dashboard account menu, Text size is now a submenu ("Text size · 100%") with a preset list from 75% to 200%, under a new "Preferences" label.
+
 ## [0.7.3] - 2026-12-01
 
 ### Changed

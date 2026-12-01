@@ -128,4 +128,4 @@ The layout owns the page's vertical padding (`px-5 py-7`); pages add none of the
 
 `dashboard-nav.tsx` takes a required `accountLabel` (shown as the account menu trigger label), `signOutAction` (server action, redirects to `/login`), `getHelp` and `onFeedbackSubmit` from `@/components/account-menu-wiring`, shared with the landing account menu.
 
-The dashboard account menu passes `textSizeKey="stockkit:scale:dashboard"`, which adds the shared "Text size" row (A-, percent reset, A+) and applies the saved root font scale. The landing menu does not get it.
+The dashboard account menu passes `textSizeKey="stockkit:scale:dashboard"`, which adds the shared "Text size · 100%" submenu under a "Preferences" label (preset radio list, 75-200%) and applies the saved root font scale. The landing menu does not get it.
