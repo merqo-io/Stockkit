@@ -37,6 +37,8 @@ restoring card/background contrast in light mode after the Reefer Frost
 rebrand had accidentally collapsed them to the same color, plus a later
 brightness bump to the (already-correct) dark-mode card.
 
+`package.json` `version` matches the newest CHANGELOG heading; bump both in the release stamp.
+
 A product's detail view is three tabs on every screen size (Log stock, Edit, History), with form errors shown inline under each field; on the Free plan the History tab notes the 10-change cap and that full history is not available yet.
 
 On touch devices (`pointer: coarse`) buttons, inputs, selects and tab triggers
