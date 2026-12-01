@@ -24,9 +24,9 @@ import {
   STATUS_LOW,
 } from './stock-labels';
 
-const TITLE = 'text-[11px] font-semibold leading-tight';
-const MUTED = 'text-[10px] leading-tight text-muted-foreground';
-const FIELD = 'flex h-7 items-center rounded-lg border px-2 text-[11px]';
+const TITLE = 'text-[0.6875rem] font-semibold leading-tight';
+const MUTED = 'text-[0.625rem] leading-tight text-muted-foreground';
+const FIELD = 'flex h-7 items-center rounded-lg border px-2 text-[0.6875rem]';
 
 function Field({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
@@ -78,7 +78,7 @@ export function RestockScreen({ done, action }: { done: boolean; action: ReactNo
       </div>
       <Field label={FIELD_REASON} value={REASON_RESTOCK} />
       <Field label={FIELD_QUANTITY} value={String(s.restockQuantity)} mono />
-      {done ? <p className="text-[11px] font-semibold">{RESTOCK_LOGGED}</p> : null}
+      {done ? <p className="text-[0.6875rem] font-semibold">{RESTOCK_LOGGED}</p> : null}
       <div className="mt-auto">{action}</div>
     </div>
   );
@@ -109,14 +109,14 @@ export function OverviewScreen({ low }: { low: boolean }) {
           <p className={TITLE}>{NEEDS_ATTENTION}</p>
           <div className="flex items-center justify-between gap-1 rounded-lg border px-2 py-1.5">
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium">{s.name}</p>
+              <p className="truncate text-[0.6875rem] font-medium">{s.name}</p>
               <p className={MUTED}>
                 {LOW_AT} <span className="font-mono">{s.threshold}</span> {s.unit}
               </p>
             </div>
             <div className="shrink-0 text-right">
               <p className={MUTED}>{STATUS_LOW}</p>
-              <p className="font-mono text-[11px] font-semibold tabular-nums">
+              <p className="font-mono text-[0.6875rem] font-semibold tabular-nums">
                 {s.lowOnHand} {s.unit}
               </p>
             </div>

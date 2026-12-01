@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.1] - 2026-12-01
+
+### Changed
+
+- Stock mock-up font sizes on the landing page are now rem (same rendered size at 100%), so the vendor text-size adjuster scales them.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added
