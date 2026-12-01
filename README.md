@@ -113,7 +113,7 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.67.0. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.68.0. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
