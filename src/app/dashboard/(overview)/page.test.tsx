@@ -38,7 +38,9 @@ describe('inventory overview', () => {
     expect(m.from).not.toHaveBeenCalled();
   });
   it('guides vendors with no inventory to create a product', async () => {
-    expect(renderToStaticMarkup(await Page())).toContain('Add your first product');
+    const html = renderToStaticMarkup(await Page());
+    expect(html).toContain('Add your first product');
+    expect(html).toMatch(/<a [^>]*href="\/dashboard\/products"[^>]*>Add a product<\/a>/);
     expect(m.eq).toHaveBeenCalledWith('is_active', true);
   });
   it('calculates value and prioritizes out-of-stock over low stock', async () => {
@@ -72,6 +74,7 @@ describe('inventory overview', () => {
     });
     const html = renderToStaticMarkup(await Page());
     expect(html).toContain('S$30.00');
+    expect(html).not.toContain('Add your first product');
     expect(html).toContain('Needs attention');
     expect(html.indexOf('Empty tea')).toBeLessThan(html.indexOf('Low coffee'));
     expect(html).not.toContain('Healthy milk');

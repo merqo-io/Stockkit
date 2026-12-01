@@ -20,6 +20,7 @@
 
 ### Changed
 
+- The "No products yet" empty state now has an "Add your first product" button that opens the same add-product flow as the header button. The overview first-run card and its link are now covered by tests, including that it hides once a product exists. The mobile nav keeps Overview and Products only, since the nav standard puts Plan and Profile in the account menu.
 - The footer now matches qkit, paykit and printkit: `layout="compact"` single row, tagline `a Merqo kit` and copyright `© 2026 Merqo`. Nothing passed a custom tagline or credit text to `SiteFooter`.
 - Login follow-ups: the business-name field now sets `aria-invalid` and `aria-describedby` while its validation error shows, `completeSignup` receives the trimmed name so the stored stall name has no surrounding spaces, and the unused `loginSchema` and `LoginInput` are removed.
 - The login page now uses the shared `LoginForm` from `@merqo/ui` inside `AuthShell`, replacing the hand-built form. Sign-in, sign-up (business name, then `completeSignup`), Google, forgot password and the expired-link notice behave as before, but auth errors now show inline in the form instead of as toasts. The local zod and react-hook-form wiring for this form is gone; the local auth error helper was already replaced by `authErrorMessage` from `@merqo/ui`.
