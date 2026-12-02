@@ -14,7 +14,7 @@ middleware helper that `src/proxy.ts` calls on every request.
   service-role client bypasses RLS.
 - The wrappers pass `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` (`.merqo.io` in
   staging/prod, blank locally) to the shared clients, so auth cookies share a
-  domain with merqo and loopkit. Unset keeps host-only cookies. The
+  domain with merqo and LoopKit. Unset keeps host-only cookies. The
   service-role client never touches cookies.
 - `env.ts` — fail-fast validation of `NEXT_PUBLIC_SUPABASE_*` env vars.
 - `middleware.ts` — `updateSession()`: refreshes the Supabase session cookie
@@ -27,6 +27,6 @@ middleware helper that `src/proxy.ts` calls on every request.
 
 ## Boundary and coverage
 
-clients.test.ts verifies owned stockkit schema selection and client separation. Browser clients use only public Supabase values; the service-role factory remains server-only. These mocked factory tests do not replace database policy tests.
+clients.test.ts verifies owned StockKit schema selection and client separation. Browser clients use only public Supabase values; the service-role factory remains server-only. These mocked factory tests do not replace database policy tests.
 
 `middleware.ts` clears the host-only copy of any auth cookie the browser sends twice (host-only plus `.merqo.io`) on every request, with no one-time marker, so a re-created duplicate cannot send the vendor back to /login.

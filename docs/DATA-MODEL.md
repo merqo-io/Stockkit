@@ -16,7 +16,7 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
   rejects a move that would take it below zero, and appends the ledger row,
   atomically (one function body = one implicit transaction).
 - RLS: a vendor sees/edits only their own `vendors` row, `products`, and
-  `stock_movements`. No public read of anything — unlike qkit's booths, none
+  `stock_movements`. No public read of anything — unlike QKit's booths, none
   of this data ever needs to be public.
 - `stockkit.sync_vendor_profile` (SECURITY DEFINER) forwards a vendor's stall
   name to the shared `merqo.patch_vendor_profile` RPC, preserving social links on signup — best-effort,

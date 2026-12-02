@@ -44,7 +44,7 @@ canonical dashboard width (Tailwind's built-in `max-w-7xl`, 1280px).
 Individual pages under it only ever add their own vertical padding
 (`py-8`/`py-12`) — none of them own a width/horizontal-padding wrapper
 anymore. This replaces the old `.max-w-site` utility (`max-w-[1184px]`,
-a stockkit-only third width value vs. the other kits), which has been
+a StockKit-only third width value vs. the other kits), which has been
 removed from `src/app/globals.css` now that nothing references it.
 
 `profile-form.tsx`'s stall-name and avatar saves call `router.refresh()`

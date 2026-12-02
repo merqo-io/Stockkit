@@ -43,4 +43,4 @@ recorded in `.claude/harness.json`.
 
 ## Parent
 
-[stockkit](../README.md)
+[StockKit](../README.md)

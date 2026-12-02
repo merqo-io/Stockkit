@@ -3,13 +3,13 @@
 ## Purpose
 
 The public legal-document pages and the acceptance interstitial. Content lives
-in `@merqo/ui` (one source, shared by merqo and every kit); stockkit only
+in `@merqo/ui` (one source, shared by merqo and every kit); StockKit only
 routes to it and, on `accept/`, records the vendor's acceptance with merqo.
 
 ## Contents
 
 - `legal-page-client.tsx` — `LegalPageClient`, a `"use client"` wrapper that
-  renders `@merqo/ui`'s `LegalPage` with stockkit's `Wordmark` (linked home by
+  renders `@merqo/ui`'s `LegalPage` with StockKit's `Wordmark` (linked home by
   `LegalPage`) and `next/link`. It exists because the published `LegalPage`
   bundle drops the `"use client"` boundary of the `LegalDocument` inside it,
   which breaks rendering from a Server Component. Delete it once the package
@@ -17,7 +17,7 @@ routes to it and, on `accept/`, records the vendor's acceptance with merqo.
 - `terms/page.tsx` — `TermsPage`, a Server Component rendering
   `<LegalPageClient doc="terms" kit="stockkit" />` and exporting
   `legalPageMetadata("terms")`. The `kit` prop scopes the rendered Annex to
-  stockkit's own schedule only, not every sibling kit's.
+  StockKit's own schedule only, not every sibling kit's.
 - `privacy/page.tsx` — `PrivacyPage`, the same for `doc="privacy"`.
 - `accept/page.tsx` — `LegalAcceptPage`. The interstitial
   `src/app/dashboard/layout.tsx`'s inline `requireCurrentLegalAcceptance` call
@@ -41,7 +41,7 @@ routes to it and, on `accept/`, records the vendor's acceptance with merqo.
   `/api/merqo/legal-accept` on merqo once per doc type (`terms`,
   `privacy`) — bearer-authed with `MERQO_CUSTOMER_SECRET`, `kit_slug:
 "stockkit"`, each body carrying the SHA-256 of that doc's
-  `getLegalDocSource(docType, "stockkit")` (stockkit's own scoped schedule,
+  `getLegalDocSource(docType, "stockkit")` (StockKit's own scoped schedule,
   not the full multi-kit annex). Each call is independent, and merqo maps a
   duplicate `(email, doc_type, doc_version)` to a success, so a conflict
   on one doc never blocks the other. On success it primes the local
@@ -54,11 +54,11 @@ routes to it and, on `accept/`, records the vendor's acceptance with merqo.
 
 ## Connectivity
 
-stockkit owns no acceptance record — merqo does (`merqo.legal_acceptances`).
+StockKit owns no acceptance record — merqo does (`merqo.legal_acceptances`).
 The gate that sends vendors here lives in `@/lib/legal-gate`
 (`requireCurrentLegalAcceptance`), called inline from
-`src/app/dashboard/layout.tsx` right after its own `/login` check — stockkit
-has no shared vendor-gate helper (unlike qkit/loopkit/paykit), so the layout
+`src/app/dashboard/layout.tsx` right after its own `/login` check — StockKit
+has no shared vendor-gate helper (unlike QKit, LoopKit, PayKit), so the layout
 is the one real entry point. `terms/` and `privacy/` are also linked from the
 site footer (`@merqo/ui`'s `LegalFooterLinks` in
 `src/components/layout/site-footer.tsx`).

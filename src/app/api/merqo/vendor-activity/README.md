@@ -12,7 +12,7 @@ already uses, no new secret was minted).
 
 - `route.ts` — resolves the email to an auth user via `listAllUsers`, then
   reads that user's `vendors` row. 404s if the vendor was never found at all,
-  or has no `stockkit.vendors` row — "never touched stockkit" is a clean
+  or has no `stockkit.vendors` row — "never touched StockKit" is a clean
   404, never a 200 with empty fields. Otherwise reads that vendor's
   `products`/`stock_movements` (via `readActivityRows`) and calls `computeVendorActivity`
   (`src/lib/merqo-vendor-activity.ts`), which reuses `vendor-health.ts`'s
@@ -21,7 +21,7 @@ already uses, no new secret was minted).
   `vendor_entitlements` cache. Returns
   `{ active, plan, status, metrics, lastActivityAt }`, `metrics` being a
   generic `{label, value}[]` (Products / Stock movements (30d) / Waste ratio
-  (30d)) merqo renders without needing stockkit-specific domain knowledge.
+  (30d)) merqo renders without needing StockKit-specific domain knowledge.
 - `route.test.ts` — auth/validation/404/upstream-failure/success cases for
   the route above.
 
