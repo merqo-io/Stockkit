@@ -49,6 +49,8 @@ spinner.
 
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
+The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.
+
 Archiving a product shows an Undo toast and saves when it closes; the product search has a clear button. The admin console now has a "Back to dashboard" link in its nav, uses the shared page header, and shows flat bordered panels and tiles; a vendor with no waste ratio shows "None" instead of a dash. Signed-in visits to the landing pages no longer return a 500.
 
 The public nav labels a signed-in account with the shared stall name the dashboard shows, read without creating a profile row.
@@ -111,7 +113,7 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.67.0. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.68.0. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.

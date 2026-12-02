@@ -1,22 +1,10 @@
 'use client';
 
-import { DashboardTour as SharedDashboardTour } from '@merqo/ui';
+import { DashboardTour as SharedDashboardTour, useMediaQuery } from '@merqo/ui';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { markTourSeen } from '@/app/dashboard/tour-actions';
 import { tourSteps } from './tour-steps';
-
-// Matches Tailwind's `sm` breakpoint: below 640px the nav links collapse
-// behind the burger, so the mobile step list spotlights that instead.
-// Resolved lazily (only at tour-start time, per @merqo/ui's `steps` contract)
-// rather than during render, so this stays SSR-safe.
-function resolveTourSteps(exampleIndicator: string) {
-  const isMobile =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(max-width: 639px)').matches;
-  return tourSteps(isMobile, exampleIndicator);
-}
 
 /**
  * stockkit's wiring for `@merqo/ui`'s `DashboardTour`: supplies this kit's
@@ -34,10 +22,11 @@ export function DashboardTour({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const isMobile = useMediaQuery('(max-width: 639px)');
 
   return (
     <SharedDashboardTour
-      steps={() => resolveTourSteps(exampleIndicator)}
+      steps={() => tourSteps(isMobile, exampleIndicator)}
       seen={seen}
       onFirstSeen={markTourSeen}
       isHomeRoute={pathname === '/dashboard'}

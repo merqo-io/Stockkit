@@ -16,7 +16,7 @@ supplies stockkit's own step content (`tour-steps.ts`'s
 `tourSteps(isMobile)`, an ordered list each keyed to a
 `data-tour="..."` anchor elsewhere in the dashboard, with a mobile
 variant that spotlights the collapsed nav burger instead of the inline
-links below Tailwind's `sm` breakpoint), the `markTourSeen` server
+links below Tailwind's `sm` breakpoint, chosen with the shared `useMediaQuery`), the `markTourSeen` server
 action, and routing. Tour prose spells the brand lowercase ("stockkit");
 only the logo mark is PascalCase. The first step's description embeds a
 `.tour-example` HTML snippet (styled in `src/app/globals.css`, rendered

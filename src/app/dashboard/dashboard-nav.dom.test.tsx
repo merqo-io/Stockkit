@@ -185,18 +185,17 @@ describe('DashboardNav', () => {
       'Get help',
       'Feedback',
       'Theme · System',
-      'A-',
-      '100%',
-      'A+',
+      'Text size · 100%',
       'Sign out',
     ]);
   });
 
-  it('shows the Text size row when the account menu opens', async () => {
+  it('shows the Preferences label and Text size submenu when the account menu opens', async () => {
     const user = userEvent.setup();
     render(<DashboardNav accountLabel="Ah Huat Chicken Rice" />);
     await user.click(screen.getByRole('button', { name: /account menu/i }));
-    expect(screen.getByText('Text size')).toBeInTheDocument();
+    expect(screen.getByText('Preferences')).toBeInTheDocument();
+    expect(screen.getByText('Text size · 100%')).toBeInTheDocument();
   });
 
   it('passes switchKits through to the account menu, listing the other three live kits', async () => {

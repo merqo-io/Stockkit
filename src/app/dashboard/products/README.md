@@ -88,7 +88,7 @@ product's movement history.
   - `exportProductMovementsCsv(productId)`: Pro-only (`entitlement.csvExport`),
     returns the product's full stock-movement ledger as CSV text
     (`date,reason,delta,note` header + one row per movement) or a friendly
-    rejection on Free. Fields are RFC 4180-escaped (`csvField` helper) so a
+    rejection on Free. Fields are RFC 4180-escaped (`toCsv` from `@merqo/ui`, plus a local `csvNote` for whitespace- or newline-prefixed formulas) so a
     note containing a comma, double quote, or newline can't corrupt the
     output. The History tab's "Download CSV" button calls it.
 

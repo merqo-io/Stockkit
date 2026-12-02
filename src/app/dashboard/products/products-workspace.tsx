@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { productStatusFor } from '@/lib/stock';
 import type { Product } from '@/lib/types';
-import { EmptyState, PageHeader, SearchField, SegmentedControl } from '@merqo/ui';
+import { EmptyState, PageHeader, SearchField, SegmentedControl, useMediaQuery } from '@merqo/ui';
 import {
   Button,
   Dialog,
@@ -36,14 +36,6 @@ const FILTER_OPTIONS = [
   { value: 'archived', label: 'Archived' },
 ] as const;
 
-const DESKTOP_QUERY = '(min-width: 768px)';
-
-// Tailwind's md breakpoint. Without matchMedia (tests, old browsers) the
-// desktop two-pane flow is the safe default.
-function isDesktop(): boolean {
-  return typeof window.matchMedia !== 'function' || window.matchMedia(DESKTOP_QUERY).matches;
-}
-
 function matchesFilter(product: Product, filter: Filter): boolean {
   const status = productStatusFor(product);
   if (filter === 'all') return status !== 'archived';
@@ -67,6 +59,8 @@ export function ProductsWorkspace({
   const [mobileDialog, setMobileDialog] = useState<MobileDialogState>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  // Negated so environments without matchMedia (tests) default to the desktop two-pane flow.
+  const isDesktop = !useMediaQuery('(max-width: 767px)');
 
   // Server actions revalidatePath, which re-fetches this page's server data
   // and passes a fresh `initialProducts` array down — sync local state to it.
@@ -108,12 +102,12 @@ export function ProductsWorkspace({
   function selectProduct(productId: string) {
     setSelectedId(productId);
     setMode('view');
-    if (!isDesktop()) setMobileDialog({ kind: 'product', productId });
+    if (!isDesktop) setMobileDialog({ kind: 'product', productId });
   }
 
   function startNew() {
     setMode('new');
-    if (isDesktop()) setSelectedId(null);
+    if (isDesktop) setSelectedId(null);
     else setMobileDialog({ kind: 'new' });
   }
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0] - 2026-12-02
+
+### Changed
+
+- Re-pinned `@merqo/ui` to v0.68.0. In the dashboard account menu, Text size is now a submenu ("Text size · 100%") with a preset list from 75% to 200%, under a new "Preferences" label.
+
+## [0.7.3] - 2026-12-01
+
+### Changed
+
+- The stock-history CSV, its download and the viewport checks in the dashboard tour and products list now use the shared `@merqo/ui` helpers (`toCsv`, `downloadCsv`, `useMediaQuery`) instead of local copies. The downloaded CSV now starts with a UTF-8 byte-order mark so Excel reads non-ASCII text correctly.
+
 ## [0.7.2] - 2026-12-01
 
 ### Security
