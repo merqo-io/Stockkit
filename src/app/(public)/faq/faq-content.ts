@@ -5,7 +5,7 @@ import { PRICING_LINE } from '@/components/landing/faq';
 export const FAQ_TITLE = 'Frequently asked questions';
 
 export const FAQ_INTRO =
-  'Short answers about stockkit, the stock tracker for small vendors, which is in build.';
+  'Short answers about StockKit, the stock tracker for small vendors, which is in build.';
 
 export const FAQ_GROUPS: FaqGroup[] = [
   {
@@ -14,10 +14,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
     rows: [
       {
         q: 'How do I get on the list?',
-        a: 'stockkit is in build and has not been tried with vendors yet. Tap Join the waitlist on the stockkit home page and leave your email.',
+        a: 'StockKit is in build and has not been tried with vendors yet. Tap Join the waitlist on the StockKit home page and leave your email.',
       },
       {
-        q: 'What do I need to use stockkit?',
+        q: 'What do I need to use StockKit?',
         a: 'A phone or computer with a web browser, an internet connection, and a sign-in with Google or an email and password. There is no app to install.',
       },
       {
@@ -31,8 +31,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
     heading: 'Day to day',
     rows: [
       {
-        q: 'Does stockkit track sales automatically?',
-        a: 'No. You log stock in and out by hand, and stockkit works out your stock value.',
+        q: 'Does StockKit track sales automatically?',
+        a: 'No. You log stock in and out by hand, and StockKit works out your stock value.',
       },
       {
         q: 'What counts as a stock movement?',
@@ -44,7 +44,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: 'How will I know when stock is low?',
-        a: 'Set a low-stock number on each product. When the count drops to that number or below, the product shows as low stock on your dashboard, and as out of stock at zero. stockkit does not send texts or emails.',
+        a: 'Set a low-stock number on each product. When the count drops to that number or below, the product shows as low stock on your dashboard, and as out of stock at zero. StockKit does not send texts or emails.',
       },
     ],
   },
@@ -54,12 +54,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
     rows: [
       { q: 'What will it cost?', a: PRICING_LINE },
       {
-        q: 'What information does stockkit keep?',
-        a: "Your name, email and business name, plus the products, costs, counts and notes you enter. It does not hold your customers' details. Merqo does not check your counts against your real shelves.",
+        q: 'What information does StockKit keep?',
+        a: "Your name, email and business name, plus the products, costs, counts and notes you enter. It does not hold your customers' details. merqo does not check your counts against your real shelves.",
       },
       {
-        q: 'Does stockkit connect to qkit or my other kits?',
-        a: 'No. You log stock yourself, and stockkit does not read orders or payments from the other kits.',
+        q: 'Does StockKit connect to QKit or my other kits?',
+        a: 'No. You log stock yourself, and StockKit does not read orders or payments from the other kits.',
       },
     ],
   },

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.
+
 ## [0.8.0] - 2026-12-02
 
 ### Changed

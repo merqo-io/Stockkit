@@ -16,3 +16,5 @@ The public `/faq` page. Under `(public)` so `layout.tsx` supplies the
   settled answer wording, the absent closing line and copy guardrails.
 
 The landing page keeps its own short FAQ section.
+
+Kit names in the copy are PascalCase (StockKit, QKit) and the umbrella brand is written "merqo".

@@ -13,7 +13,7 @@ export default async function AdminVendorsPage() {
   return (
     <main className="mx-auto max-w-5xl px-5 py-7">
       <PageHeader eyebrow="Internal" title="Vendors">
-        Each vendor&apos;s plan comes from Merqo.
+        Each vendor&apos;s plan comes from merqo.
       </PageHeader>
 
       <div className="border-border bg-card overflow-hidden rounded-xl border">

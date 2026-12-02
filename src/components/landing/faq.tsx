@@ -5,7 +5,7 @@ export const PRICING_LINE =
 
 export const FAQ = [
   {
-    q: 'Does stockkit track sales automatically?',
+    q: 'Does StockKit track sales automatically?',
     a: "No. You log stock in and out by hand. The overview adds up each product's unit cost times what you hold.",
   },
   {

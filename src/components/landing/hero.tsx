@@ -15,7 +15,7 @@ export function Hero({ authed = false }: HeroProps) {
     <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:py-28">
       <div className="text-center lg:text-left">
         <p className="text-primary font-mono text-sm font-semibold tracking-wider uppercase">
-          stockkit
+          StockKit
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
           <Badge variant="secondary">In build</Badge>

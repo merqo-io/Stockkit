@@ -204,15 +204,15 @@ describe('DashboardNav', () => {
     await user.click(screen.getByRole('button', { name: /account menu/i }));
     await user.click(await screen.findByText(/switch products/i));
 
-    expect(await screen.findByRole('menuitem', { name: 'qkit' })).toHaveAttribute(
+    expect(await screen.findByRole('menuitem', { name: 'QKit' })).toHaveAttribute(
       'href',
       'https://qkit.merqo.io'
     );
-    expect(screen.getByRole('menuitem', { name: 'loopkit' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'LoopKit' })).toHaveAttribute(
       'href',
       'https://loopkit.merqo.io'
     );
-    expect(screen.getByRole('menuitem', { name: 'paykit' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'PayKit' })).toHaveAttribute(
       'href',
       'https://paykit.merqo.io'
     );

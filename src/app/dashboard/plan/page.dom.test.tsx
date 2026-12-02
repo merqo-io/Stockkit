@@ -102,14 +102,14 @@ describe('PlanPage', () => {
     fetchPlanCatalogMock.mockResolvedValue(null);
     render(await PlanPage());
     expect(screen.queryByRole('button', { name: 'Request Pro' })).toBeNull();
-    expect(screen.queryByText('You have every stockkit feature.')).toBeNull();
+    expect(screen.queryByText('You have every StockKit feature.')).toBeNull();
   });
 
   it('shows the every-feature line on Pro', async () => {
     readVendorTierMock.mockResolvedValue('pro');
     fetchPlanCatalogMock.mockResolvedValue(null);
     render(await PlanPage());
-    expect(screen.getByText('You have every stockkit feature.')).toBeTruthy();
+    expect(screen.getByText('You have every StockKit feature.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Request Pro' })).toBeNull();
   });
 

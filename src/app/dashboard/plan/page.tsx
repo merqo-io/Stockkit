@@ -55,7 +55,7 @@ export default async function PlanPage() {
           ))}
         </ul>
         {plan !== 'free' && (
-          <p className="text-muted-foreground mt-4 text-sm">You have every stockkit feature.</p>
+          <p className="text-muted-foreground mt-4 text-sm">You have every StockKit feature.</p>
         )}
       </div>
 

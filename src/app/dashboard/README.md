@@ -5,8 +5,8 @@ gets the session, redirects to `/login` if there isn't one, then calls
 `@/lib/legal-gate`'s `requireCurrentLegalAcceptance(user.email)` — a signed-in
 vendor whose accepted terms/privacy versions are stale is bounced to
 `/legal/accept` (own README) before anything else in this layout runs.
-stockkit has no shared `requireVendor`-style auth helper (unlike qkit/
-loopkit/paykit), so this inline call in the layout is the one real gate
+StockKit has no shared `requireVendor`-style auth helper (unlike qkit/
+loopkit/PayKit), so this inline call in the layout is the one real gate
 entry point; every page under `/dashboard/*` renders through it, so none of
 them duplicate the check (their own `if (!user) redirect('/login')` lines
 are pure defense-in-depth against `proxy.ts`, not independent entry points).
@@ -39,7 +39,7 @@ workspace; `profile/` is the account-settings page; `plan/` is the
 Free/Pro plan page (own README).
 
 `layout.tsx`'s `<main>` is the single width container for every dashboard
-page: `mx-auto w-full max-w-7xl px-6`, matching qkit/loopkit/paykit's
+page: `mx-auto w-full max-w-7xl px-6`, matching qkit/loopkit/PayKit's
 canonical dashboard width (Tailwind's built-in `max-w-7xl`, 1280px).
 Individual pages under it only ever add their own vertical padding
 (`py-8`/`py-12`) — none of them own a width/horizontal-padding wrapper
@@ -56,7 +56,7 @@ write succeeded.
 `loading.tsx` — a page-shaped skeleton (header, three `StatTileSkeleton` tiles, `ListSkeleton` rows from
 `@merqo/ui`; `role="status"`, pulse off under reduced motion) shown while this segment (and
 every nested page below it — overview, products, profile, all
-`revalidate = 0`) is loading, matching qkit's `dashboard/loading.tsx`
+`revalidate = 0`) is loading, matching QKit's `dashboard/loading.tsx`
 pattern. Its test is
 `loading.dom.test.tsx` — the `.dom.test.tsx` suffix for full RTL+jsdom
 component-render tests, per this project's own convention.
@@ -72,7 +72,7 @@ and `AccountMenu` shows the message inline in the dropdown, not a toast.
 `dashboard-nav.tsx` also passes `@merqo/ui`'s `switchKits` prop, populated via
 `getSwitchKits('stockkit')` (v0.14.1) rather than a locally hardcoded array
 — it reads `@merqo/ui`'s own centralized `KIT_FAMILY` registry and returns
-every other live kit (qkit, loopkit, paykit), each resolved to its real
+every other live kit (QKit, LoopKit, PayKit), each resolved to its real
 `<kit>.merqo.io` domain (v0.14.1 fixed a bug where `KIT_FAMILY` pointed at
 each kit's `-sg.vercel.app` deployment host instead, a different domain
 from the shared-session cookie's `.merqo.io` scope) as a plain `<a href>`
@@ -124,7 +124,7 @@ Dashboard tests assert session and preference ownership in addition to navigatio
 
 The layout renders `DashboardTour` with `renderTourExample()` markup (trusted constant example markup using the stock indicator tokens) as `exampleIndicator`. The client tour retains lazy step construction and seen-state persistence.
 
-The layout owns the page's vertical padding (`px-5 py-7`); pages add none of their own. Page titles come from the root `%s | stockkit` template. The nav shows only two links and no vendor subtitle.
+The layout owns the page's vertical padding (`px-5 py-7`); pages add none of their own. Page titles come from the root `%s | StockKit` template. The nav shows only two links and no vendor subtitle.
 
 `dashboard-nav.tsx` takes a required `accountLabel` (shown as the account menu trigger label), `signOutAction` (server action, redirects to `/login`), `getHelp` and `onFeedbackSubmit` from `@/components/account-menu-wiring`, shared with the landing account menu.
 
