@@ -4,9 +4,8 @@ interface BrandTextProps {
   className?: string;
 }
 
-// Logo mark only — PascalCase compound per the locked kit-brand naming
-// convention (docs/business/2026-07-15-kit-brand-naming-convention.md).
-// Every other surface (titles, prose, docs, slugs) stays lowercase "stockkit".
+// PascalCase compound per the kit-brand naming convention, rendered as a split
+// gradient wordmark.
 export function BrandText({ className }: BrandTextProps) {
   return (
     <>
