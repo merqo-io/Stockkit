@@ -12,11 +12,11 @@ signed-in preference, and lives in `@merqo/ui`'s `AccountMenu` (v0.18.0+)
 instead. Matches every other kit's
 `src/components/landing/nav.tsx` file/export naming — this used to live at
 `src/components/layout/navbar.tsx` exporting `Navbar`, the one structural
-outlier across the Merqo kit family, before this migration.
+outlier across the merqo kit family, before this migration.
 
 `Nav` is a Server Component, so it must not pass `next/link` (a plain function there) as `LinkComponent` to the client `LandingAccountNav`; the shared nav falls back to `<a>`. `nav.server-boundary.dom.test.tsx` guards this.
 
-The landing page is `Hero`, `HowItWorks` (client, a three-step `Journey`), `Faq` (three `FaqRows`) and `Closing` (`ClosingCall`), composed by `src/app/(public)/page.tsx`. `Hero` takes an `authed` prop and routes an already-signed-in vendor straight to `/dashboard`. The pieces come from `@merqo/ui` (`Journey`, `JourneyStep`, `PhoneFrame`, `PressButton`, `FaqRows`, `ClosingCall`, `useScrollPlay`) in the same shape as loopkit and paykit.
+The landing page is `Hero`, `HowItWorks` (client, a three-step `Journey`), `Faq` (three `FaqRows`) and `Closing` (`ClosingCall`), composed by `src/app/(public)/page.tsx`. `Hero` takes an `authed` prop and routes an already-signed-in vendor straight to `/dashboard`. The pieces come from `@merqo/ui` (`Journey`, `JourneyStep`, `PhoneFrame`, `PressButton`, `FaqRows`, `ClosingCall`, `useScrollPlay`) in the same shape as LoopKit and paykit.
 
 `Hero`'s `<h1>` ("See what your stock is worth, and what is running low.") claims only what the overview does: it adds up `on_hand x unit_cost` and counts products at or under their low-stock threshold. There is no per-product cost tracking, so the page must not claim it. The `stockkit` name is a small mono kicker above it.
 
@@ -35,6 +35,6 @@ Every `.dom.test.tsx` file here relies on `test/setup.ts`'s global RTL
 
 UI primitives (badge, card, dialog, input, label, select, switch, textarea) and `cn` used here come from `@merqo/ui/primitives`, not local copies.
 
-`Nav` also takes `user` (a `NavUser` from `toNavUser`, built by `(public)/layout.tsx`; `null` signed out). Signed in, `end` shows `@merqo/ui`'s `LandingAccountNav` (Dashboard link plus the account menu, wired to stockkit's sign-out, feedback and `submitLandingSupportAction` server actions); signed out it is unchanged. A missing name falls back to "Account".
+`Nav` also takes `user` (a `NavUser` from `toNavUser`, built by `(public)/layout.tsx`; `null` signed out). Signed in, `end` shows `@merqo/ui`'s `LandingAccountNav` (Dashboard link plus the account menu, wired to StockKit's sign-out, feedback and `submitLandingSupportAction` server actions); signed out it is unchanged. A missing name falls back to "Account".
 
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.

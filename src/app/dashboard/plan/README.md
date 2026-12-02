@@ -3,10 +3,10 @@
 ## Purpose
 
 The vendor-facing plan page. It shows the vendor's current plan, what it
-includes. Merqo owns subscriptions and pricing, so stockkit stores no price: the page fetches merqo's public
+includes. merqo owns subscriptions and pricing, so StockKit stores no price: the page fetches merqo's public
 `GET /api/plans` catalog (`fetchPlanCatalog` from `@merqo/ui`, base URL from `merqoBaseUrl()` from `@merqo/ui/kit-api`, which reads
 `MERQO_BASE_URL`), sending `Authorization: Bearer $MERQO_CUSTOMER_SECRET` when that server-only variable is set (omitted otherwise), and renders the shared `PricingLadder`, highlighting
-Pro without Event Pass (it does not cover stockkit). When merqo is
+Pro without Event Pass (it does not cover StockKit). When merqo is
 unreachable the page shows the current plan plus a muted "Prices are
 unavailable right now" line. Prices appear only here on the vendor dashboard,
 never on public pages. The limits shown are display-only; the gates are
@@ -39,6 +39,6 @@ Routed at `PAGE_ROUTES.PLAN` (`/dashboard/plan`) and reachable from
 
 [dashboard](../README.md)
 
-The page sets `metadata.title` "Plan" (rendered through the root `%s | stockkit` template) and relies on the dashboard layout for top padding.
+The page sets `metadata.title` "Plan" (rendered through the root `%s | StockKit` template) and relies on the dashboard layout for top padding.
 
 The page heading is `@merqo/ui`'s `PageHeader`.

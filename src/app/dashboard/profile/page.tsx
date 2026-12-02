@@ -41,7 +41,7 @@ export default async function ProfilePage() {
       <div className="space-y-6">
         <BackButton LinkComponent={Link} href="/dashboard" label="Overview" />
         <PageHeader eyebrow="Your account" title="Profile" className="mb-0">
-          Your business name and social links are shared with every Merqo kit you use.
+          Your business name and social links are shared with every merqo kit you use.
         </PageHeader>
       </div>
       <ProfileForm

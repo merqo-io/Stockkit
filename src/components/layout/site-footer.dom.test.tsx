@@ -23,8 +23,8 @@ describe('SiteFooter', () => {
 
   it('renders the compact kit tagline and copyright', () => {
     render(<SiteFooter />);
-    expect(screen.getByText('a Merqo kit')).toBeInTheDocument();
-    expect(screen.getByText('© 2026 Merqo')).toBeInTheDocument();
+    expect(screen.getByText('a merqo kit')).toBeInTheDocument();
+    expect(screen.getByText('© 2026 merqo')).toBeInTheDocument();
   });
 
   it('links to the About page', () => {

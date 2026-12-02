@@ -12,12 +12,12 @@ The profile page's field groups use `@merqo/ui`'s `Section` directly; there is n
 pages, `/admin`, `/error`, and `/not-found`.
 
 `dashboard-tour.tsx` — thin adapter over `@merqo/ui`'s `DashboardTour`:
-supplies stockkit's own step content (`tour-steps.ts`'s
+supplies StockKit's own step content (`tour-steps.ts`'s
 `tourSteps(isMobile)`, an ordered list each keyed to a
 `data-tour="..."` anchor elsewhere in the dashboard, with a mobile
 variant that spotlights the collapsed nav burger instead of the inline
 links below Tailwind's `sm` breakpoint, chosen with the shared `useMediaQuery`), the `markTourSeen` server
-action, and routing. Tour prose spells the brand lowercase ("stockkit");
+action, and routing. Tour prose spells the brand "StockKit";
 only the logo mark is PascalCase. The first step's description embeds a
 `.tour-example` HTML snippet (styled in `src/app/globals.css`, rendered
 via driver.js's own `innerHTML` popover) showing an example product row —

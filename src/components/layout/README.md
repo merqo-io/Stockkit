@@ -6,8 +6,8 @@ nav lives in `src/components/landing/nav.tsx`, not here), plus
 nothing else: `Providers` (theme provider and toaster) comes from `@merqo/ui`.
 
 `SiteFooter` is a single-row, bordered footer (`border-t`, transparent
-background) matching qkit's landing footer exactly — a lowercase `stockkit` wordmark
-(also `/#top`), an `a Merqo kit` tagline, the `© 2026 Merqo` credit line, rendered with the shared `Footer`'s `layout="compact"`, an `/about` link, an `/faq` link (the shared `Footer`'s `faqHref`, on for both layouts since the page is public), `@merqo/ui`'s `LegalFooterLinks`
+background) matching QKit's landing footer exactly — a `StockKit` wordmark
+(also `/#top`), an `a merqo kit` tagline, the `© 2026 merqo` credit line, rendered with the shared `Footer`'s `layout="compact"`, an `/about` link, an `/faq` link (the shared `Footer`'s `faqHref`, on for both layouts since the page is public), `@merqo/ui`'s `LegalFooterLinks`
 (Terms/Privacy, linking to `/legal/terms`/`/legal/privacy`), and (via the `showSignIn` prop,
 on for the public layout only) a `Vendor sign in →` link. It's shared by
 the public layout and the dashboard layout — `showSignIn` stays off for the
@@ -23,4 +23,4 @@ there's nothing for one to do.
 
 ## Shared package note
 
-`SiteFooter` is now a thin adapter over `@merqo/ui`'s shared `Footer`, supplying stockkit's wordmark and copy. The shared component gained `showSignIn` and `copyright` props in v0.31.0 precisely so this kit could stop carrying its own copy of a layout that never actually differed.
+`SiteFooter` is now a thin adapter over `@merqo/ui`'s shared `Footer`, supplying StockKit's wordmark and copy. The shared component gained `showSignIn` and `copyright` props in v0.31.0 precisely so this kit could stop carrying its own copy of a layout that never actually differed.

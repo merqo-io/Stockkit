@@ -8,7 +8,7 @@ export default function AboutPage() {
   return (
     <AboutMerqo kitName="stockkit">
       <Button asChild size="lg">
-        <Link href="/">See stockkit</Link>
+        <Link href="/">See StockKit</Link>
       </Button>
     </AboutMerqo>
   );

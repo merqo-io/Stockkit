@@ -140,7 +140,7 @@ export function LoginForm() {
           mapErrorObject={(error, context) => authErrorMessage(error, context)}
           initialError={searchParams.get('error') === 'link' ? LINK_ERROR : undefined}
           emailPlaceholder="you@business.sg"
-          modeTogglePrompt={{ signin: 'New to stockkit?', signup: 'Already have an account?' }}
+          modeTogglePrompt={{ signin: 'New to StockKit?', signup: 'Already have an account?' }}
           confirmEmailBody={(email) => (
             <>
               We sent a confirmation link to{' '}

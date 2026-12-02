@@ -32,3 +32,5 @@ Login copy keeps real UTF-8 characters (password bullets). Rate limiting and the
 Google, sign-in and forgot-password buttons by touch where it matters.
 
 The business name field sets `aria-invalid` and `aria-describedby` (the shared form's `login-form-error` alert) while its validation error shows, and `completeSignup` receives the trimmed name.
+
+The sign-in/sign-up toggle prompt reads "New to StockKit?".

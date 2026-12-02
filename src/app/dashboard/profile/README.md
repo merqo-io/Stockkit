@@ -75,3 +75,5 @@ UI primitives (badge, card, dialog, input, label, select, switch, textarea) and 
 Label and error classes (`FORM_LABEL_CLASS`, `FORM_ERROR_CLASS`) come from `@merqo/ui`.
 
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
+
+Profile copy writes the umbrella brand as "merqo" (for example "every merqo kit you use").

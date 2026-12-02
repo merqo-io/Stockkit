@@ -20,3 +20,5 @@ The "Joined" column renders in `font-mono`, matching the ledger convention for n
 UI primitives (badge, card, dialog, input, label, select, switch, textarea) and `cn` used here come from `@merqo/ui/primitives`, not local copies.
 
 The Joined column renders via `@merqo/ui` `Timestamp` (date variant, Singapore time); Products is end-aligned.
+
+The heading note reads "Each vendor's plan comes from merqo."
