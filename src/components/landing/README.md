@@ -4,7 +4,7 @@
 `src/app/(public)/layout.tsx` (not composed as a page section here). It's
 a thin content wrapper over `@merqo/ui`'s `LandingNav` shell — that shared
 component owns the sticky/z-index/background/padding shape (fixed a
-structural drift vs. qkit/loopkit/paykit/merqo's near-identical landing
+structural drift vs. QKit, LoopKit, PayKit and merqo's near-identical landing
 navs: `z-50`→`z-20`, `bg-background/80`→`/85`, padding moved from the
 inner `<nav>` onto the `<header>`); `Nav` only supplies the two-tone
 `StockKit` wordmark (`LandingNav`'s `wordmark` prop), About and FAQ (`/faq`) as plain-data `links` (inline from `sm`, a burger menu below it), and auth-aware CTA buttons (`end` prop). No theme toggle here — that's a
@@ -16,7 +16,7 @@ outlier across the merqo kit family, before this migration.
 
 `Nav` is a Server Component, so it must not pass `next/link` (a plain function there) as `LinkComponent` to the client `LandingAccountNav`; the shared nav falls back to `<a>`. `nav.server-boundary.dom.test.tsx` guards this.
 
-The landing page is `Hero`, `HowItWorks` (client, a three-step `Journey`), `Faq` (three `FaqRows`) and `Closing` (`ClosingCall`), composed by `src/app/(public)/page.tsx`. `Hero` takes an `authed` prop and routes an already-signed-in vendor straight to `/dashboard`. The pieces come from `@merqo/ui` (`Journey`, `JourneyStep`, `PhoneFrame`, `PressButton`, `FaqRows`, `ClosingCall`, `useScrollPlay`) in the same shape as LoopKit and paykit.
+The landing page is `Hero`, `HowItWorks` (client, a three-step `Journey`), `Faq` (three `FaqRows`) and `Closing` (`ClosingCall`), composed by `src/app/(public)/page.tsx`. `Hero` takes an `authed` prop and routes an already-signed-in vendor straight to `/dashboard`. The pieces come from `@merqo/ui` (`Journey`, `JourneyStep`, `PhoneFrame`, `PressButton`, `FaqRows`, `ClosingCall`, `useScrollPlay`) in the same shape as LoopKit and PayKit.
 
 `Hero`'s `<h1>` ("See what your stock is worth, and what is running low.") claims only what the overview does: it adds up `on_hand x unit_cost` and counts products at or under their low-stock threshold. There is no per-product cost tracking, so the page must not claim it. The `stockkit` name is a small mono kicker above it.
 

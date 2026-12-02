@@ -10,7 +10,7 @@ The page wraps `@merqo/ui`'s `ResetPasswordForm` (validation, 44px controls, exp
 `cleanup()` rather than its own per-file `afterEach`.
 
 Each of the three states is wrapped in `@merqo/ui`'s `ElevatedCard`
-(2026-09-16, was stockkit-local).
+(2026-09-16, was StockKit-local).
 
 Session lookup failures show a retry state distinct from an expired or missing
 session. Both returned errors and rejected requests are covered by regressions.

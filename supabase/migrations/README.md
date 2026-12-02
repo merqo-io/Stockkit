@@ -4,7 +4,7 @@
 
 The ordered, append-only SQL schema history for the `stockkit` Postgres
 schema — every table, RLS policy, SECURITY DEFINER/INVOKER RPC, trigger, and
-grant that defines stockkit's data model and its Postgres-enforced
+grant that defines StockKit's data model and its Postgres-enforced
 authorization. Applied in filename order via the Supabase CLI; nothing here
 is ever edited after landing — a later migration corrects an earlier one.
 
@@ -48,7 +48,7 @@ is ever edited after landing — a later migration corrects an earlier one.
 - **`0005_vendor_feedback_backfill.sql`** backfills existing local feedback
   rows into the shared `merqo.vendor_feedback` table (merqo migration 0011),
   guarded to avoid failures when the shared schema is absent (e.g., in
-  stockkit's standalone `supabase start` environment).
+  StockKit's standalone `supabase start` environment).
 - **`0006_vendor_avatars_bucket.sql`** creates the public-read
   `vendor-avatars` Storage bucket (5MB limit, JPEG/PNG/WebP only) for the
   profile page's avatar upload, with RLS on `storage.objects` scoped to each
@@ -58,10 +58,10 @@ is ever edited after landing — a later migration corrects an earlier one.
 - **`0007_rls_select_auth_uid.sql`** retrofits every `stockkit`-schema RLS
   policy (`vendors`/`products`/`stock_movements`/`feedback`) to wrap
   `auth.uid()` in a scalar subquery (`(select auth.uid())`), matching
-  qkit's own retrofit (`0039_rls_select_auth_uid.sql`) — the bare form gets
+  QKit's own retrofit (`0039_rls_select_auth_uid.sql`) — the bare form gets
   re-evaluated once per row instead of once per query. Row-level isolation
   is unchanged; the `storage.objects` avatar policies from `0006` are
-  deliberately out of scope (same reasoning as qkit's).
+  deliberately out of scope (same reasoning as QKit's).
 - **`0008_vendor_tour_seen.sql`** adds `vendors.tour_seen_at TIMESTAMPTZ`,
   stamped by `markTourSeen` (`src/app/dashboard/tour-actions.ts`) when a
   vendor finishes or skips the dashboard onboarding tour, so it auto-runs
@@ -83,7 +83,7 @@ is ever edited after landing — a later migration corrects an earlier one.
   ones (`UPDATE (id, name, tour_seen_at)`, `INSERT (id, name)`), which is
   the only construct that actually restricts a column: Postgres cannot carve
   a column out of a table-level grant, so `REVOKE UPDATE (plan)` on top of
-  one is a silent no-op (the same trap qkit fell into and fixed in its
+  one is a silent no-op (the same trap QKit fell into and fixed in its
   `0042_grant_and_enum_fixes.sql`). `plan` is now writable only by
   `service_role`, i.e. by an admin granting Pro manually. Also adds the
   missing `WITH CHECK` to `vendors_self_update` — `id` has to stay in the
@@ -128,7 +128,7 @@ is ever edited after landing — a later migration corrects an earlier one.
   as the querying role); `active_product_cap` and `enforce_product_limit`
   are revoked and granted to no one, reachable only from inside the
   `SECURITY DEFINER` bodies and the trigger machinery respectively. Mirrors
-  qkit's `0003_plans_and_booth_limit.sql`, which still has the multi-row hole
+  QKit's `0003_plans_and_booth_limit.sql`, which still has the multi-row hole
   this closes.
 - **`0012_product_reactivation_limit.sql`** (security) closes the
   reactivation half of the cap bypass `0011`'s own comment flagged and
@@ -167,7 +167,7 @@ is ever edited after landing — a later migration corrects an earlier one.
   gained a matching app-level check (fetch the existing row, and only
   cap-check when it was inactive) as the fast, friendly-error first line of
   defence — same relationship `0011`'s RLS layer has to its own trigger.
-- **`0013_stockkit_admin.sql`** adds the Merqo-team admin console's backing
+- **`0013_stockkit_admin.sql`** adds the merqo-team admin console's backing
   schema: `stockkit.admins` (allow-list, `user_id` PK referencing
   `auth.users`), `stockkit.is_admin(uuid)` (`SECURITY DEFINER`, pinned
   `search_path`, the membership predicate the RLS policies below call), and
@@ -175,9 +175,9 @@ is ever edited after landing — a later migration corrects an earlier one.
   `action`, `target_id`, `detail jsonb`). RLS on both: SELECT-only, gated by
   `is_admin()`; no INSERT policy on either, since admin writes go through the
   service-role client (`src/app/admin/actions.ts`), not a direct client
-  insert. Mirrors loopkit's `0003_loopkit_admin.sql` in shape, adapted to
+  insert. Mirrors LoopKit's `0003_loopkit_admin.sql` in shape, adapted to
   this repo's own `(select auth.uid())` policy convention (`0007`) rather
-  than loopkit's bare form. No self-elevate UI — bootstrap the first admin
+  than LoopKit's bare form. No self-elevate UI — bootstrap the first admin
   by hand: `INSERT INTO stockkit.admins (user_id) VALUES ('<id>');`.
 - **`0014_stockkit_pricing.sql`** adds `stockkit.pricing`, a single-row
   table (`id` pinned to 1 via a `CHECK` constraint, same pattern as
@@ -188,9 +188,9 @@ is ever edited after landing — a later migration corrects an earlier one.
   policy (prices aren't secret, and this keeps the vendor plan page's read
   simple) and deliberately **no write policy at all** — every price change
   goes through the service-role `setPricing` admin action
-  (`src/app/admin/actions.ts`), not a direct client write. Mirrors qkit's
+  (`src/app/admin/actions.ts`), not a direct client write. Mirrors QKit's
   `qkit.pricing` (`0010_monetization.sql`) minus the `event_pass_cents`
-  column stockkit doesn't need.
+  column StockKit doesn't need.
 - **`0015_audit_immutability.sql`** (security) closes the one actor RLS
   can't constrain: `service_role` carries BYPASSRLS, so the RLS-based
   "no UPDATE/DELETE policy" guarantee that keeps `admin_audit` (`0013`) and
@@ -206,14 +206,14 @@ is ever edited after landing — a later migration corrects an earlier one.
   role, never as `service_role`.
 - **`0016_legal_check_state.sql`** adds `stockkit.legal_check_state`, a local
   TTL cache (5 min) for "has this email's terms/privacy acceptance been
-  confirmed current recently?". stockkit does not own the acceptance
+  confirmed current recently?". StockKit does not own the acceptance
   record — merqo does — so `src/lib/legal-gate.ts`'s `checkLegalAcceptance`
   calls merqo's `GET /api/merqo/legal-status` and caches the answer here,
   mirroring merqo's own `vendor_sync_state` throttle pattern.
   Service-role-only: RLS on, zero policies, explicit
   `GRANT SELECT, INSERT, UPDATE` to `service_role` only — same shape as
-  `admin_audit`/`0015`'s other service-role-only tables. Ports qkit's
-  `0084_legal_check_state.sql`/loopkit's `0043`/paykit's `0015` verbatim,
+  `admin_audit`/`0015`'s other service-role-only tables. Ports QKit's
+  `0084_legal_check_state.sql`/LoopKit's `0043`/PayKit's `0015` verbatim,
   renumbered for this schema's own history.
 
 - **`0017_movement_product_ownership.sql`** requires a movement's referenced product to belong to the authenticated vendor as well as the movement row itself. Adds no columns or RPC signatures. Apply before relying on cross-vendor ledger reference isolation.
@@ -228,7 +228,7 @@ Editor in order. `src/lib/types.ts` is a hand-maintained mirror of the
 resulting schema and must be kept in sync by hand after any migration lands.
 `0003` assumes `merqo.vendor_profile` and `merqo.upsert_vendor_profile`
 already exist in the shared project (they're owned by the sibling `merqo`
-repo, not this one) — applying stockkit's migrations to a fresh database
+repo, not this one) — applying StockKit's migrations to a fresh database
 that lacks the `merqo` schema will fail on `0003` alone; `0000`-`0002` are
 self-contained.
 
@@ -253,7 +253,7 @@ These SQL regressions have not been executed in this audit environment.
 
 ## Current helper authorization
 
-0020_scoped_profile_and_cap_helpers.sql replaces the active legacy signup synchronization body with a name-only shared-profile patch, preserving social links. The entitlement helper answers only for the current vendor or service role; anonymous execution is revoked. Historical migrations remain unchanged. profile-sync-scope.test.sql checks both boundaries and explicitly skips its two shared-profile assertions only when a standalone Stockkit database lacks Merqo.
+0020_scoped_profile_and_cap_helpers.sql replaces the active legacy signup synchronization body with a name-only shared-profile patch, preserving social links. The entitlement helper answers only for the current vendor or service role; anonymous execution is revoked. Historical migrations remain unchanged. profile-sync-scope.test.sql checks both boundaries and explicitly skips its two shared-profile assertions only when a standalone StockKit database lacks merqo.
 
 ## Scoped administration predicates
 
@@ -263,7 +263,7 @@ The latest migration limits `is_admin(uuid)` to the signed-in user or trusted se
 
 0024_rate_limits.sql adds `stockkit.rate_limits` (RLS on, no policies, service-role only) and `stockkit.check_rate_limit(key, limit, window_seconds)`, a security-definer fixed-window counter that also deletes windows older than a day on about 2% of calls. Execute is revoked from public, anon and authenticated. Apply it by hand (staging, then prod) before deploying code that calls it: signup, feedback and profile saves fail closed without it. rate-limits.test.sql covers the grants and the window behaviour.
 
-## Merqo entitlements
+## merqo entitlements
 
 0025_vendor_entitlements.sql adds `stockkit.vendor_entitlements` (own-row select, service-role writes), `apply_vendor_entitlement` (maps the pushed email to the auth user and upserts only when `issued_at` is newer; service role only), `vendor_is_paid` (tier paid and `valid_until` null or in the future) and redefines `active_product_cap` to read it. 0026_drop_vendor_plan.sql carries `vendors.plan = pro` rows over as paid with no expiry, then drops the column and its grants. 0027_drop_pricing.sql drops `stockkit.pricing`. Apply 0025 to 0027 by hand (staging, then prod) before deploying: the app no longer reads `vendors.plan`. vendor-entitlements.test.sql covers the function and the cap.
 

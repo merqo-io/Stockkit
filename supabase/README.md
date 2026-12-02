@@ -6,7 +6,7 @@ Everything that defines and exercises the `stockkit` Postgres schema: the
 ordered migration history (tables, RLS policies, the `record_stock_movement`/
 `sync_vendor_profile` functions), local-dev configuration for the Supabase
 CLI, and the pgTAP test suite that guards RLS isolation. This is the
-authorization layer for the whole app — stockkit enforces access control in
+authorization layer for the whole app — StockKit enforces access control in
 Postgres (RLS), not in application code.
 
 ## Contents
@@ -19,7 +19,7 @@ Postgres (RLS), not in application code.
   error. Also enables the `google` external auth provider (reading
   `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`/`_SECRET` from the operator environment) so
   `login-form.tsx`'s "Continue with Google" button works against local
-  Supabase, pins `auto_expose_new_tables = false` (stockkit's migrations
+  Supabase, pins `auto_expose_new_tables = false` (StockKit's migrations
   grant Data-API access explicitly instead), Postgres major version 17, and
   the standard local ports/services (API 54321, DB 54322, Studio 54323,
   Inbucket 54324).
@@ -45,6 +45,6 @@ hold cross-vendor isolation, and is referenced directly from `AGENTS.md`'s
 
 ## Parent
 
-[stockkit](../README.md)
+[StockKit](../README.md)
 
 `config.toml` enables TOTP enrol and verify.

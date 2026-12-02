@@ -11,4 +11,4 @@ Repo tooling run outside the app.
 
 ## Parent
 
-[stockkit](../README.md)
+[StockKit](../README.md)

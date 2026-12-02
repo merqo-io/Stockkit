@@ -5,14 +5,14 @@ and server actions. Read-only money display comes from `@merqo/ui`'s
 `formatMoney` (SGD, "S$12.50"). Editable $-amount fields use
 `@merqo/ui`'s `MoneyInput`, which owns the dollars-to-cents parsing, so
 this file keeps no input-side money helpers. `unit_cost_cents` fields are
-capped at `MAX_MONEY_CENTS` ($10k), matching qkit's fat-finger guard rail;
+capped at `MAX_MONEY_CENTS` ($10k), matching QKit's fat-finger guard rail;
 `types.ts` — hand-maintained DB types mirroring
 `supabase/migrations/` (now including `vendors.tour_seen_at` added by
 `0008_vendor_tour_seen.sql` for the dashboard onboarding tour, the `vendor_entitlements`
 cache added by `0025_vendor_entitlements.sql` (merqo's pushed plan; `vendors.plan`
 was dropped by `0026`), the `admins`/`admin_audit`
 tables + `is_admin()` function added by `0013_stockkit_admin.sql` for the
-Merqo-team admin console, and the
+merqo-team admin console, and the
 `legal_check_state` table added by `0016_legal_check_state.sql` for the
 legal-acceptance gate's TTL cache);
 `merqo-entitlement-contract.ts`, the wire schema of merqo's entitlement push, copied
@@ -45,8 +45,8 @@ products/movements through `vendor-health.ts`'s `buildVendorHealth()` to
 attach a triage `status`, then sorts most-urgent first via `statusRank()`
 (ties keep the newest signup on top);
 `vendor-health.ts` — per-vendor triage status
-(`attention`/`stuck`/`quiet`/`new`/`healthy`, `VendorStatus`), stockkit's
-adaptation of qkit's `admin-vendor-health.ts` pattern to inventory-management
+(`attention`/`stuck`/`quiet`/`new`/`healthy`, `VendorStatus`), StockKit's
+adaptation of QKit's `admin-vendor-health.ts` pattern to inventory-management
 signals instead of orders/booths: `vendorStatus(signals, nowMs)` classifies
 one vendor (first match wins — a real waste-ratio anomaly in the trailing
 30 days with a minimum 5-movement sample beats a stalled/silent/new/healthy
@@ -55,7 +55,7 @@ and `bump` helpers) rolls raw
 admin-overview rows into a `Map<vendorId, VendorHealthRow>`, and
 `statusRank(status)` gives the sort key `listVendors()` uses. Pure — no DB,
 no clock reads of its own — so it's fully unit-tested in isolation
-(`vendor-health.test.ts`). Unlike qkit, stockkit has no plan-change
+(`vendor-health.test.ts`). Unlike QKit, StockKit has no plan-change
 timestamp, so the `stuck` rule gates only on signup age and whether any
 product/movement exists at all, never on plan;
 `plan.ts` — Free/Pro
@@ -86,19 +86,19 @@ contract, generic over the caller's own `Database`/schema; `merqo-support.ts`
 checks against `MERQO_METRICS_SECRET`/`MERQO_PROVISION_SECRET` (two
 separate env vars on purpose — a leaked metrics secret shouldn't also
 unlock provisioning), gating every `src/app/api/merqo/*` route; ported
-verbatim from paykit; `list-all-users.ts` — `listAllUsers`: paginates
+verbatim from PayKit; `list-all-users.ts` — `listAllUsers`: paginates
 `supabase.auth.admin.listUsers()` (1000/page, a 50-page sanity ceiling) so
 `vendor-status`/`vendor-activity`'s email lookup doesn't silently miss a
-vendor past the first page; also ported verbatim from paykit;
+vendor past the first page; also ported verbatim from PayKit;
 `metrics.ts` — `computeStockkitMetrics`: pure aggregation behind
-`GET /api/merqo/metrics`, mapping stockkit's inventory domain (vendors/
+`GET /api/merqo/metrics`, mapping StockKit's inventory domain (vendors/
 products/stock_movements) onto merqo's fixed `metricsPayloadSchema` — see
 its own header comment for the field-by-field mapping (`revenue_cents_*` is
 money spent on `restock` movements, `gmv_cents_30d` is a live
 on-hand-inventory-value snapshot, `pending_upgrade_requests` is always `0`);
 `merqo-vendor-status.ts` — `resolveVendorStatus`: the two-step
 email-to-`{active, plan}` resolver behind `GET /api/merqo/vendor-status`,
-mirroring qkit/paykit's own resolver exactly; `merqo-vendor-activity.ts` —
+mirroring QKit and PayKit's own resolver exactly; `merqo-vendor-activity.ts` —
 `computeVendorActivity`: pure aggregation behind
 `GET /api/merqo/vendor-activity`, reusing `vendor-health.ts`'s
 `buildVendorHealth` for the per-vendor triage `status` instead of
@@ -107,7 +107,7 @@ clients, plus `middleware.ts`'s `updateSession`: session refresh/redirect
 for both `/dashboard` and `/admin` (see `middleware.test.ts`) — everything
 else (landing page, login) is public and skips the auth round-trip.
 
-`brand.ts` — `stockkitIcon(size)`, stockkit's monogram and colours over `@merqo/ui`'s `brandIcon`, consumed by
+`brand.ts` — `stockkitIcon(size)`, StockKit's monogram and colours over `@merqo/ui`'s `brandIcon`, consumed by
 `src/app/icon.tsx`/`apple-icon.tsx`, per
 `docs/business/2026-07-21-brand-icon-family-standard.md`'s shared
 formula. `BRAND_STEEL`/`BRAND_PALE` are concrete-hex approximations of
@@ -115,7 +115,7 @@ formula. `BRAND_STEEL`/`BRAND_PALE` are concrete-hex approximations of
 (currently the "Reefer Frost" theme's `#1f6e78`/`#eef3f2`). The file opts out of
 the colour-literal lint rule because `ImageResponse` needs literal colours.
 Its `fontFamily` fallback is the Georgia serif stand-in, matching
-qkit, now that the app's display font is Fraunces (shared family face,
+QKit, now that the app's display font is Fraunces (shared family face,
 see `docs/business/2026-08-13-typography-family-standard.md`).
 
 `resizeToWebp` comes from `@merqo/ui` and resizes avatar uploads before the local storage adapter runs.
@@ -135,7 +135,7 @@ since the client-fired path (`src/app/dashboard/tour-actions.ts`'s
 aborted by a hard navigation before it lands.
 
 `legal-gate.ts` — `checkLegalAcceptance(email)`/`requireCurrentLegalAcceptance(email)`:
-the legal-acceptance gate. stockkit owns no acceptance record — merqo does —
+the legal-acceptance gate. StockKit owns no acceptance record — merqo does —
 so currency is a bearer-authed `GET /api/merqo/legal-status` call (checked
 against `@merqo/ui`'s `LEGAL_VERSIONS` via `isLegalCurrent`), cached in the
 new `legal_check_state` table (migration `0016`) for a 5-minute TTL,
@@ -143,8 +143,8 @@ mirroring merqo's own `vendor_sync_state` throttle. Fails closed: a missing
 `MERQO_CUSTOMER_SECRET`, an unreachable merqo, or a non-2xx response all
 resolve to "not current". `requireCurrentLegalAcceptance` is the
 `redirect('/legal/accept')` companion, called from
-`src/app/dashboard/layout.tsx` right after its own `/login` check — stockkit
-has no shared `requireVendor`-style gate helper (unlike qkit/loopkit/paykit),
+`src/app/dashboard/layout.tsx` right after its own `/login` check — StockKit
+has no shared `requireVendor`-style gate helper (unlike QKit, LoopKit, PayKit),
 so the layout is the one real entry point. `safeRedirectPath` comes from `@merqo/ui` and rejects unsafe redirect targets before legal acceptance redirects.
 
 `vendor-stall-name.ts` — `readVendorStallName(vendorId)`: the same shared
@@ -155,16 +155,16 @@ missing row or failed read; backs the public landing nav label.
 signed-in vendor's stall name, sourced from the shared
 `merqo.vendor_profile.stall_name` via `merqo-vendor-profile.ts`'s
 `getOrCreateVendorProfile` (same source of truth `profile/page.tsx` reads),
-degrading to `localName` (stockkit's own `vendors.name`) on a merqo hiccup
+degrading to `localName` (StockKit's own `vendors.name`) on a merqo hiccup
 rather than throwing, since it backs `dashboard/layout.tsx` — every
 dashboard page. Used instead of a bare local `vendors.name` read so a
 vendor whose stall name only lives in the shared table (set from another
-Merqo kit, or via Google OAuth sign-in, which never creates a local
+merqo kit, or via Google OAuth sign-in, which never creates a local
 `vendors` row) doesn't see a stale/fallback name in the nav.
 
 ## Replaced-avatar cleanup
 
-`image-upload-adapter.ts` also exports `removeReplacedAvatar(url)`, a best-effort delete of an avatar image that is no longer referenced. `ImageUploader` writes every upload under a fresh random name, so without it each avatar change left the previous image in storage forever. It checks every public avatar bucket (`booth-images`, `vendor-images`, `vendor-avatars`), because all five Merqo apps share one signed-in user and so one `avatar_url`, which may have been set from any of them. It uses `@merqo/ui`'s `storagePathFromPublicUrl`, so an OAuth provider picture (a Google profile photo) is never treated as ours to delete, and it never throws. Each bucket's owner-folder DELETE policy still bounds what a vendor can remove.
+`image-upload-adapter.ts` also exports `removeReplacedAvatar(url)`, a best-effort delete of an avatar image that is no longer referenced. `ImageUploader` writes every upload under a fresh random name, so without it each avatar change left the previous image in storage forever. It checks every public avatar bucket (`booth-images`, `vendor-images`, `vendor-avatars`), because all five merqo apps share one signed-in user and so one `avatar_url`, which may have been set from any of them. It uses `@merqo/ui`'s `storagePathFromPublicUrl`, so an OAuth provider picture (a Google profile photo) is never treated as ours to delete, and it never throws. Each bucket's owner-folder DELETE policy still bounds what a vendor can remove.
 
 Collection reads use read-all-rows.ts with ascending ID cursors until an empty
 page. The query factory preserves each caller's filters and RLS session; a

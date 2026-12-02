@@ -27,7 +27,7 @@ product's movement history.
   `UnitPicker`, `Command` plus `Popover` combobox, both from `@merqo/ui/primitives` (free text plus
   `UNIT_PRESETS` suggestions), replacing a raw `<input list>`/`<datalist>` for
   consistent cross-browser rendering. The unit-cost field is
-  `@merqo/ui`'s `MoneyInput` (the same one qkit's menu prices use): it
+  `@merqo/ui`'s `MoneyInput` (the same one QKit's menu prices use): it
   only commits a parseable, non-negative amount and snaps back to the
   last valid value on blur, so there is no separate inline cost error.
   The low-stock threshold carries a tap `InfoTooltip` explaining when a
@@ -111,7 +111,7 @@ read errors display an alert and retry action instead of an empty ledger.
 
 Product and stock-movement reads list their columns (`PRODUCT_COLUMNS`, `STOCK_MOVEMENT_COLUMNS`).
 
-The page sets `metadata.title` "Products" (rendered through the root `%s | stockkit` template) and relies on the dashboard layout for top padding.
+The page sets `metadata.title` "Products" (rendered through the root `%s | StockKit` template) and relies on the dashboard layout for top padding.
 
 UI primitives (badge, card, dialog, input, label, select, switch, textarea) and `cn` used here come from `@merqo/ui/primitives`, not local copies.
 

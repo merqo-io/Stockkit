@@ -39,4 +39,4 @@ files colocated next to the components they test.
 
 ## Parent
 
-[stockkit](../README.md)
+[StockKit](../README.md)
