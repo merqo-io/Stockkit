@@ -1,6 +1,6 @@
 <!-- templateCentral: nextjs@7.2.2 (Supabase variant — shared project, schema per kit) -->
 
-# AGENTS.md — stockkit
+# AGENTS.md — StockKit
 
 > STOP — This project diverges from the stock templateCentral Next.js stack on
 > the data layer only. Auth/DB are **Supabase** (`@supabase/ssr`), not
@@ -8,7 +8,7 @@
 > an app repository layer. Runtime matches tc: Next 16, route protection in
 > `src/proxy.ts`, and `cookies()`/`headers()`/`params`/`searchParams` are async.
 
-## What stockkit is
+## What StockKit is
 
 Inventory tracking for small vendors — v1 / first cut. A vendor signs in, adds
 the products they stock, and logs stock in/out (restock, waste, adjustment)
@@ -16,10 +16,10 @@ against a running on-hand count and per-unit cost. The dashboard surfaces
 total inventory value and low/out-of-stock alerts.
 
 This is standalone: manual stock in/out and costing only. Tying stock
-movement to qkit's sales automatically (the "ties stock movement to your
+movement to QKit's sales automatically (the "ties stock movement to your
 sales" tagline in `merqo/src/lib/kits.ts`) is a real planned cross-kit
 feature but is **not built** — deliberately out of scope for this pass. Don't
-assume any qkit integration exists.
+assume any QKit integration exists.
 
 ## Stack
 
@@ -46,7 +46,7 @@ Playwright covers a public smoke only (`e2e/`: landing, login and the
 signed-out auth guard); there is no e2e coverage of signed-in flows.
 Component behavior (anything rendered with Testing Library +
 jsdom) is covered by `*.dom.test.tsx` files; plain logic/schema/lib tests
-use `*.test.ts`/`*.test.tsx` — same convention as qkit/loopkit. Auth,
+use `*.test.ts`/`*.test.tsx` — same convention as QKit/LoopKit. Auth,
 dashboard, and products all have real coverage now; it's not yet
 comprehensive everywhere (mutation testing, `db` RLS-adjacent coverage,
 and a few older paths are still ahead of it).
@@ -157,8 +157,8 @@ Manifest: `.claude/harness.json`
   page that needs a real session/DB round-trip.
 - The design accent is "Reefer Frost" (as of 2026-08-19) — a chilled
   cyan-teal (`oklch(0.496 0.075 207.4)`-ish, `#1f6e78`), replacing the
-  earlier steel/cobalt blue, deliberately distinct from qkit's warm
-  ember and loopkit's gold. Green/amber/red
+  earlier steel/cobalt blue, deliberately distinct from QKit's warm
+  ember and LoopKit's gold. Green/amber/red
   (`--stock-ok`/`--stock-low`/`--stock-out`) are reserved for
   stock-level status only — never reused as the brand accent.
 
