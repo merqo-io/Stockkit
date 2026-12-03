@@ -3,7 +3,7 @@
 ## Purpose
 
 `GET /api/merqo/vendor-status?email=…` — merqo hub's lookup of whether a
-vendor has a stockkit `vendors` row and, if so, their plan (`free`/`pro`).
+vendor has a StockKit `vendors` row and, if so, their plan (`free`/`pro`).
 Bearer-secret gated (`bearerOk`, `MERQO_METRICS_SECRET`) — merqo hub is the
 only caller.
 

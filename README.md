@@ -1,20 +1,20 @@
-# stockkit
+# StockKit
 
 Public page rules (radius, shadow, hover and motion) are recorded in `DESIGN.md`. The landing follows them, so `DESIGN.md` lists nothing open.
 
 Inventory tracking for small vendors. Vendors sign in, add the products they
 stock, log restocks/waste/adjustments against a running on-hand count, and
 see stock value and low-stock flags on a dashboard. The landing footer
-matches qkit's exactly (`layout="compact"`, single-row wordmark, `a Merqo kit` tagline, `© 2026 Merqo`, sign-in
+matches QKit's exactly (`layout="compact"`, single-row wordmark, `a merqo kit` tagline, `© 2026 merqo`, sign-in
 link, no bottom CTA band above it), and the page's `BackToTop` button and
 "Join the waitlist" CTA size match the cross-kit landing-page parity pass.
 Google OAuth sign-in forces the consent screen
-to English (`hl=en`), matching the same fix in paykit/merqo. The Free
+to English (`hl=en`), matching the same fix in PayKit and merqo. The Free
 plan's 20-active-product cap is enforced in Postgres against both new
 inserts and reactivating a deactivated product, not just in the app layer
 (`supabase/migrations/0011_product_limit_rls.sql`,
 `0012_product_reactivation_limit.sql`). Display font is Fraunces
-(`src/app/layout.tsx`), the shared family face every Merqo kit now uses —
+(`src/app/layout.tsx`), the shared family face every merqo kit now uses —
 see `docs/business/2026-08-13-typography-family-standard.md` in the
 workspace root for why. Dark theme is reachable via OS/browser preference
 (`ThemeProvider`'s `defaultTheme="system"`) or a manual Light/Dark/System
@@ -32,7 +32,7 @@ level (`service_role` can no longer `UPDATE`/`DELETE` either, only
 retention policy.
 
 See `CHANGELOG.md` for what's shipped, including the "Name | Tagline" Title
-Case browser-tab title convention shared across every Merqo kit, and a fix
+Case browser-tab title convention shared across every merqo kit, and a fix
 restoring card/background contrast in light mode after the Reefer Frost
 rebrand had accidentally collapsed them to the same color, plus a later
 brightness bump to the (already-correct) dark-mode card.
@@ -76,7 +76,7 @@ just `/dashboard` (it previously skipped cookie-refresh for admin visits).
 The dashboard is now built on the shared `@merqo/ui` component package
 (v0.24.0, `package.json`; `useAsyncAction`, `Section`, `ImageUploader`, `DashboardTour`,
 `TwoColumnSections`, `PricingForm`, `DataTable`, and the composed `AccountMenu`+`DashboardNav`),
-matching qkit's migration — see `CHANGELOG.md` for what moved. As of
+matching QKit's migration — see `CHANGELOG.md` for what moved. As of
 v0.24.0, `TermsAcceptanceCheckbox` no longer collects a typed legal name
 — just the agree checkbox — since a plain ToS/Privacy clickwrap doesn't
 need a signatory name for evidentiary strength beyond the existing
@@ -88,14 +88,14 @@ Server Components — passing a function prop (a `DataTable` cell renderer,
 all-`'use client'` bundle throws at request time. The account
 menu's `DashboardNav` wrapper (`src/app/dashboard/dashboard-nav.tsx`) also
 passes `@merqo/ui`'s `getSwitchKits('stockkit')` helper (its centralized
-`KIT_FAMILY` registry, minus stockkit itself, resolved to each sibling
+`KIT_FAMILY` registry, minus StockKit itself, resolved to each sibling
 kit's real `<kit>.merqo.io` domain as of v0.14.1 — v0.14.0 had pointed at
 each kit's `-sg.vercel.app` deployment host instead, a different domain
 from the shared-session cookie's `.merqo.io` scope) into `@merqo/ui`'s
 "Switch products" submenu, letting a signed-in vendor jump to another kit's
 dashboard, SSO handles auth, this is pure in-product navigation. A vendor's
 plan is a cache of the entitlement merqo pushes to `POST /api/merqo/entitlement`
-(`stockkit.vendor_entitlements`, migration `0025`); stockkit holds no price or
+(`stockkit.vendor_entitlements`, migration `0025`); StockKit holds no price or
 plan toggle of its own. A
 mechanical comment-hygiene check (templateCentral 5.13.0's pattern list)
 runs on every edit and in CI, flagging change-narration comments and
@@ -113,14 +113,14 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.68.0. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.70.0. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
 
 `@merqo/ui` bumped to v0.27.0 (2026-09-15), which adds `DashboardTours` — a
 route-matched multi-tour router for kits with more than one dashboard-page
-tour (qkit's first consumer); purely additive, this kit's own `DashboardTour`
+tour (QKit's first consumer); purely additive, this kit's own `DashboardTour`
 usage is unchanged.
 
 `@merqo/ui` bumped to v0.29.3 (2026-09-16) — a radix-ui lockfile re-resolve
@@ -128,7 +128,7 @@ usage is unchanged.
 consumer-facing change.
 
 `@merqo/ui` bumped again to v0.30.0 (2026-09-16). `/legal/terms` now
-renders only stockkit's own Annex schedule
+renders only StockKit's own Annex schedule
 (`<LegalPage doc="terms" kit="stockkit" />`), not every sibling kit's —
 previously every kit's `/legal/terms` page showed the full multi-kit annex
 since none passed kit context. `legal/accept/actions.ts`'s recorded
@@ -161,19 +161,19 @@ back to JPEG, so those uploads are no longer oversized). Before that, v0.31.2
 package-wide `"use client"` banner with per-module directives, so a
 plain-data export is a real value inside a Server Component rather than an
 opaque client-reference stub — the root cause of the 2026-09-18 RSC
-crashes. It also promoted four modules stockkit had been carrying its own
+crashes. It also promoted four modules StockKit had been carrying its own
 copy of: `safeRedirectPath`, `resizeToWebp`, `BackToTop` and `GoogleMark`.
 `SiteFooter` is now a thin adapter over the shared `Footer`, which gained
 `showSignIn`/`copyright` props for it. v0.31.2 fixes a latent
 `resizeToWebp` bug (a dotless filename yielded the whole name as its
-extension) that stockkit's own copy had guarded and the other four kits
+extension) that StockKit's own copy had guarded and the other four kits
 had not. `src/lib/image-upload-adapter.ts` stays local — the Storage
-bucket and object path are stockkit's own. Which kit uses which shared
+bucket and object path are StockKit's own. Which kit uses which shared
 export is tracked in `../merqo-ui/docs/usage-matrix.md`.
 
-The public landing is waitlist-only and publishes no pricing; `/login` and `/dashboard` remain reachable directly. Prices appear only on `/dashboard/plan`, which renders the shared `PricingLadder` from merqo's public `GET /api/plans` catalog (fetched with `MERQO_BASE_URL`, authenticated with `MERQO_CUSTOMER_SECRET` as a bearer when set); stockkit stores no price, and shows a "Prices are unavailable right now" note if merqo is unreachable.
+The public landing is waitlist-only and publishes no pricing; `/login` and `/dashboard` remain reachable directly. Prices appear only on `/dashboard/plan`, which renders the shared `PricingLadder` from merqo's public `GET /api/plans` catalog (fetched with `MERQO_BASE_URL`, authenticated with `MERQO_CUSTOMER_SECRET` as a bearer when set); StockKit stores no price, and shows a "Prices are unavailable right now" note if merqo is unreachable.
 
-`/legal/accept` is the shared `AuthShell` and `AcceptTermsForm` with a ghost Sign out exit; the plan page and the accept page share a local `PageHeader` (eyebrow, display title, muted sentence), mirroring qkit. The profile page uses the same header, flat bordered sections (the shared `Section`), and "Business name" wording, with one filled button ("Save name") and action-specific failure toasts.
+`/legal/accept` is the shared `AuthShell` and `AcceptTermsForm` with a ghost Sign out exit; the plan page and the accept page share a local `PageHeader` (eyebrow, display title, muted sentence), mirroring QKit. The profile page uses the same header, flat bordered sections (the shared `Section`), and "Business name" wording, with one filled button ("Save name") and action-specific failure toasts.
 
 Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("Business name" instead of stall/shop). Supabase auth errors go through `authErrorMessage` from `@merqo/ui` (with a context such as `signin` or `update`) to fixed friendly messages; the raw error text is never shown. A weak password on sign-up, reset or profile change-password names the rule it failed (length, missing character types, known breach), and a tap requirements hint sits beside the password label on sign-up, reset and profile. On sign-up the business name is trimmed before it is stored, and its validation error is announced on the field (`aria-invalid` and `aria-describedby`).
 
@@ -189,11 +189,11 @@ Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("
 | `/dashboard`          | vendor (auth)             | inventory value + low/out-of-stock stats                                                                                                    |
 | `/dashboard/products` | vendor (auth)             | product list with filter and search; log stock, edit products, view movement history; the empty list has an "Add your first product" button |
 | `/dashboard/plan`     | vendor (auth)             | current plan and what it includes                                                                                                           |
-| `/admin`              | Merqo admin               | platform totals (vendors/products/plan mix), recent cross-vendor stock activity                                                             |
-| `/admin/vendors`      | Merqo admin               | every vendor with a health-triage status and plan badge, sorted most-urgent first                                                           |
-| `/admin/activity`     | Merqo admin               | `admin_audit` viewer — the most recent admin/vendor actions worth reconstructing later                                                      |
+| `/admin`              | merqo admin               | platform totals (vendors/products/plan mix), recent cross-vendor stock activity                                                             |
+| `/admin/vendors`      | merqo admin               | every vendor with a health-triage status and plan badge, sorted most-urgent first                                                           |
+| `/admin/activity`     | merqo admin               | `admin_audit` viewer — the most recent admin/vendor actions worth reconstructing later                                                      |
 | `/legal/*`            | anyone / vendor (auth)    | Terms of Service, Privacy Policy, and the accept interstitial for a stale vendor — own README (`src/app/legal/`)                            |
-| `/about`              | anyone                    | "Why Merqo" page, `@merqo/ui`'s shared `AboutMerqo` component (`v0.25.0`) — own README (`src/app/(public)/about/`)                          |
+| `/about`              | anyone                    | "Why merqo" page, `@merqo/ui`'s shared `AboutMerqo` component (`v0.25.0`) — own README (`src/app/(public)/about/`)                          |
 | `/faq`                | anyone                    | standalone FAQ, `@merqo/ui`'s shared `FaqPage` (`v0.50.1`; the footer's FAQ link is `v0.51.0`) — own README (`src/app/(public)/faq/`)       |
 | `/api/merqo/*`        | merqo hub (bearer-secret) | metrics poll, vendor status/activity lookup, vendor provisioning — own README (`src/app/api/merqo/`)                                        |
 
@@ -214,7 +214,7 @@ Set these in `.env.local` (find them in Supabase → Project Settings → API).
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`             | project URL                                                                                                                                          |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (client-safe, respects RLS)                                                                                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`       | shared auth-cookie domain: `.merqo.io` in staging/prod so sign-in is shared with merqo and loopkit, blank locally (host-only cookies); build-inlined |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`       | shared auth-cookie domain: `.merqo.io` in staging/prod so sign-in is shared with merqo and LoopKit, blank locally (host-only cookies); build-inlined |
 | `SUPABASE_SECRET_KEY`                  | server-only; bypasses RLS — used by the `/admin` console's cross-vendor reads/writes (`src/lib/admin-data.ts`, `src/app/admin/actions.ts`)           |
 | `MERQO_METRICS_SECRET`                 | bearer secret gating `GET /api/merqo/{metrics,vendor-status,vendor-activity}` — merqo hub is the only caller                                         |
 | `MERQO_PROVISION_SECRET`               | separate bearer secret gating `POST /api/merqo/vendor-provision` — a leaked metrics secret must not also unlock provisioning                         |
@@ -265,7 +265,7 @@ Vercel `Preview` deployments use the shared staging Supabase project
 workflow pushes with the `merqo-staging-sync` GitHub App token because a ruleset
 limits `staging` pushes to that app. Full
 setup, the env model and the rollout checklist live in merqo's
-`docs/STAGING.md`. stockkit's `Preview` values:
+`docs/STAGING.md`. StockKit's `Preview` values:
 
 - `NEXT_PUBLIC_SUPABASE_URL` (team shared), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
   `SUPABASE_SECRET_KEY`: the staging project.
@@ -273,14 +273,14 @@ setup, the env model and the rollout checklist live in merqo's
   the team shared Preview copies, which hold staging values. `MERQO_BASE_URL`
   is also where `/dashboard/plan` fetches the public plan catalog.
 - `MERQO_METRICS_SECRET`, `MERQO_PROVISION_SECRET`: staging-only values,
-  never the production ones, matching stockkit's row in the staging
+  never the production ones, matching StockKit's row in the staging
   `merqo.products` (merqo's `supabase/seed/staging-registry.sql`).
 
 Vercel Deployment Protection must be off on this project (it still challenges
 a branch-assigned domain).
 
 Load the `stockkit` schema on staging with `scripts/staging-migrate.sh`, after
-merqo's and qkit's, not with `supabase db push`: every kit shares one
+merqo's and QKit's, not with `supabase db push`: every kit shares one
 migration history table and reuses the same version numbers. `0006` drops and
 recreates `vendor_avatars_public_read`, so it no longer clashes with merqo's
 `0015`. Migration `0028` (prod-only `product_components` drop) is a no-op on staging.
@@ -347,7 +347,7 @@ transaction). See `AGENTS.md` for full conventions.
 - `scripts/staging-migrate.sh`: loads migrations into the shared staging Supabase project with psql (see Staging above).
 - `knip.json`: entry points and three justified dependency ignores for `pnpm dlx knip@6.44.2` (dead-code scan, not a dependency); the latest findings are in `docs/meta/2026-10-24-fresh-eyes-sweep.md`.
 - `scripts/check-route-logging.mjs` — pre-existing scaffold check that every API route under `src/app/api` uses the `withLogging` wrapper; still guards `src/app/api/health/route.ts`.
-- `src/app/error.tsx` + `src/app/not-found.tsx` + `src/app/global-error.tsx` — thin files over `@merqo/ui`'s `ErrorPage`, `NotFound` and `GlobalError` (v0.45.1), with stockkit's copy and colours passed in.
+- `src/app/error.tsx` + `src/app/not-found.tsx` + `src/app/global-error.tsx` — thin files over `@merqo/ui`'s `ErrorPage`, `NotFound` and `GlobalError` (v0.45.1), with StockKit's copy and colours passed in.
 - `src/app/(auth)/login/` — the combined sign-in/sign-up page (`@merqo/ui`'s `LoginForm`: email/password + Google OAuth, forgot password, inline errors) and its `completeSignup` server action (creates the `vendors` row, best-effort registers the vendor into the shared `merqo.vendor_profile` table).
 - `src/app/(auth)/reset-password/` — completes a password reset on the recovery session `/auth/callback` establishes.
 - `src/app/auth/confirm/` — the page and `verify/` POST handler for emailed auth links verified on this origin (`handleAuthConfirm` from `@merqo/ui/auth`).
@@ -356,20 +356,20 @@ transaction). See `AGENTS.md` for full conventions.
 - `src/app/api/health/` — the scaffold health-check route (logging-wrapped, used by the Dockerfile healthcheck); untouched.
 - `src/app/api/merqo/` — the merqo cutover: `metrics/`, `vendor-status/`, `vendor-provision/`, and `vendor-activity/`, bearer-secret Route Handlers merqo's hub calls into (own README, and one per route folder).
 - `src/app/dashboard/` — the authenticated vendor dashboard: `layout.tsx` (resolves the session + stall name — via `@/lib/vendor-name`'s `resolveVendorName`, reading the shared `merqo.vendor_profile`, not the local `vendors.name` column — + avatar URL, renders `dashboard-nav.tsx` — a thin adapter over `@merqo/ui`'s composed `DashboardNav`+`AccountMenu`, its header now width-constrained by an inner `max-w-7xl` container (as of `@merqo/ui` v0.9.0 — was full-bleed/edge-to-edge and misaligned against the page content below it) — the shared component's own header layout, with inline Overview/Products links and the account dropdown — and `@/components/dashboard-tour`'s onboarding tour), `loading.tsx` (centered spinner shown while this segment or any nested page loads), `(overview)/page.tsx` (stock-value/low/out-of-stock stats, shared `StatTile`), and `products/` (the products workspace — own README).
-- `src/app/admin/`, the Merqo-team admin console (ported from loopkit's admin-console pattern): `requireAdmin()`-gated layout + nav, an overview page (vendor/product/plan totals + recent cross-vendor stock activity), `vendors/` (every vendor with its plan badge), and `activity/` (an `admin_audit` viewer via `@merqo/ui`'s shared `AuditLogTable`), own READMEs. Backed by `src/lib/admin.ts`/`admin-data.ts` and migration `0013_stockkit_admin.sql`.
-- `src/components/dashboard-tour.tsx` + `tour-steps.ts` — thin adapter over `@merqo/ui`'s `DashboardTour`, which owns the `driver.js` overlay lifecycle (auto-runs once on first login, tracked server-side via `vendors.tour_seen_at`, stamped as soon as the tour starts rather than when it finishes, so a mid-tour refresh can't re-trigger it), replay button, and popover theming (generated at runtime from this app's own CSS custom properties — no local `tour.css`); stockkit supplies step content and routing.
+- `src/app/admin/`, the merqo-team admin console (ported from LoopKit's admin-console pattern): `requireAdmin()`-gated layout + nav, an overview page (vendor/product/plan totals + recent cross-vendor stock activity), `vendors/` (every vendor with its plan badge), and `activity/` (an `admin_audit` viewer via `@merqo/ui`'s shared `AuditLogTable`), own READMEs. Backed by `src/lib/admin.ts`/`admin-data.ts` and migration `0013_stockkit_admin.sql`.
+- `src/components/dashboard-tour.tsx` + `tour-steps.ts` — thin adapter over `@merqo/ui`'s `DashboardTour`, which owns the `driver.js` overlay lifecycle (auto-runs once on first login, tracked server-side via `vendors.tour_seen_at`, stamped as soon as the tour starts rather than when it finishes, so a mid-tour refresh can't re-trigger it), replay button, and popover theming (generated at runtime from this app's own CSS custom properties — no local `tour.css`); StockKit supplies step content and routing.
 - `src/app/actions/` — server actions shared across routes rather than colocated with a single page (vendor NPS feedback, Get-help support messages) — own README.
 - `src/components/ui/` — the shadcn primitives with no shared equivalent (`tabs`, `command`); button, badge, card, dialog, input, label, popover, select, switch and textarea come from `@merqo/ui/primitives` — own README.
 - `.claude/` — the Claude Code harness (hook scripts, project skills, harness integrity manifest/verifier) — own README.
 - `src/components/landing/` — the landing page's section components (`Hero`, `HowItWorks`, `Benefits`, `Faq`, `Cta`), plus `LedgerCardPreview` (`Hero`'s illustration — a static mock product card, not real data).
-- `@merqo/ui`'s `ElevatedCard` (2026-09-16, was stockkit-local) — the lifted-shadow card treatment used on the public auth pages and the landing page's `HowItWorks`/`Benefits` cards (not qkit's perforated "Ticket").
+- `@merqo/ui`'s `ElevatedCard` (2026-09-16, was StockKit-local) — the lifted-shadow card treatment used on the public auth pages and the landing page's `HowItWorks`/`Benefits` cards (not QKit's perforated "Ticket").
 - `src/hooks/use-async-action.ts` — the `pending`-flag-that-always-resets hook shared by every form/action in the app.
 - `src/lib/supabase/` — the three Supabase client factories (`client.ts` browser, `server.ts` server + service-role, `middleware.ts` session refresh) plus `env.ts` (fail-fast public env validation).
 - `src/lib/{types,schemas,stock}.ts` — the `Database` type mirror of the SQL schema, Zod validation schemas + money-cents helpers, and the shared stock-status (`ok`/`low`/`out`, plus `archived` for inactive products in the products workspace) classification used by both the overview stats and the products workspace.
-- `src/lib/brand.ts` + `src/app/icon.tsx` + `src/app/apple-icon.tsx` — the generated favicon/Apple-touch-icon (stockkit's monogram and colours over `@merqo/ui`'s `brandIcon`, no image assets), per `docs/business/2026-07-21-brand-icon-family-standard.md`'s shared cross-kit formula.
+- `src/lib/brand.ts` + `src/app/icon.tsx` + `src/app/apple-icon.tsx` — the generated favicon/Apple-touch-icon (StockKit's monogram and colours over `@merqo/ui`'s `brandIcon`, no image assets), per `docs/business/2026-07-21-brand-icon-family-standard.md`'s shared cross-kit formula.
 - `@merqo/ui`'s `ImageUploader` + `src/lib/image-upload-adapter.ts` — the profile page's avatar uploader (client-side resize to WebP, upload to the `vendor-avatars` Storage bucket via the local `uploadVendorAvatar` adapter).
 - `@merqo/ui`'s `SocialLinksFields` — the shared social-link field list (real brand icons via `@icons-pack/react-simple-icons`) and the labeled-icon input group built from it.
-- `src/components/layout/site-footer.tsx` — the mandatory footer (compact single row: wordmark, `a Merqo kit` tagline, `© 2026 Merqo`) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
+- `src/components/layout/site-footer.tsx` — the mandatory footer (compact single row: wordmark, `a merqo kit` tagline, `© 2026 merqo`) per `docs/business/2026-07-21-landing-page-standard.md` §1.5, shared by the public and dashboard layouts.
 - `@merqo/ui`'s `Providers` — mounts the theme provider and `sonner`'s `Toaster` in the root layout; no `QueryClientProvider` (this app uses Server Components + Server Actions throughout, per AGENTS.md, so there's no client-side query cache to wire up). Kit-local copies of shared pieces are banned by `merqoNoLocalCopies` in `eslint.config.mjs`; the Supabase, legal-gate, rate-limit and tour modules stay as config-binding wrappers over the shared code.
 - `src/proxy.ts` — Next 16's middleware entrypoint; guards `/dashboard` and `/admin` behind a session check.
 - `e2e/` — Playwright public smoke, auth-guard, signed-in render smoke and stock-flow specs (own README).
@@ -417,9 +417,9 @@ Signup, feedback, profile saves and `/api/merqo/*` are rate limited through `sto
 
 ## Dashboard layout
 
-The dashboard layout owns page padding and the root layout sets a `%s | stockkit` title template; the overview links its attention rows to Products.
+The dashboard layout owns page padding and the root layout sets a `%s | StockKit` title template; the overview links its attention rows to Products.
 
-`@merqo/ui` is pinned to v0.54.1 (commit `272bf23c`). It supplies `PageHeader`, `StatCard` and `ConfirmDialog`, so stockkit no longer keeps local copies of them.
+`@merqo/ui` is pinned to v0.70.0 (commit `670fdb63`). It supplies `PageHeader`, `StatCard` and `ConfirmDialog`, so StockKit no longer keeps local copies of them.
 
 Source files, copy and the changelog are UTF-8; a regression test in `src/lib/schemas.test.ts` guards against double-encoded characters.
 
@@ -438,3 +438,5 @@ The root layout mounts `@merqo/ui`'s `AppLinkProvider` with `next/link` (v0.57.0
 Money and time display use `@merqo/ui` (v0.61.1): `formatMoney` for the inventory value ("S$30.00") and `Timestamp` for admin activity, vendor joined dates and movement history, all in Singapore time.
 
 The public landing is a hero showing the Overview screen in a phone frame, a 3-step journey (Count, Restock, Low stock), three FAQ rows and a closing call; its mock-up font sizes are rem so the vendor text-size adjuster scales them. `CHANGELOG.md` has the entry.
+
+Governance files (`AGENTS.md`, `DESIGN.md`) write kit names in PascalCase and the umbrella brand as lowercase merqo; identifiers, paths and schema names keep their original form.

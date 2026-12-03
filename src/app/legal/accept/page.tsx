@@ -28,7 +28,7 @@ export default async function LegalAcceptPage({
         </Wordmark>
       }
       title="Our terms have changed"
-      subtitle="Review the updated terms and privacy policy to keep using stockkit."
+      subtitle="Review the updated terms and privacy policy to keep using StockKit."
       footer={
         <form action={signOutAction}>
           <Button type="submit" variant="ghost" className="w-full">

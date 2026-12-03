@@ -35,4 +35,4 @@ Runs on push to `main`, on every pull request, and on a weekly schedule (Monday 
 
 ## Parent
 
-[stockkit](../README.md)
+[StockKit](../README.md)

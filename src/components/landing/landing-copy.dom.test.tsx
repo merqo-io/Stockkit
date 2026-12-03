@@ -63,10 +63,10 @@ describe('landing copy guardrails', () => {
     expect(container.textContent).toContain(PRICING_LINE);
   });
 
-  it('uses lowercase brand names in the footer', () => {
+  it('uses PascalCase brand names in the footer', () => {
     render(<SiteFooter />);
-    expect(screen.getByRole('link', { name: /stockkit home/ }).textContent).toBe('stockkit');
-    expect(screen.queryByText('StockKit')).toBeNull();
+    expect(screen.getByRole('link', { name: /StockKit home/ }).textContent).toBe('StockKit');
+    expect(screen.queryByText('stockkit')).toBeNull();
   });
 
   it('sends every signup CTA to the waitlist', () => {

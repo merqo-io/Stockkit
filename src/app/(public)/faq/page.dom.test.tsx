@@ -30,11 +30,11 @@ describe('FaqRoute', () => {
   });
 
   it('uses the settled sales answer and drops the shared sign-in sentence', () => {
-    const sales = ALL_ROWS.find((r) => r.q === 'Does stockkit track sales automatically?');
+    const sales = ALL_ROWS.find((r) => r.q === 'Does StockKit track sales automatically?');
     expect(sales?.a).toBe(
-      'No. You log stock in and out by hand, and stockkit works out your stock value.'
+      'No. You log stock in and out by hand, and StockKit works out your stock value.'
     );
-    const kits = ALL_ROWS.find((r) => r.q === 'Does stockkit connect to qkit or my other kits?');
+    const kits = ALL_ROWS.find((r) => r.q === 'Does StockKit connect to QKit or my other kits?');
     expect(kits?.a).not.toContain('sign-in');
   });
 

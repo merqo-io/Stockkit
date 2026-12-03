@@ -1,10 +1,10 @@
 # src/app
 
 Next.js App Router routes. `(auth)` and `(public)` are route groups (no URL
-segment) — `(public)` now also carries `about/`, the "Why Merqo" page
+segment) — `(public)` now also carries `about/`, the "Why merqo" page
 (own README); `dashboard/` requires a session (enforced by `src/proxy.ts`) and,
 as of `layout.tsx`'s legal-acceptance gate, a current terms/privacy
-acceptance (own README); `admin/` (own README) is the Merqo-team back-office
+acceptance (own README); `admin/` (own README) is the merqo-team back-office
 console. `proxy.ts` redirects signed-out visitors to `/login`; the server layout additionally requires `requireAdmin()` and returns 404 for a signed-in non-admin; `legal/` (own README) is the public terms/privacy pages plus
 the `/legal/accept` interstitial the dashboard gate redirects a stale vendor
 to; `auth/callback/` and `api/` are plain Route Handlers; `auth/confirm/` is the own-domain email-link step (own README).
@@ -32,8 +32,8 @@ numeric signature), and `Fraunces` (`--font-display`, the family-wide shared
 serif face — see `docs/business/2026-08-13-typography-family-standard.md`),
 used on every wordmark plus the marketing hero's `<h1>`; dashboard/admin page
 headings stay on the plain body sans, a deliberate Persuade/Operate split.
-Its `metadata.title` is a default ("stockkit | Inventory Tracking") plus a
-`%s | stockkit` template for per-page titles; the default follows every sibling
+Its `metadata.title` is a default ("StockKit | Inventory Tracking") plus a
+`%s | StockKit` template for per-page titles; the default follows every sibling
 kit's "Name | Tagline" browser-tab shape.
 
 `layout.tsx` also wraps the app in `@merqo/ui`'s `Providers` (next-themes
@@ -46,16 +46,16 @@ route under this one provider.
 
 `error.tsx` (nested-error boundary — anything below the root layout that
 throws) and `not-found.tsx` (custom 404) are thin files over `@merqo/ui`'s
-`ErrorPage` and `NotFound` (stockkit passes its own copy and `BrandText`
+`ErrorPage` and `NotFound` (StockKit passes its own copy and `BrandText`
 wordmark); `global-error.tsx` catches the one case
 those can't — the root layout itself throwing — so it ships its own
 `<html>`/`<body>` with inline styles hand-converted from `globals.css`'s
 light-mode tokens, since it can't rely on the stylesheet having loaded (so it opts out of the
 colour-literal lint rule). It renders `@merqo/ui`'s `GlobalError`, and the kit file
 keeps the literal colour, font and radius values it passes.
-Matches qkit's and loopkit's three-file pattern. Their tests
+Matches QKit's and LoopKit's three-file pattern. Their tests
 (`error.dom.test.tsx`, `not-found.dom.test.tsx`, `global-error.dom.test.tsx`)
-use the `.dom.test.tsx` suffix — stockkit's (and qkit's documented)
+use the `.dom.test.tsx` suffix — StockKit's (and QKit's documented)
 convention for full RTL+jsdom component-render tests, as opposed to plain
 `.test.ts`/`.test.tsx` for lighter logic-only tests. They (and every other
 `.dom.test.tsx` file) rely on `test/setup.ts`'s global RTL `cleanup()` and

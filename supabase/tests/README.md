@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The pgTAP suite that proves stockkit's Postgres-enforced authorization
+The pgTAP suite that proves StockKit's Postgres-enforced authorization
 actually holds. Because authorization lives in RLS policies and grants
 rather than in application code (see AGENTS.md), this suite — not the Vitest
 suite — is the authoritative check on it: a mocked unit test can only assert
@@ -86,8 +86,8 @@ what the app _asks_ the database for, never what the database _permits_.
 - `ledger-retention.test.sql` checks restricted ancestor deletion, transactional opening balances and duplicate prevention.
 - `stock-write-boundary.test.sql` checks metadata-only vendor grants, validated stock RPC writes and rollback on ledger failure.
 - `core-table-grants.test.sql` checks the net table and column grants on `vendors`, `products` and `stock_movements` for `service_role` and `authenticated`, and that the service role can read all three.
-- `profile-sync-scope.test.sql` checks scoped entitlement/admin helpers and name-only shared profile synchronization. Two shared-schema cases skip when Merqo is absent from a standalone local database.
-- `db-hygiene.test.sql` checks the `0023` foreign key indexes and that every stockkit table has RLS on.
+- `profile-sync-scope.test.sql` checks scoped entitlement/admin helpers and name-only shared profile synchronization. Two shared-schema cases skip when merqo is absent from a standalone local database.
+- `db-hygiene.test.sql` checks the `0023` foreign key indexes and that every StockKit table has RLS on.
 
 ## Connectivity
 

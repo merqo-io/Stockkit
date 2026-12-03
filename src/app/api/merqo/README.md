@@ -1,9 +1,9 @@
 # src/app/api/merqo
 
 The bearer-secret HTTP surface merqo's hub calls into — the other half of
-every sibling kit's (qkit/loopkit/paykit) own cutover. Closes the gap that
-had stockkit listed "live" on merqo's landing page with zero real
-integration: before this, `merqo.products.status` for stockkit was stuck at
+every sibling kit's (QKit, LoopKit, PayKit) own cutover. Closes the gap that
+had StockKit listed "live" on merqo's landing page with zero real
+integration: before this, `merqo.products.status` for StockKit was stuck at
 `coming_soon` because there was nothing here for merqo to poll or provision
 against.
 

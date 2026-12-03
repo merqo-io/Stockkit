@@ -11,10 +11,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   gitleaks:
     name: secret scan (gitleaks)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name != 'schedule'
     # A job-level block REPLACES the default, so restate contents:read (checkout)
     # and add pull-requests:read — the v3 action's PR scan calls the PR API and
@@ -56,6 +61,7 @@ jobs:
   audit:
     name: dependency audit (pnpm)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name != 'schedule'
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -73,6 +79,7 @@ jobs:
   codeql:
     name: CodeQL (javascript-typescript)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Code scanning is free only on PUBLIC repos (or private with paid GitHub
     # Advanced Security). This repo is private on the free tier, so the SARIF
     # upload errors "Code scanning is not enabled". Skip on private; the job

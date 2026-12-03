@@ -4,7 +4,7 @@
 
 `POST /api/merqo/vendor-provision` — merqo hub's push-provisioning hook,
 called (bearer-secret, `provisionBearerOk`) whenever a vendor is granted
-stockkit access. Creates the vendor's `stockkit.vendors` row if one doesn't
+StockKit access. Creates the vendor's `stockkit.vendors` row if one doesn't
 already exist, then reports their plan.
 
 ## Contents
@@ -12,7 +12,7 @@ already exist, then reports their plan.
 - `route.ts` — validates `{ user_id }`, then:
   1. resolves the vendor's shared stall name via `getOrCreateVendorProfile`
      (`src/lib/merqo-vendor-profile.ts`) — done **before** the insert, since
-     `stockkit.vendors.name` is `NOT NULL` with no default (unlike qkit's
+     `stockkit.vendors.name` is `NOT NULL` with no default (unlike QKit's
      vendors table), so a bare `insert({id})` would violate the constraint;
   2. inserts `{ id: user_id, name: stallName }` into `vendors`, treating a
      unique-violation (`23505`) as `already_existed` rather than a failure,

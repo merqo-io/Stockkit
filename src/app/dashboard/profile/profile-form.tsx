@@ -195,7 +195,7 @@ export function ProfileForm({
             icon={<Store className="size-5" />}
             eyebrow="Shown to customers"
             title="Business name"
-            description="The name vendors and Merqo kits see for your business."
+            description="The name vendors and merqo kits see for your business."
           >
             <div className="space-y-2">
               <Label htmlFor="business-name" className={FORM_LABEL_CLASS}>
@@ -292,7 +292,7 @@ export function ProfileForm({
             icon={<IdCard className="size-5" />}
             eyebrow="Just for you"
             title="Display name"
-            description="How stockkit addresses you. Customers never see this."
+            description="How StockKit addresses you. Customers never see this."
           >
             <div className="space-y-2">
               <Label htmlFor="display-name" className={FORM_LABEL_CLASS}>
@@ -328,7 +328,7 @@ export function ProfileForm({
             icon={<Share2 className="size-5" />}
             eyebrow="Shown to customers"
             title="Social links"
-            description="Applies across every Merqo kit you use."
+            description="Applies across every merqo kit you use."
           >
             <SocialLinksFields value={links} onChange={setLinks} idPrefix="profile" />
             {linksError && <p className={FORM_ERROR_CLASS}>{linksError}</p>}

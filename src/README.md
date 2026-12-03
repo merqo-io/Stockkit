@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The stockkit application source.
+The StockKit application source.
 
 ## Contents
 
@@ -12,4 +12,4 @@ The stockkit application source.
 
 ## Parent
 
-[Stockkit](../README.md)
+[StockKit](../README.md)
