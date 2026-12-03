@@ -66,4 +66,6 @@ The `readme-freshness` gate skips `.claude/.harness-base/`, a snapshot of seeded
 
 [.github](../README.md)
 
+Every job in `ci.yml` and `security.yml` has a `timeout-minutes` (10, sized at over 2x the slowest recent successful run; CodeQL gets 30). Both files also share a workflow-level `concurrency` group per PR or ref that cancels superseded runs on pull requests only, so pushes to `main` and `staging` and scheduled scans always finish.
+
 The three PR-only gates in `ci.yml` (changelog, README freshness, comment hygiene) fail when `origin/<base>` is missing, and read the base branch from `env`.
