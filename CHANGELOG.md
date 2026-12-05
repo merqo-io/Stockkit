@@ -7,6 +7,7 @@
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.
 - Living docs (root and folder READMEs, `docs/*.md`) now follow the same brand display casing.
 - Governance docs (`AGENTS.md`, `DESIGN.md`) follow the same brand display casing.
+- Re-pinned `@merqo/ui` to v0.73.2, which bumps the shared Privacy Policy to version 2026-12-06 (new "Order receipts by email" section, Resend as a sub-processor). Signed-in vendors re-accept it on their next sign-in.
 
 ## [0.8.0] - 2026-12-02
 
