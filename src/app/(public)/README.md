@@ -25,3 +25,5 @@ The landing is waitlist-only: signed-out CTAs link to `WAITLIST_URL` (`src/lib/c
 `layout.tsx` reads the signed-in vendor's shared stall name (`merqo.vendor_profile.stall_name`, the dashboard's source) through `readVendorStallName` and maps it with `toNavUser` (fallbacks: full name, email prefix, then "Account"; avatar kept only when https) and passes the result to `Nav` as `user`; it deliberately does not call `resolveVendorName`, which can create the shared profile row. A missing row or failed read falls back without throwing.
 
 The landing page itself is now a product-acting hero (the Overview screen in a `PhoneFrame`), a 3-step journey (Count, Restock, Low stock), three FAQ rows and a closing call, all from `src/components/landing/`.
+
+`layout.tsx` passes `reserveBackToTop` to `SiteFooter` because it renders `BackToTop`; without it the shared `Footer` (v0.74.0+) reserves no space for the button.

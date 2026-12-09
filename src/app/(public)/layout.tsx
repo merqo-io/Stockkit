@@ -24,7 +24,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     <div className="flex min-h-screen flex-col">
       <Nav user={navUser} />
       <main className="flex flex-1 flex-col">{children}</main>
-      <SiteFooter showSignIn={!authed} />
+      <SiteFooter showSignIn={!authed} reserveBackToTop />
       <BackToTop />
     </div>
   );
