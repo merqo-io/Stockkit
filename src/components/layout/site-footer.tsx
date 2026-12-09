@@ -6,6 +6,8 @@ interface SiteFooterProps {
   /** Only meaningful on the signed-out public page — the dashboard's own
    * footer usage (already inside an authenticated area) omits this. */
   showSignIn?: boolean;
+  /** Pass on pages that render the fixed `BackToTop` button so it never covers the footer links. */
+  reserveBackToTop?: boolean;
 }
 
 /**
@@ -19,6 +21,7 @@ export function SiteFooter({
   tagline = 'a merqo kit',
   creditText = '© 2026 merqo',
   showSignIn = false,
+  reserveBackToTop = false,
 }: SiteFooterProps) {
   return (
     <Footer
@@ -26,6 +29,7 @@ export function SiteFooter({
       tagline={tagline}
       copyright={creditText}
       showSignIn={showSignIn}
+      reserveBackToTop={reserveBackToTop}
       layout="compact"
       faqHref="/faq"
       wordmark={
