@@ -15,6 +15,8 @@ dashboard call since a signed-in vendor there is, by definition, already
 signed in; the legal links show on both. `site-footer.dom.test.tsx` covers
 both link sets rendering with the right `href`s.
 
+`SiteFooter` forwards `reserveBackToTop` to the shared `Footer`; the public layout (which renders `BackToTop`) sets it, the dashboard layout does not.
+
 `@merqo/ui`'s `Providers` mounts the theme provider and the toaster
 (rich colours for error/success toasts); there is no local copy. It doesn't wrap any
 client-side data-fetching context (no `QueryClientProvider`) — this app

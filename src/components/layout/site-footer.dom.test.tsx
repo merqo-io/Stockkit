@@ -4,6 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { SiteFooter } from './site-footer';
 
 describe('SiteFooter', () => {
+  it('reserves no BackToTop space by default and does when asked', () => {
+    const { container, rerender } = render(<SiteFooter />);
+    const footer = container.querySelector('footer')!;
+    expect(footer.innerHTML).not.toContain('max-sm:pb-14');
+    expect(footer.className).not.toContain('max-sm:pb-14');
+    rerender(<SiteFooter reserveBackToTop />);
+    const reserved = container.querySelector('footer')!;
+    expect(reserved.outerHTML).toContain('max-sm:pb-14');
+  });
+
   it('renders the Terms and Privacy legal links', () => {
     render(<SiteFooter />);
 

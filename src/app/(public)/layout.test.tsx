@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BackToTop } from '@merqo/ui';
+
+import { SiteFooter } from '@/components/layout';
+
 import PublicLayout from './layout';
 
 const { getUserMock, readStallNameMock, createServerClientMock } = vi.hoisted(() => ({
@@ -72,5 +76,17 @@ describe('PublicLayout account resolution', () => {
 
     getUserMock.mockResolvedValue({ data: { user: { id: 'u2', user_metadata: {} } } });
     expect(await navProps()).toMatchObject({ user: { name: 'Account' } });
+  });
+});
+
+describe('PublicLayout footer', () => {
+  it('reserves BackToTop space on the footer because the layout renders BackToTop', async () => {
+    getUserMock.mockResolvedValue({ data: { user: null } });
+    const tree = await PublicLayout({ children: null });
+    const kids = tree.props.children as { type: unknown; props: Record<string, unknown> }[];
+    const footer = kids.find((c) => c?.type === SiteFooter);
+    const backToTop = kids.find((c) => c?.type === BackToTop);
+    expect(backToTop).toBeDefined();
+    expect(footer?.props.reserveBackToTop).toBe(true);
   });
 });

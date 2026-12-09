@@ -9,6 +9,8 @@
 - Governance docs (`AGENTS.md`, `DESIGN.md`) follow the same brand display casing.
 - Re-pinned `@merqo/ui` to v0.73.2, which bumps the shared Privacy Policy to version 2026-12-06 (new "Order receipts by email" section, Resend as a sub-processor). Signed-in vendors re-accept it on their next sign-in.
 
+- Re-pinned `@merqo/ui` to v0.74.0: the shared `Footer` reserves bottom space for `BackToTop` only when `reserveBackToTop` is passed. `SiteFooter` forwards the prop and the public layout, the only page group that renders `BackToTop`, passes it.
+
 ## [0.8.0] - 2026-12-02
 
 ### Changed
