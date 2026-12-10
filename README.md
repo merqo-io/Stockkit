@@ -113,7 +113,7 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.74.0. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.74.1. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
@@ -382,7 +382,7 @@ transaction). See `AGENTS.md` for full conventions.
 policies it depends on, applied via the Supabase CLI or the SQL Editor. `test/` holds the
 API-route logging tests; colocated `src/**/*.test.ts` and `src/**/*.dom.test.tsx` files cover authentication, dashboard behavior, business logic and components. `pnpm test:ci` enforces at least 80% statements, branches, functions and lines.
 
-Source lives in the `merqo-io` GitHub organization (`github.com/merqo-io/stockkit`); `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the v0.65.1 commit (`35444a3c`).
+Source lives in the `merqo-io` GitHub organization (`github.com/merqo-io/stockkit`); `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the v0.74.1 commit (`f8fe4f8c`).
 
 Products are archived with is_active=false so identity and ledger remain
 available. Migration 0018 blocks deletion of products/vendors/accounts with
@@ -419,7 +419,7 @@ Signup, feedback, profile saves and `/api/merqo/*` are rate limited through `sto
 
 The dashboard layout owns page padding and the root layout sets a `%s | StockKit` title template; the overview links its attention rows to Products.
 
-`@merqo/ui` is pinned to v0.74.0 (commit `5b33f82`). It supplies `PageHeader`, `StatCard` and `ConfirmDialog`, so StockKit no longer keeps local copies of them.
+`@merqo/ui` is pinned to v0.74.1 (commit `f8fe4f8`). It supplies `PageHeader`, `StatCard` and `ConfirmDialog`, so StockKit no longer keeps local copies of them.
 
 Source files, copy and the changelog are UTF-8; a regression test in `src/lib/schemas.test.ts` guards against double-encoded characters.
 

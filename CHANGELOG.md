@@ -10,6 +10,7 @@
 - Re-pinned `@merqo/ui` to v0.73.2, which bumps the shared Privacy Policy to version 2026-12-06 (new "Order receipts by email" section, Resend as a sub-processor). Signed-in vendors re-accept it on their next sign-in.
 
 - Re-pinned `@merqo/ui` to v0.74.0: the shared `Footer` reserves bottom space for `BackToTop` only when `reserveBackToTop` is passed. `SiteFooter` forwards the prop and the public layout, the only page group that renders `BackToTop`, passes it.
+- Re-pinned `@merqo/ui` to v0.74.1: `DialogContent` and `AlertDialogContent` default to a `minmax(0,1fr)` grid column, so a wide child can no longer widen a dialog. The one local `DialogContent` (products workspace) already uses `min-w-0` children, so no source change.
 
 ## [0.8.0] - 2026-12-02
 
