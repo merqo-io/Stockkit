@@ -1,4 +1,5 @@
 import { readAllRows } from '@/lib/read-all-rows';
+import { PageContainer } from '@merqo/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -40,10 +41,12 @@ export default async function ProductsPage({
   data?.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 
   return (
-    <ProductsWorkspace
-      initialProducts={data ?? []}
-      maxActiveProducts={ENTITLEMENTS[tier].maxActiveProducts}
-      initialSelectedId={typeof product === 'string' ? product : null}
-    />
+    <PageContainer>
+      <ProductsWorkspace
+        initialProducts={data ?? []}
+        maxActiveProducts={ENTITLEMENTS[tier].maxActiveProducts}
+        initialSelectedId={typeof product === 'string' ? product : null}
+      />
+    </PageContainer>
   );
 }

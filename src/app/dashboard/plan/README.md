@@ -42,3 +42,5 @@ Routed at `PAGE_ROUTES.PLAN` (`/dashboard/plan`) and reachable from
 The page sets `metadata.title` "Plan" (rendered through the root `%s | StockKit` template) and relies on the dashboard layout for top padding.
 
 The page heading is `@merqo/ui`'s `PageHeader`.
+
+`loading.tsx` is the form-width skeleton (`PageContainer width="form"`) so the route does not fall back to the full-width skeleton in `../loading.tsx`.

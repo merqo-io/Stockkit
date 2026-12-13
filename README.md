@@ -47,6 +47,8 @@ small standalone controls. Reduced-motion users get no pulse, spin or dialog
 animations, and `/dashboard`, `/admin` and `/mfa` show a page-shaped loading skeleton instead of a
 spinner.
 
+Every signed-in dashboard page and its loading skeleton use the shared `PageContainer` from `@merqo/ui`: full width for Overview and Products, form width for Plan and Profile.
+
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.

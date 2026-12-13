@@ -11,6 +11,7 @@
 
 - Re-pinned `@merqo/ui` to v0.74.0: the shared `Footer` reserves bottom space for `BackToTop` only when `reserveBackToTop` is passed. `SiteFooter` forwards the prop and the public layout, the only page group that renders `BackToTop`, passes it.
 - Re-pinned `@merqo/ui` to v0.74.1: `DialogContent` and `AlertDialogContent` default to a `minmax(0,1fr)` grid column, so a wide child can no longer widen a dialog. The one local `DialogContent` (products workspace) already uses `min-w-0` children, so no source change.
+- Re-pinned `@merqo/ui` to v0.76.0 and wrapped every vendor dashboard page and loading skeleton in the shared `PageContainer`. Overview and Products use the full width; Plan and Profile use the form width (`max-w-lg`, `md:max-w-4xl`), and each has its own `loading.tsx` so the skeleton and page widths match. `src/app/dashboard/page-width.test.ts` fails on any literal `max-w-*` class in dashboard pages and skeletons.
 
 ## [0.8.0] - 2026-12-02
 

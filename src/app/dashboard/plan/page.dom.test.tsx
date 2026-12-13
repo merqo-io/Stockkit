@@ -37,6 +37,7 @@ vi.mock('@merqo/ui', async (importOriginal) => {
   return {
     BackButton: ({ label }: { label: string }) => <span>{label}</span>,
     fetchPlanCatalog: fetchPlanCatalogMock,
+    PageContainer: actual.PageContainer,
     PageHeader: ({ title, children }: { title: ReactNode; children?: ReactNode }) => (
       <header>
         <h1>{title}</h1>

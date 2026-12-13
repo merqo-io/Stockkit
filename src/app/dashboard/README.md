@@ -41,6 +41,15 @@ Free/Pro plan page (own README).
 `layout.tsx`'s `<main>` is the single width container for every dashboard
 page: `mx-auto w-full max-w-7xl px-6`, matching qkit/loopkit/PayKit's
 canonical dashboard width (Tailwind's built-in `max-w-7xl`, 1280px).
+Pages choose one of two shared widths through `PageContainer` from
+`@merqo/ui`: `full` (the default, fills `<main>`) for data, list and overview
+pages (`(overview)/`, `products/`), and `form` for settings-style pages
+(`profile/`, `plan/`). Each page and its skeleton must use the same width, so
+`plan/` and `profile/` have their own `loading.tsx` instead of falling back to
+the full-width `loading.tsx` here. `page-width.test.ts` fails when any
+`page.tsx` or `loading.tsx` under this folder carries a literal `max-w-*`
+class; a legitimate inner cap belongs in the component the page renders.
+
 Individual pages under it only ever add their own vertical padding
 (`py-8`/`py-12`) — none of them own a width/horizontal-padding wrapper
 anymore. This replaces the old `.max-w-site` utility (`max-w-[1184px]`,
