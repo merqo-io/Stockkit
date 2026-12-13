@@ -42,3 +42,5 @@ The overview uses `PageHeader` ("Overview"). The Needs attention list shows up t
 UI primitives (badge, card, dialog, input, label, select, switch, textarea) and `cn` used here come from `@merqo/ui/primitives`, not local copies.
 
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
+
+The page is wrapped in `PageContainer` from `@merqo/ui` at the default `full` width (the dashboard `<main>` caps it at `max-w-7xl`), matching the shared skeleton in `../loading.tsx`.

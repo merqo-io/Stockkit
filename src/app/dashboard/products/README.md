@@ -122,3 +122,5 @@ Movement history times render via `@merqo/ui` `Timestamp` (Singapore time).
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
 
 Tabs on the product detail page come from `@merqo/ui/primitives`, not a local copy.
+
+The page is wrapped in `PageContainer` from `@merqo/ui` at the default `full` width (the dashboard `<main>` caps it at `max-w-7xl`), matching the shared skeleton in `../loading.tsx`.
