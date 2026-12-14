@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
+
 ### Changed
 
 - Landing stock-screen mock-up text uses `text-xs` (12px) instead of 10px and 11px arbitrary sizes, and `.tour-example-label` is 0.75rem instead of 0.7rem, to meet the merqo-ui minimum text size.
