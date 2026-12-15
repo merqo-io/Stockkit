@@ -122,3 +122,5 @@ Movement history times render via `@merqo/ui` `Timestamp` (Singapore time).
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
 
 Tabs on the product detail page come from `@merqo/ui/primitives`, not a local copy.
+
+`actions.test.ts` imports `./actions` statically so the `@merqo/ui` barrel loads at collection time; a cold import inside the first test could time out under a full-suite run and leak its pending call into the next test.
