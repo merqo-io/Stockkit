@@ -1,4 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+// Imported statically so the heavy @merqo/ui barrel loads during collection. A
+// cold import inside the first test can outlast its timeout under load; the
+// abandoned saveProduct call then runs against the next test's shared mocks.
+import {
+  archiveProduct,
+  exportProductMovementsCsv,
+  recordStockMovement,
+  saveProduct,
+} from './actions';
 
 const {
   getUserMock,
@@ -124,7 +133,6 @@ describe('saveProduct — active-product cap', () => {
     singleMock.mockResolvedValueOnce({ data: { id: 'p-new' }, error: null });
     headMock.mockResolvedValue({ count: 20, error: null });
 
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct(freshProductRow());
 
     expect(result).toEqual({
@@ -139,7 +147,6 @@ describe('saveProduct — active-product cap', () => {
     singleMock.mockResolvedValueOnce({ data: { id: 'p-new' }, error: null });
     headMock.mockResolvedValue({ count: 19, error: null });
 
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct(freshProductRow());
 
     expect(result).toEqual({ success: true, productId: 'p-new' });
@@ -150,7 +157,6 @@ describe('saveProduct — active-product cap', () => {
     singleMock.mockResolvedValueOnce({ data: { id: 'p-new' }, error: null });
     headMock.mockResolvedValue({ count: 500, error: null });
 
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct(freshProductRow());
 
     expect(result).toEqual({ success: true, productId: 'p-new' });
@@ -159,7 +165,6 @@ describe('saveProduct — active-product cap', () => {
   it('does not check the cap when editing a product that was already active', async () => {
     existingMaybeSingleMock.mockResolvedValueOnce({ data: { is_active: true }, error: null });
 
-    const { saveProduct } = await import('./actions');
     // A valid UUID is required by productFormSchema's `id` field — the
     // returned productId comes from the mocked DB row (maybeSingleMock),
     // not from this input id, so 'p1' below still matches.
@@ -173,7 +178,6 @@ describe('saveProduct — active-product cap', () => {
   });
 
   it('does not check the cap when deactivating a product', async () => {
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct({
       ...freshProductRow(),
       is_active: false,
@@ -190,7 +194,6 @@ describe('saveProduct — active-product cap', () => {
     tierMock.mockResolvedValueOnce('free');
     headMock.mockResolvedValue({ count: 20, error: null });
 
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct({
       ...freshProductRow(),
       id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -208,7 +211,6 @@ describe('saveProduct — active-product cap', () => {
     tierMock.mockResolvedValueOnce('free');
     headMock.mockResolvedValue({ count: 19, error: null });
 
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct({
       ...freshProductRow(),
       id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -222,7 +224,6 @@ describe('saveProduct — active-product cap', () => {
     tierMock.mockResolvedValueOnce('pro');
     headMock.mockResolvedValue({ count: 500, error: null });
 
-    const { saveProduct } = await import('./actions');
     const result = await saveProduct({
       ...freshProductRow(),
       id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -242,7 +243,6 @@ describe('recordStockMovement — error mapping', () => {
   it('maps a below-zero rejection to a stock-level message', async () => {
     rpcMock.mockResolvedValue({ data: null, error: { message: 'on_hand would fall below zero' } });
 
-    const { recordStockMovement } = await import('./actions');
     const result = await recordStockMovement(validInput);
 
     expect(result).toEqual({ success: false, error: 'Not enough stock. Check the quantity' });
@@ -251,7 +251,6 @@ describe('recordStockMovement — error mapping', () => {
   it('maps an ownership rejection to "Product not found"', async () => {
     rpcMock.mockResolvedValue({ data: null, error: { message: 'product not found or not owned' } });
 
-    const { recordStockMovement } = await import('./actions');
     const result = await recordStockMovement(validInput);
 
     expect(result).toEqual({ success: false, error: 'Product not found' });
@@ -261,7 +260,6 @@ describe('recordStockMovement — error mapping', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     rpcMock.mockResolvedValue({ data: null, error: { message: 'connection reset by peer' } });
 
-    const { recordStockMovement } = await import('./actions');
     const result = await recordStockMovement(validInput);
 
     expect(result).toEqual({ success: false, error: 'Could not record stock movement' });
@@ -272,7 +270,6 @@ describe('recordStockMovement — error mapping', () => {
   it('returns a generic error when the RPC succeeds but returns no product', async () => {
     rpcMock.mockResolvedValue({ data: null, error: null });
 
-    const { recordStockMovement } = await import('./actions');
     const result = await recordStockMovement(validInput);
 
     expect(result).toEqual({ success: false, error: 'Could not record stock movement' });
@@ -283,7 +280,6 @@ describe('vendorEntitlement, fail-closed lookup', () => {
   it('degrades to Free when the entitlement lookup fails', async () => {
     tierMock.mockResolvedValueOnce(null);
 
-    const { exportProductMovementsCsv } = await import('./actions');
     const result = await exportProductMovementsCsv('11111111-1111-4111-8111-111111111111');
 
     // Fail-closed: a paid vendor whose lookup hiccups is treated as Free.
@@ -323,7 +319,6 @@ describe('exportProductMovementsCsv', () => {
         error: null,
       });
       mockMovementPages(await orderMock());
-      const { exportProductMovementsCsv } = await import('./actions');
       const result = await exportProductMovementsCsv('11111111-1111-4111-8111-111111111111');
       expect(result.success).toBe(true);
       if (result.success) {
@@ -337,7 +332,6 @@ describe('exportProductMovementsCsv', () => {
   );
 
   it('rejects a malformed product id before touching the database', async () => {
-    const { exportProductMovementsCsv } = await import('./actions');
     const result = await exportProductMovementsCsv('not-a-uuid');
 
     expect(result).toEqual({ success: false, error: 'Invalid product' });
@@ -347,7 +341,6 @@ describe('exportProductMovementsCsv', () => {
   it('rejects on Free with a friendly error', async () => {
     tierMock.mockResolvedValueOnce('free');
 
-    const { exportProductMovementsCsv } = await import('./actions');
     const result = await exportProductMovementsCsv('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({
@@ -372,7 +365,6 @@ describe('exportProductMovementsCsv', () => {
     });
     mockMovementPages(await orderMock());
 
-    const { exportProductMovementsCsv } = await import('./actions');
     const result = await exportProductMovementsCsv('11111111-1111-4111-8111-111111111111');
 
     expect(result.success).toBe(true);
@@ -398,7 +390,6 @@ describe('exportProductMovementsCsv', () => {
     });
     mockMovementPages(await orderMock());
 
-    const { exportProductMovementsCsv } = await import('./actions');
     const result = await exportProductMovementsCsv('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({
@@ -423,7 +414,6 @@ describe('exportProductMovementsCsv', () => {
     });
     mockMovementPages(await orderMock());
 
-    const { exportProductMovementsCsv } = await import('./actions');
     const result = await exportProductMovementsCsv('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({
@@ -443,8 +433,6 @@ describe('archiveProduct', () => {
     });
   });
   it('rejects a malformed product id before touching the database', async () => {
-    const { archiveProduct } = await import('./actions');
-
     const result = await archiveProduct('not-a-uuid');
 
     expect(result).toEqual({ success: false, error: 'Invalid product' });
@@ -454,15 +442,12 @@ describe('archiveProduct', () => {
   it('rejects when the caller is not authenticated', async () => {
     getUserMock.mockResolvedValueOnce({ data: { user: null } });
 
-    const { archiveProduct } = await import('./actions');
     const result = await archiveProduct('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({ success: false, error: 'Not authenticated' });
   });
 
   it('archives the product, records an admin_audit row for it, and revalidates', async () => {
-    const { archiveProduct } = await import('./actions');
-
     const result = await archiveProduct('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({ success: true });
@@ -482,7 +467,6 @@ describe('archiveProduct', () => {
   it('returns "Product not found" when no row matches, and never records an audit row', async () => {
     maybeSingleMock.mockResolvedValueOnce({ data: null, error: null });
 
-    const { archiveProduct } = await import('./actions');
     const result = await archiveProduct('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({ success: false, error: 'Product not found' });
@@ -495,7 +479,6 @@ describe('archiveProduct', () => {
       error: { message: 'connection reset' },
     });
 
-    const { archiveProduct } = await import('./actions');
     const result = await archiveProduct('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({ success: false, error: 'Could not archive product' });
@@ -506,7 +489,6 @@ describe('archiveProduct', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     auditInsertMock.mockResolvedValueOnce({ error: { message: 'connection reset' } });
 
-    const { archiveProduct } = await import('./actions');
     const result = await archiveProduct('11111111-1111-4111-8111-111111111111');
 
     expect(result).toEqual({ success: true });

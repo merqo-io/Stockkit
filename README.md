@@ -323,6 +323,8 @@ Tests: `*.dom.test.tsx` for full RTL+jsdom component-render tests,
 jest-dom matchers, and Radix jsdom polyfills instead of repeating them
 per file.
 
+Tests that mock Supabase and call a server action import the action module statically, so the `@merqo/ui` barrel loads at collection time and not inside the first test, where a slow cold import could time out and leak into the next test (`products/actions.test.ts`).
+
 ## Data model
 
 - `vendors` — one row per auth user (`id` = `auth.users.id`), holds the stall name.
