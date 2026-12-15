@@ -21,7 +21,7 @@ are named "Reefer Frost" in the file's own header comment (chilled
 cyan-teal primary, frost-grey paper, crate-stamp crimson on
 destructive/attention actions) — the founder-approved cross-kit brand
 pick as of 2026-08-19. It also defines `.tour-example`/`.tour-example-row`/
-`.tour-example-label`, the shared styling for the small HTML preview
+`.tour-example-label` (0.75rem, the 12px text floor), the shared styling for the small HTML preview
 embedded in the dashboard tour's first step — its stock-status indicator is
 the real `StockStatusIndicator` component, rendered via `renderToStaticMarkup`,
 not its own `.tour-example-pill` CSS class anymore (see

@@ -124,3 +124,5 @@ Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local
 Tabs on the product detail page come from `@merqo/ui/primitives`, not a local copy.
 
 The page is wrapped in `PageContainer` from `@merqo/ui` at the default `full` width (the dashboard `<main>` caps it at `max-w-7xl`), matching the shared skeleton in `../loading.tsx`.
+
+`actions.test.ts` imports `./actions` statically so the `@merqo/ui` barrel loads at collection time; a cold import inside the first test could time out under a full-suite run and leak its pending call into the next test.
