@@ -1,5 +1,5 @@
 import { readAllRows } from '@/lib/read-all-rows';
-import { ElevatedCard, PageHeader, StatTile, formatMoney } from '@merqo/ui';
+import { ElevatedCard, PageContainer, PageHeader, StatTile, formatMoney } from '@merqo/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -56,7 +56,7 @@ export default async function DashboardOverviewPage() {
 
   if (products.length === 0) {
     return (
-      <div>
+      <PageContainer>
         <PageHeader eyebrow="Inventory" title="Overview" className="mb-0">
           Your stock at a glance.
         </PageHeader>
@@ -73,7 +73,7 @@ export default async function DashboardOverviewPage() {
             </Button>
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     );
   }
 
@@ -85,7 +85,7 @@ export default async function DashboardOverviewPage() {
   const moreCount = needsAttention.length - urgent.length;
 
   return (
-    <div>
+    <PageContainer>
       <PageHeader eyebrow="Inventory" title="Overview" className="mb-0">
         Your stock at a glance.
       </PageHeader>
@@ -164,6 +164,6 @@ export default async function DashboardOverviewPage() {
           </CardFooter>
         </Card>
       )}
-    </div>
+    </PageContainer>
   );
 }
