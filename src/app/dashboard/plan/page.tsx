@@ -68,7 +68,7 @@ export default async function PlanPage() {
             catalog={catalog}
             highlight="qkit"
             showEventPass={false}
-            notice="Charging starts 1 January 2027."
+            notice="Try Pro free for 30 days. Free stays free."
           />
         ) : (
           <p className="text-muted-foreground text-sm">

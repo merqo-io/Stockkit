@@ -79,7 +79,7 @@ describe('PlanPage', () => {
     fetchPlanCatalogMock.mockResolvedValue({ plans: [] });
     render(await PlanPage());
 
-    expect(screen.getByText('Charging starts 1 January 2027.')).toBeInTheDocument();
+    expect(screen.getByText('Try Pro free for 30 days. Free stays free.')).toBeInTheDocument();
     expect(screen.queryByText(/free during the pilot/)).not.toBeInTheDocument();
   });
 
@@ -94,7 +94,7 @@ describe('PlanPage', () => {
       catalog,
       highlight: 'qkit',
       showEventPass: false,
-      notice: 'Charging starts 1 January 2027.',
+      notice: 'Try Pro free for 30 days. Free stays free.',
     });
     expect(screen.queryByText(/Prices are unavailable/)).toBeNull();
   });
