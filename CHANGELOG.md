@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
+
 ### Fixed
 
 - Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
