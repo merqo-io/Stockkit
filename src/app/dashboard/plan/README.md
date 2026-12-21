@@ -16,7 +16,7 @@ enforced by `dashboard/products/actions.ts` and the database.
 
 - `page.dom.test.tsx`: covers the ladder, the null-catalog fallback and the
   base-URL resolution with `@merqo/ui` mocked, and asserts that the real
-  `PricingLadder` renders the `notice` prop ("Charging starts 1 January 2027.")
+  `PricingLadder` renders the `notice` prop ("Try Pro free for 30 days. Free stays free.")
   above the plans and that the old pilot sentence is absent. The page passes
   `notice` because the shared ladder shows no notice by default.
 - `page.tsx`, `PlanPage()` (server, `revalidate = 0`): auth guard, reads the
@@ -42,3 +42,5 @@ Routed at `PAGE_ROUTES.PLAN` (`/dashboard/plan`) and reachable from
 The page sets `metadata.title` "Plan" (rendered through the root `%s | StockKit` template) and relies on the dashboard layout for top padding.
 
 The page heading is `@merqo/ui`'s `PageHeader`.
+
+`loading.tsx` is the form-width skeleton (`PageContainer width="form"`) so the route does not fall back to the full-width skeleton in `../loading.tsx`.

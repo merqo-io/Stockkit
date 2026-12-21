@@ -2,7 +2,7 @@ import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { ENTITLEMENTS, resolvePlanView } from '@/lib/plan';
 import { createServerClient } from '@/lib/supabase/server';
 import { readVendorTier } from '@/lib/vendor-entitlement';
-import { BackButton, fetchPlanCatalog, PageHeader, PricingLadder } from '@merqo/ui';
+import { BackButton, fetchPlanCatalog, PageContainer, PageHeader, PricingLadder } from '@merqo/ui';
 import { merqoBaseUrl } from '@merqo/ui/kit-api';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -32,7 +32,7 @@ export default async function PlanPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <PageContainer width="form" className="space-y-6">
       <BackButton LinkComponent={Link} href={PAGE_ROUTES.DASHBOARD} label="Overview" />
       <PageHeader eyebrow="Your account" title="Plan" className="mb-1">
         You are on the <span className="capitalize">{plan}</span> plan.
@@ -68,7 +68,7 @@ export default async function PlanPage() {
             catalog={catalog}
             highlight="qkit"
             showEventPass={false}
-            notice="Charging starts 1 January 2027."
+            notice="Try Pro free for 30 days. Free stays free."
           />
         ) : (
           <p className="text-muted-foreground text-sm">
@@ -76,6 +76,6 @@ export default async function PlanPage() {
           </p>
         )}
       </section>
-    </div>
+    </PageContainer>
   );
 }

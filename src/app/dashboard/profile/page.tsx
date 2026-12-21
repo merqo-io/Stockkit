@@ -1,6 +1,6 @@
 import { getOrCreateVendorProfile } from '@/lib/merqo-vendor-profile';
 import { createServerClient } from '@/lib/supabase/server';
-import { BackButton, PageHeader } from '@merqo/ui';
+import { BackButton, PageContainer, PageHeader } from '@merqo/ui';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ProfileForm } from './profile-form';
@@ -37,7 +37,7 @@ export default async function ProfilePage() {
   const avatarUrl = typeof rawAvatarUrl === 'string' ? rawAvatarUrl : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7 md:max-w-4xl">
+    <PageContainer width="form" className="space-y-7">
       <div className="space-y-6">
         <BackButton LinkComponent={Link} href="/dashboard" label="Overview" />
         <PageHeader eyebrow="Your account" title="Profile" className="mb-0">
@@ -52,6 +52,6 @@ export default async function ProfilePage() {
         email={user.email ?? ''}
         avatarUrl={avatarUrl}
       />
-    </div>
+    </PageContainer>
   );
 }

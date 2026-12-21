@@ -47,6 +47,8 @@ small standalone controls. Reduced-motion users get no pulse, spin or dialog
 animations, and `/dashboard`, `/admin` and `/mfa` show a page-shaped loading skeleton instead of a
 spinner.
 
+Every signed-in dashboard page and its loading skeleton use the shared `PageContainer` from `@merqo/ui`: full width for Overview and Products, form width for Plan and Profile.
+
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.
@@ -323,6 +325,8 @@ Tests: `*.dom.test.tsx` for full RTL+jsdom component-render tests,
 jest-dom matchers, and Radix jsdom polyfills instead of repeating them
 per file.
 
+Tests that mock Supabase and call a server action import the action module statically, so the `@merqo/ui` barrel loads at collection time and not inside the first test, where a slow cold import could time out and leak into the next test (`products/actions.test.ts`).
+
 ## Data model
 
 - `vendors` — one row per auth user (`id` = `auth.users.id`), holds the stall name.
@@ -437,6 +441,6 @@ The root layout mounts `@merqo/ui`'s `AppLinkProvider` with `next/link` (v0.57.0
 
 Money and time display use `@merqo/ui` (v0.61.1): `formatMoney` for the inventory value ("S$30.00") and `Timestamp` for admin activity, vendor joined dates and movement history, all in Singapore time.
 
-The public landing is a hero showing the Overview screen in a phone frame, a 3-step journey (Count, Restock, Low stock), three FAQ rows and a closing call; its mock-up font sizes are rem so the vendor text-size adjuster scales them. `CHANGELOG.md` has the entry.
+The public landing is a hero showing the Overview screen in a phone frame, a 3-step journey (Count, Restock, Low stock), three FAQ rows and a closing call; its mock-up font sizes are rem or `text-xs` (never below 12px; `.tour-example-label` is 0.75rem) so the vendor text-size adjuster scales them. `CHANGELOG.md` has the entry.
 
 Governance files (`AGENTS.md`, `DESIGN.md`) write kit names in PascalCase and the umbrella brand as lowercase merqo; identifiers, paths and schema names keep their original form.

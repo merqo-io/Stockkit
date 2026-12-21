@@ -77,3 +77,5 @@ Label and error classes (`FORM_LABEL_CLASS`, `FORM_ERROR_CLASS`) come from `@mer
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
 
 Profile copy writes the umbrella brand as "merqo" (for example "every merqo kit you use").
+
+`loading.tsx` is the form-width skeleton (`PageContainer width="form"`) so the route does not fall back to the full-width skeleton in `../loading.tsx`.

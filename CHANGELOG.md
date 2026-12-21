@@ -2,8 +2,17 @@
 
 ## [Unreleased]
 
+### Security
+
+- Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
+
+### Fixed
+
+- Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
+
 ### Changed
 
+- Landing stock-screen mock-up text uses `text-xs` (12px) instead of 10px and 11px arbitrary sizes, and `.tour-example-label` is 0.75rem instead of 0.7rem, to meet the merqo-ui minimum text size.
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.
 - Living docs (root and folder READMEs, `docs/*.md`) now follow the same brand display casing.
 - Governance docs (`AGENTS.md`, `DESIGN.md`) follow the same brand display casing.
@@ -11,6 +20,8 @@
 
 - Re-pinned `@merqo/ui` to v0.74.0: the shared `Footer` reserves bottom space for `BackToTop` only when `reserveBackToTop` is passed. `SiteFooter` forwards the prop and the public layout, the only page group that renders `BackToTop`, passes it.
 - Re-pinned `@merqo/ui` to v0.74.1: `DialogContent` and `AlertDialogContent` default to a `minmax(0,1fr)` grid column, so a wide child can no longer widen a dialog. The one local `DialogContent` (products workspace) already uses `min-w-0` children, so no source change.
+- Re-pinned `@merqo/ui` to v0.80.0 (commit `30a06b5`): the founders block on the Pro card shows "Limited spots" instead of a count or end date. The plan page notice is now "Try Pro free for 30 days. Free stays free." instead of the charging-start date.
+- Re-pinned `@merqo/ui` to v0.76.0 and wrapped every vendor dashboard page and loading skeleton in the shared `PageContainer`. Overview and Products use the full width; Plan and Profile use the form width (`max-w-lg`, `md:max-w-4xl`), and each has its own `loading.tsx` so the skeleton and page widths match. `src/app/dashboard/page-width.test.ts` fails on any literal `max-w-*` class in dashboard pages and skeletons.
 
 ## [0.8.0] - 2026-12-02
 
