@@ -23,7 +23,7 @@ export function Nav({ user = null }: NavProps) {
         // eslint-disable-next-line @next/next/no-html-link-for-pages -- Link leaves the old hash in the URL bar on a fragment-only jump
         <a
           href="/#top"
-          className="font-display text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80"
+          className="font-display text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80 max-[360px]:text-2xl"
         >
           <BrandText />
         </a>
@@ -55,8 +55,14 @@ export function Nav({ user = null }: NavProps) {
               >
                 Sign in
               </Link>
+              {/* Below 360px the shorter label and smaller wordmark keep the row from clipping. */}
               <Button asChild size="sm" className="min-h-11 font-semibold">
-                <a href={WAITLIST_URL}>Join the waitlist</a>
+                <a href={WAITLIST_URL}>
+                  {/* One span keeps the words from becoming separate flex items, which would add the button gap between them. */}
+                  <span>
+                    Join <span className="max-[360px]:hidden">the</span> waitlist
+                  </span>
+                </a>
               </Button>
             </>
           )}

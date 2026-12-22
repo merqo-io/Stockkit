@@ -7,7 +7,7 @@ component owns the sticky/z-index/background/padding shape (fixed a
 structural drift vs. QKit, LoopKit, PayKit and merqo's near-identical landing
 navs: `z-50`→`z-20`, `bg-background/80`→`/85`, padding moved from the
 inner `<nav>` onto the `<header>`); `Nav` only supplies the two-tone
-`StockKit` wordmark (`LandingNav`'s `wordmark` prop), About and FAQ (`/faq`) as plain-data `links` (inline from `sm`, a burger menu below it), and auth-aware actions (`end` prop): signed out, a compact "Sign in" text link and the "Join the waitlist" button. No theme toggle here — that's a
+`StockKit` wordmark (`LandingNav`'s `wordmark` prop), About and FAQ (`/faq`) as plain-data `links` (inline from `sm`, a burger menu below it), and auth-aware actions (`end` prop): signed out, a compact "Sign in" text link and the "Join the waitlist" button. Below 360px the wordmark drops to `text-2xl` and the button reads "Join waitlist" so the row fits 320px. No theme toggle here — that's a
 signed-in preference, and lives in `@merqo/ui`'s `AccountMenu` (v0.18.0+)
 instead. Matches every other kit's
 `src/components/landing/nav.tsx` file/export naming — this used to live at

@@ -42,6 +42,16 @@ describe('Nav', () => {
     }
   });
 
+  it('shrinks the wordmark and drops "the" from the CTA below 360px', () => {
+    render(<Nav />);
+    const wordmark = screen.getByRole('link', { name: 'StockKit' });
+    expect(wordmark.className).toContain('max-[360px]:text-2xl');
+    const cta = screen.getByRole('link', { name: 'Join the waitlist' });
+    expect(cta.textContent).toBe('Join the waitlist');
+    const the = cta.querySelector('[class="max-[360px]:hidden"]');
+    expect(the?.textContent).toBe('the');
+  });
+
   it('shows Dashboard and the account menu when signed in', () => {
     render(<Nav user={navUser} />);
     expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('href')).toBe('/dashboard');
