@@ -29,3 +29,6 @@ overrides:
   fast-copy@<4.1.0: '>=4.1.0 <5'
   zod@<4.6.6: '4.6.6'
   cross-spawn@>=7.0.0 <7.1.0: '7.1.2' # patches critical GHSA-ghv9-86vm-4v8m
+  semver@>=6.0.0 <6.3.2: '6.3.2' # patches Dependabot alert for semver ReDoS in the 6.x line
+  semver@>=7.0.0 <7.8.6: '7.8.6' # patches Dependabot alert for semver ReDoS in the 7.x line
+  minimatch@>=7.0.0 <11.0.10: '11.0.10' # patches minimatch ReDoS (GHSA-3924-r96c-gp9w in 11.0.6-11.0.9)
