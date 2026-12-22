@@ -8,7 +8,7 @@ blockExoticSubdeps: true
 # Explicitly allowlist packages permitted to run install-time build scripts.
 # pnpm 11 blocks all install scripts by default; add native packages here as needed.
 allowBuilds:
-  '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/30a06b53cfff474c4d899e79fdaaf5def1a8ee56': true
+  '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/d28772f294ae0799be73c46399f11e04ccaafa29': true
   'unrs-resolver@1.12.2': true
   sharp: false
 
@@ -32,3 +32,4 @@ overrides:
   semver@>=6.0.0 <6.3.2: '6.3.2' # patches Dependabot alert for semver ReDoS in the 6.x line
   semver@>=7.0.0 <7.8.6: '7.8.6' # patches Dependabot alert for semver ReDoS in the 7.x line
   minimatch@>=7.0.0 <11.0.10: '11.0.10' # patches minimatch ReDoS (GHSA-3924-r96c-gp9w in 11.0.6-11.0.9)
+  parse5@>=7.0.0 <8.1.1: '8.1.1' # patches high-severity DoS (GHSA-wp8c-jm64-5g84); reached through jsdom

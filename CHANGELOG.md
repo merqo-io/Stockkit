@@ -6,6 +6,7 @@
 
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
 - Pinned transitive `semver` to 6.3.2 and 7.8.6, and `minimatch` 7.x through 10.x to 11.0.10, via `pnpm-workspace.yaml` overrides to close the open Dependabot alerts. `minimatch` 11.0.10 also clears GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9).
+- Pinned transitive `parse5` to 8.1.1 via `pnpm-workspace.yaml` overrides to patch GHSA-wp8c-jm64-5g84, a high-severity denial of service (vulnerable `>=7.0.0 <8.1.1`), reached through `jsdom`.
 
 ### Fixed
 
@@ -13,6 +14,7 @@
 
 ### Changed
 
+- Bumped `@merqo/ui` to 0.81.0: SkeletonReveal, Input/Textarea `showCount`, skeleton `delayMs`, StatTile `animateValue`; TabsList sliding indicator, popovers scale from their trigger, DataTable long-token wrapping, 44px PricingLadder toggle.
 - Landing stock-screen mock-up text uses `text-xs` (12px) instead of 10px and 11px arbitrary sizes, and `.tour-example-label` is 0.75rem instead of 0.7rem, to meet the merqo-ui minimum text size.
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.
 - Living docs (root and folder READMEs, `docs/*.md`) now follow the same brand display casing.
