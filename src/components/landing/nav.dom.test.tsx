@@ -27,6 +27,14 @@ describe('Nav', () => {
     expect(screen.queryByRole('button', { name: /account/i })).toBeNull();
   });
 
+  it('renders Sign in as a text link with a 44px tap target', () => {
+    render(<Nav />);
+    const link = screen.getByRole('link', { name: 'Sign in' });
+    expect(link.getAttribute('href')).toBe('/login');
+    expect(link.className).toContain('min-h-11');
+    expect(link.className).toContain('min-w-11');
+  });
+
   it('keeps the signed-out actions at least 44px tall', () => {
     render(<Nav />);
     for (const name of ['Sign in', 'Join the waitlist']) {

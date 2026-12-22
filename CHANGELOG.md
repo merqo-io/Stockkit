@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The signed-out landing header no longer overflows at 375px wide: "Sign in" is a compact text link with a 44px tap target instead of a padded ghost button.
 - Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
 
 ### Changed

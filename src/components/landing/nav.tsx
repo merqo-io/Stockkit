@@ -48,9 +48,13 @@ export function Nav({ user = null }: NavProps) {
             />
           ) : (
             <>
-              <Button asChild variant="ghost" className="min-h-11 rounded-lg px-4">
-                <Link href={PAGE_ROUTES.LOGIN}>Sign in</Link>
-              </Button>
+              {/* A text link: ghost-button padding pushes the row past a 375px screen. */}
+              <Link
+                href={PAGE_ROUTES.LOGIN}
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-1 text-sm outline-none focus-visible:ring-[3px]"
+              >
+                Sign in
+              </Link>
               <Button asChild size="sm" className="min-h-11 font-semibold">
                 <a href={WAITLIST_URL}>Join the waitlist</a>
               </Button>
