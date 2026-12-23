@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Static, so loading the @merqo/ui barrel counts as collection rather than
+// against the first test's timeout.
+import { platformTotals, recentActivity } from './admin-data';
+
 const { createServiceClientMock } = vi.hoisted(() => ({
   createServiceClientMock: vi.fn(),
 }));
@@ -70,7 +74,6 @@ describe('platformTotals', () => {
       }),
     });
 
-    const { platformTotals } = await import('./admin-data');
     const totals = await platformTotals();
 
     expect(totals).toEqual({
@@ -92,7 +95,6 @@ describe('platformTotals', () => {
       }),
     });
 
-    const { platformTotals } = await import('./admin-data');
     await expect(platformTotals()).rejects.toThrow('platformTotals: connection reset');
   });
 });
@@ -139,7 +141,6 @@ describe('recentActivity', () => {
       }),
     });
 
-    const { recentActivity } = await import('./admin-data');
     const activity = await recentActivity(15);
 
     expect(activity).toEqual([
@@ -168,7 +169,6 @@ describe('recentActivity', () => {
     });
     createServiceClientMock.mockResolvedValue({ from: fromMock });
 
-    const { recentActivity } = await import('./admin-data');
     const activity = await recentActivity();
 
     expect(activity).toEqual([]);
@@ -183,7 +183,6 @@ describe('recentActivity', () => {
       }),
     });
 
-    const { recentActivity } = await import('./admin-data');
     await expect(recentActivity()).rejects.toThrow('recentActivity: timeout');
   });
 });
