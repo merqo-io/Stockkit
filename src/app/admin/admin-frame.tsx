@@ -28,7 +28,8 @@ export function AdminFrame({
       tabs={ADMIN_TABS}
       pathname={usePathname()}
       backHref={PAGE_ROUTES.DASHBOARD}
-      backLabel="Back to dashboard"
+      // Short so that all three tabs still fit a 375px phone beside it.
+      backLabel="Dashboard"
       hubHref={hubHref}
       LinkComponent={Link}
       account={account}

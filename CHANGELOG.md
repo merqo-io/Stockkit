@@ -4,6 +4,8 @@
 
 ### Added
 
+- Staff `/admin` on the shared portal standard: search, status filter and paging on the vendor list; a page for each vendor with key facts, what needs attention, products, recent stock movements and audit activity; action and date filters with paging on Activity; a link to merqo admin and the signed-in staff email in the header. The contract test and the access-check lint rule are on.
+
 - `GET /api/merqo/vendor-metrics?email=`, so merqo's vendor dashboard can show a vendor's own StockKit figures: active products, products low or out of stock and, on Pro, stock movements in the last 7 days.
 
 ### Security
@@ -22,6 +24,8 @@
 
 ### Changed
 
+- Bumped `@merqo/ui` to 0.82.0 for the admin page templates, manifest and checks.
+- Admin Activity shows staff by email, merqo provisioning as System and only vendor names in the Vendor column; the header link to the dashboard reads "Dashboard".
 - Bumped `@merqo/ui` to 0.81.0: SkeletonReveal, Input/Textarea `showCount`, skeleton `delayMs`, StatTile `animateValue`; TabsList sliding indicator, popovers scale from their trigger, DataTable long-token wrapping, 44px PricingLadder toggle.
 - Landing stock-screen mock-up text uses `text-xs` (12px) instead of 10px and 11px arbitrary sizes, and `.tour-example-label` is 0.75rem instead of 0.7rem, to meet the merqo-ui minimum text size.
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.

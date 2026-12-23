@@ -22,14 +22,18 @@ const COLUMNS: DataTableColumn<AdminVendorListRow>[] = [
   },
   {
     header: 'Products',
-    cell: (v) => v.productCount,
+    cell: (v) => <span className="font-mono">{v.productCount}</span>,
     align: 'end',
-    className: 'font-mono tabular-nums',
   },
   {
     header: 'Joined',
-    cell: (v) => <Timestamp value={v.createdAt} variant="date" />,
-    className: 'text-muted-foreground font-mono whitespace-nowrap',
+    cell: (v) => (
+      <Timestamp
+        value={v.createdAt}
+        variant="date"
+        className="text-muted-foreground font-mono whitespace-nowrap"
+      />
+    ),
   },
 ];
 

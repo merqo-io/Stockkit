@@ -54,14 +54,18 @@ export function StockMovementsPanel({ movements }: { movements: VendorDetail['mo
   return (
     <ul className={LIST}>
       {movements.map((movement) => (
-        <li key={movement.id} className={ROW}>
+        // Stacked on a phone, so long and short names line up the same way.
+        <li
+          key={movement.id}
+          className={cn(ROW, 'flex-col items-start sm:flex-row sm:items-center')}
+        >
           <span className="min-w-0 wrap-anywhere">
             <span className="font-medium">{movement.productName ?? 'Unknown product'}</span>
             <span className="text-muted-foreground ml-2">
               {stockMovementReasonLabel(movement.reason)}
             </span>
           </span>
-          <span className="ml-auto flex items-center gap-3">
+          <span className="flex items-center gap-3 sm:ml-auto">
             <span
               className={cn(
                 'font-mono font-semibold tabular-nums',

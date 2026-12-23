@@ -40,10 +40,7 @@ describe('AdminFrame', () => {
       'href',
       '/admin/activity'
     );
-    expect(screen.getByRole('link', { name: 'Back to dashboard' })).toHaveAttribute(
-      'href',
-      '/dashboard'
-    );
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
   });
 
   it('renders the Admin badge, the hub link, the account and the page body', () => {
