@@ -104,7 +104,8 @@ runs on every edit and in CI, flagging change-narration comments and
 oversized comment blocks. `pnpm-workspace.yaml`'s `overrides` force-patches
 transitive dependency CVEs, both from Next.js's own bundled deps
 (`sharp`/`postcss`/`nanoid`) and dev-only tooling (`undici`/`fast-uri`/
-`js-yaml`/`brace-expansion`, pulled in via vitest/eslint) — each entry
+`js-yaml`/`brace-expansion`, pulled in via vitest/eslint, and
+`postcss-selector-parser`, pulled in via `@tailwindcss/typography`) — each entry
 comments its advisory ID. `.claude/deps-gate.sh` (a fail-closed `pnpm audit --prod` high/critical gate) hard-gates
 CI; bump the relevant floor here when a new advisory lands rather than
 waiting on the upstream package to update.
