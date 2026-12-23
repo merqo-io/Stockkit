@@ -26,6 +26,8 @@ handler in this app.
 - `vendor-provision/` — `POST /api/merqo/vendor-provision`: merqo's
   push-provisioning hook, creating a `stockkit.vendors` row for a newly
   granted vendor.
+- `vendor-metrics/`: `GET /api/merqo/vendor-metrics?email=`, a vendor's own
+  figures for their merqo dashboard tile (own README).
 - `vendor-activity/` — `GET /api/merqo/vendor-activity?email=`: a richer
   single-vendor view (plan, triage status, labeled metrics, last activity)
   for merqo's per-vendor admin detail page — see
