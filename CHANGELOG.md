@@ -7,7 +7,7 @@
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
 - Pinned transitive `semver` to 6.3.2 and 7.8.6, and `minimatch` 7.x through 10.x to 11.0.10, via `pnpm-workspace.yaml` overrides to close the open Dependabot alerts. `minimatch` 11.0.10 also clears GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9).
 - Pinned transitive `parse5` to 8.1.1 via `pnpm-workspace.yaml` overrides to patch GHSA-wp8c-jm64-5g84, a high-severity denial of service (vulnerable `>=7.0.0 <8.1.1`), reached through `jsdom`.
-- Pinned transitive `postcss-selector-parser` to 7.1.8 or newer (7.x) via `pnpm-workspace.yaml` overrides to patch GHSA-67xj-gfww-g738, a moderate-severity denial of service (vulnerable `>=7.0.0 <7.1.8`), reached through `@tailwindcss/typography`.
+- Pinned transitive `postcss-selector-parser` to 7.1.8 via `pnpm-workspace.yaml` overrides to patch GHSA-67xj-gfww-g738, a moderate-severity denial of service (vulnerable `>=7.0.0 <7.1.8`), reached through `@tailwindcss/typography`.
 - Limited the CI workflow token to `contents: read`, closing the CodeQL `actions/missing-workflow-permissions` alerts.
 
 ### Fixed
