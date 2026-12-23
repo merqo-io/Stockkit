@@ -8,7 +8,9 @@ gate) and `security.yml` (gitleaks secret scan, dependency audit, CodeQL).
 
 ## Contents
 
-- `ci.yml` — triggers on push to `main` and on every PR. Jobs: `test`
+- `ci.yml` — triggers on push to `main` or `staging` and on every PR. Workflow-level
+  `permissions: contents: read` gives every job a read-only token; a job that
+  needs more must declare it itself. Jobs: `test`
   ("check + unit" — `pnpm install --frozen-lockfile`, `.claude/verify-harness.sh`
   harness-integrity check, `pnpm check`, `pnpm test:ci`, then a changed-line
   coverage gate via `diff-cover` against `origin/main`, failing under 80%);
