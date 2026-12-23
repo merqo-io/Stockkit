@@ -18,7 +18,12 @@ test.describe('signed-in render smoke', () => {
 
   test.beforeAll(async () => {
     const url = new URL(SUPABASE_URL);
-    server = startSupabaseMock({ tables: { admins: [{ user_id: USER_ID }] } });
+    server = startSupabaseMock({
+      tables: {
+        admins: [{ user_id: USER_ID }],
+        vendors: [{ id: USER_ID, name: 'Smoke Stall', created_at: '2026-01-01T00:00:00Z' }],
+      },
+    });
     listening = await new Promise<boolean>((resolve) => {
       server.once('error', () => resolve(false));
       server.listen(Number(url.port), url.hostname, () => resolve(true));
@@ -55,6 +60,7 @@ test.describe('signed-in render smoke', () => {
       '/admin',
       '/admin/activity',
       '/admin/vendors',
+      `/admin/vendors/${USER_ID}`,
     ]);
 
     expect(failures).toEqual([]);

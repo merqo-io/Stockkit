@@ -1,9 +1,8 @@
 import { ListSkeleton, StatTileSkeleton } from '@merqo/ui';
 import { Skeleton } from '@merqo/ui/primitives';
 
-// Covers /admin, /admin/vendors and /admin/activity: all three are a header
-// over either stat tiles or a table, so one outline serves them. The gated
-// layout (requireAdmin) is not covered by this boundary and renders first.
+// The Overview outline. Vendors, the vendor page and Activity bring their own.
+// The gated layout (requireAdmin) is not covered by this boundary and renders first.
 export default function Loading() {
   return (
     <main className="mx-auto max-w-5xl px-5 py-7">

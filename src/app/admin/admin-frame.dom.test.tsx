@@ -12,7 +12,7 @@ import { AdminFrame } from './admin-frame';
 
 function renderFrame() {
   return render(
-    <AdminFrame actions={<button type="button">Sign out</button>}>
+    <AdminFrame hubHref="https://hub.test/admin" account={<button type="button">Sign out</button>}>
       <p>page body</p>
     </AdminFrame>
   );
@@ -46,10 +46,14 @@ describe('AdminFrame', () => {
     );
   });
 
-  it('renders the Admin badge, the actions and the page body', () => {
+  it('renders the Admin badge, the hub link, the account and the page body', () => {
     renderFrame();
 
     expect(screen.getByText('Admin')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Merqo admin' })).toHaveAttribute(
+      'href',
+      'https://hub.test/admin'
+    );
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.getByText('page body')).toBeInTheDocument();
   });

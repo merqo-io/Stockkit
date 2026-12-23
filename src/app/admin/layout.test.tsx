@@ -1,52 +1,53 @@
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { requireAdminMock, signOutMock, createServerClientMock, redirectMock } = vi.hoisted(() => ({
+const { requireAdminMock, signOutActionMock } = vi.hoisted(() => ({
   requireAdminMock: vi.fn(),
-  signOutMock: vi.fn(async () => ({ error: null })),
-  createServerClientMock: vi.fn(),
-  redirectMock: vi.fn(),
+  signOutActionMock: vi.fn(),
 }));
 
 vi.mock('@/lib/admin', () => ({ requireAdmin: requireAdminMock }));
-vi.mock('@/lib/supabase/server', () => ({ createServerClient: createServerClientMock }));
-vi.mock('next/navigation', () => ({ redirect: redirectMock }));
+vi.mock('@/app/actions/auth', () => ({ signOutAction: signOutActionMock }));
 vi.mock('@/app/admin/admin-frame', () => ({ AdminFrame: () => null }));
 
+import AdminLayout from './layout';
+
+type Props = Record<string, unknown> & { children?: ReactNode };
+
+/** Every element in a tree, depth first. */
+function elements(node: ReactNode): ReactElement<Props>[] {
+  if (Array.isArray(node)) return node.flatMap(elements);
+  if (!isValidElement<Props>(node)) return [];
+  return [node, ...elements(node.props.children)];
+}
+
 beforeEach(() => {
-  requireAdminMock.mockReset().mockResolvedValue({ user: { id: 'admin-1' } });
-  createServerClientMock.mockReset().mockResolvedValue({ auth: { signOut: signOutMock } });
-  redirectMock.mockReset();
-  signOutMock.mockReset().mockResolvedValue({ error: null });
+  requireAdminMock
+    .mockReset()
+    .mockResolvedValue({ user: { id: 'admin-1', email: 'staff@merqo.test' } });
+  vi.unstubAllEnvs();
 });
 
-type Element = { type: unknown; props: Record<string, unknown> };
-
 describe('AdminLayout', () => {
-  it('gates the route via requireAdmin before rendering anything', async () => {
-    const { default: AdminLayout } = await import('./layout');
-    await AdminLayout({ children: null });
-    expect(requireAdminMock).toHaveBeenCalled();
+  it('renders nothing when the access check refuses', async () => {
+    requireAdminMock.mockRejectedValue(new Error('NEXT_NOT_FOUND'));
+    await expect(AdminLayout({ children: 'page' })).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
-  it('wraps children in the admin frame', async () => {
-    const { default: AdminLayout } = await import('./layout');
-    const { AdminFrame } = await import('@/app/admin/admin-frame');
-    const element = (await AdminLayout({ children: 'page-content' })) as Element;
+  it("links the hub's admin from the configured merqo URL", async () => {
+    vi.stubEnv('MERQO_BASE_URL', 'https://hub.test');
+    const element = await AdminLayout({ children: 'page-content' });
 
-    expect(element.type).toBe(AdminFrame);
+    expect(element.props.hubHref).toBe('https://hub.test/admin');
     expect(element.props.children).toBe('page-content');
   });
 
-  it('passes a sign-out form whose action signs the user out and redirects to /login', async () => {
-    const { default: AdminLayout } = await import('./layout');
-    const element = (await AdminLayout({ children: null })) as Element;
+  it('shows the signed-in staff email and signs out through the shared action', async () => {
+    const element = await AdminLayout({ children: null });
+    const account = elements(element.props.account);
 
-    const signOutForm = element.props.actions as Element;
-    expect(signOutForm.type).toBe('form');
-    const action = signOutForm.props.action as () => Promise<void>;
-    await action();
-
-    expect(signOutMock).toHaveBeenCalled();
-    expect(redirectMock).toHaveBeenCalledWith('/login');
+    expect(account.some((node) => node.props.children === 'staff@merqo.test')).toBe(true);
+    const form = account.find((node) => node.type === 'form');
+    expect(form?.props.action).toBe(signOutActionMock);
   });
 });
