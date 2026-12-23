@@ -27,11 +27,29 @@ describe('Nav', () => {
     expect(screen.queryByRole('button', { name: /account/i })).toBeNull();
   });
 
+  it('renders Sign in as a text link with a 44px tap target', () => {
+    render(<Nav />);
+    const link = screen.getByRole('link', { name: 'Sign in' });
+    expect(link.getAttribute('href')).toBe('/login');
+    expect(link.className).toContain('min-h-11');
+    expect(link.className).toContain('min-w-11');
+  });
+
   it('keeps the signed-out actions at least 44px tall', () => {
     render(<Nav />);
     for (const name of ['Sign in', 'Join the waitlist']) {
       expect(screen.getByRole('link', { name }).className).toContain('min-h-11');
     }
+  });
+
+  it('shrinks the wordmark and drops "the" from the CTA below 360px', () => {
+    render(<Nav />);
+    const wordmark = screen.getByRole('link', { name: 'StockKit' });
+    expect(wordmark.className).toContain('max-[360px]:text-2xl');
+    const cta = screen.getByRole('link', { name: 'Join the waitlist' });
+    expect(cta.textContent).toBe('Join the waitlist');
+    const the = cta.querySelector('[class="max-[360px]:hidden"]');
+    expect(the?.textContent).toBe('the');
   });
 
   it('shows Dashboard and the account menu when signed in', () => {

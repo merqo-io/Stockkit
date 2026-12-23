@@ -7,9 +7,12 @@
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
 - Pinned transitive `semver` to 6.3.2 and 7.8.6, and `minimatch` 7.x through 10.x to 11.0.10, via `pnpm-workspace.yaml` overrides to close the open Dependabot alerts. `minimatch` 11.0.10 also clears GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9).
 - Pinned transitive `parse5` to 8.1.1 via `pnpm-workspace.yaml` overrides to patch GHSA-wp8c-jm64-5g84, a high-severity denial of service (vulnerable `>=7.0.0 <8.1.1`), reached through `jsdom`.
+- Limited the CI workflow token to `contents: read`, closing the CodeQL `actions/missing-workflow-permissions` alerts.
 
 ### Fixed
 
+- The signed-out landing header fits a 320px screen: below 360px the wordmark is smaller and the button reads "Join waitlist".
+- The signed-out landing header no longer overflows at 375px wide: "Sign in" is a compact text link with a 44px tap target instead of a padded ghost button.
 - Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
 
 ### Changed

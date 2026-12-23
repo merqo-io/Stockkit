@@ -7,7 +7,7 @@ component owns the sticky/z-index/background/padding shape (fixed a
 structural drift vs. QKit, LoopKit, PayKit and merqo's near-identical landing
 navs: `z-50`→`z-20`, `bg-background/80`→`/85`, padding moved from the
 inner `<nav>` onto the `<header>`); `Nav` only supplies the two-tone
-`StockKit` wordmark (`LandingNav`'s `wordmark` prop), About and FAQ (`/faq`) as plain-data `links` (inline from `sm`, a burger menu below it), and auth-aware CTA buttons (`end` prop). No theme toggle here — that's a
+`StockKit` wordmark (`LandingNav`'s `wordmark` prop), About and FAQ (`/faq`) as plain-data `links` (inline from `sm`, a burger menu below it), and auth-aware actions (`end` prop): signed out, a compact "Sign in" text link and the "Join the waitlist" button. Below 360px the wordmark drops to `text-2xl` and the button reads "Join waitlist" so the row fits 320px. No theme toggle here — that's a
 signed-in preference, and lives in `@merqo/ui`'s `AccountMenu` (v0.18.0+)
 instead. Matches every other kit's
 `src/components/landing/nav.tsx` file/export naming — this used to live at
@@ -22,7 +22,7 @@ The landing page is `Hero`, `HowItWorks` (client, a three-step `Journey`), `Faq`
 
 The phone mock-ups (`stock-screen.tsx`) only use strings the signed-in app renders; `stock-labels.ts` lists each one with its source file. Change a label in the app and change it there. Step 1 (add a product) and step 3 (overview) are scroll-played and rewind on the way up; step 2 (restock) is the visitor's to press, and scrolling never presses it. Under reduced motion every step shows its finished state, and step 2 gets a Replay button. The sample product ("Oat milk") is illustrative, not a vendor's data. The hero phone is static: nothing moves there because no product event is behind it. Mock-up font sizes are rem or the `text-xs` token, never below 12px, so the vendor text-size adjuster scales them.
 
-Every real control on the landing is at least 44px tall (`min-h-11`) at 390px: the nav Sign in and waitlist buttons, the hero and closing CTAs, and the interactive restock button. Decorative `aria-hidden` mock buttons are exempt. Set it at the call site; the shared `Button` variants stay untouched.
+Every real control on the landing is at least 44px tall (`min-h-11`) at 390px: the nav Sign in link (also `min-w-11`; a text link, not a `Button`, so the header fits a 375px screen) and waitlist button, the hero and closing CTAs, and the interactive restock button. Decorative `aria-hidden` mock buttons are exempt. Set it at the call site; the shared `Button` variants stay untouched.
 
 Landing surfaces carry no shadow, no hover lift and no entrance animation, per the shared public-page rules (see root `DESIGN.md`).
 
