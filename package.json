@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.0",
-    "@merqo/ui": "github:merqo-io/merqo-ui#d28772f294ae0799be73c46399f11e04ccaafa29",
+    "@merqo/ui": "github:merqo-io/merqo-ui#6bc38f1f35b4f15539826f69295a80ea984b0d95",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "2.110.7",
     "class-variance-authority": "^0.7.1",
