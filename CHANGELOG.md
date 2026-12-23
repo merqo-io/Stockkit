@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `GET /api/merqo/vendor-metrics?email=`, so merqo's vendor dashboard can show a vendor's own StockKit figures: active products, products low or out of stock and, on Pro, stock movements in the last 7 days.
+
 ### Security
 
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
