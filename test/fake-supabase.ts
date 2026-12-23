@@ -7,7 +7,7 @@ export type FakeRow = Record<string, unknown>;
 
 type Options = {
   tables?: Record<string, FakeRow[]>;
-  /** Table names whose reads fail. */
+  /** Table names whose reads fail, or `getUserById`. */
   failing?: string[];
   /** Staff emails by auth user id. */
   emails?: Record<string, string>;
@@ -93,10 +93,10 @@ export function fakeSupabase({ tables = {}, failing = [], emails = {} }: Options
 
   const auth = {
     admin: {
-      getUserById: async (id: string) => ({
-        data: { user: emails[id] ? { id, email: emails[id] } : null },
-        error: null,
-      }),
+      getUserById: async (id: string) =>
+        failing.includes('getUserById')
+          ? { data: { user: null }, error: { message: 'boom' } }
+          : { data: { user: emails[id] ? { id, email: emails[id] } : null }, error: null },
     },
   };
 

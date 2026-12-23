@@ -109,7 +109,7 @@ function detailObject(detail: Json | null): Record<string, Json | undefined> {
 /** The row's `detail` as a flat "key: value, key: value" line. */
 function formatDetail(detail: Json | null): string | null {
   const entries = Object.entries(detailObject(detail)).filter(
-    ([key, value]) => !HIDDEN_DETAIL.includes(key) && value !== 'merqo_system'
+    ([key, value]) => !HIDDEN_DETAIL.includes(key) && !(key === 'actor' && value === 'merqo_system')
   );
   if (entries.length === 0) return null;
   return entries.map(([key, value]) => `${key}: ${value}`).join(', ');

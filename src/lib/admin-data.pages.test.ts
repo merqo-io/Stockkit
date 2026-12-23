@@ -255,6 +255,35 @@ describe('loadVendor', () => {
     expect((await loadVendor(KOPI))?.attention).toEqual([]);
   });
 
+  it('lists active products by name and the latest movements newest first', async () => {
+    // Stored archived first and out of name and date order, so only the query can sort them.
+    const names = Array.from(
+      { length: 55 },
+      (_, i) => `Item ${String((i * 17) % 55).padStart(2, '0')}`
+    );
+    const days = Array.from({ length: 20 }, (_, i) => ((i * 7) % 20) + 1);
+    use({
+      tables: {
+        vendors: [vendor(KOPI, 'Kopi', 40)],
+        products: [
+          product('old-b', KOPI, 'Aaa retired', { is_active: false }),
+          product('old-a', KOPI, 'Aab retired', { is_active: false }),
+          ...names.map((name, i) => product(`p${i}`, KOPI, name)),
+        ],
+        stock_movements: days.map((day, i) => movement(i, { days: day, productId: 'p0' })),
+      },
+    });
+    const detail = await loadVendor(KOPI);
+
+    expect(detail?.products.map((p) => p.name)).toEqual(
+      [...names].sort((a, b) => a.localeCompare(b)).slice(0, VENDOR_PRODUCT_LIMIT)
+    );
+    expect(detail?.movements.map((m) => m.createdAt)).toEqual(
+      Array.from({ length: VENDOR_MOVEMENT_LIMIT }, (_, i) => ago(i + 1))
+    );
+    expect(detail?.lastMovementAt).toBe(ago(1));
+  });
+
   it('caps the lists while counting everything past the API row cap', async () => {
     use({
       tables: {
@@ -364,6 +393,31 @@ describe('listAudit', () => {
     expect(rows[1]).toMatchObject({ actor: uuid(50), target: null });
   });
 
+  it('keeps a value that happens to read merqo_system under another key', async () => {
+    use({
+      tables: {
+        vendors,
+        admin_audit: [row('a1', { detail: { name: 'merqo_system', on_hand: 1 } })],
+      },
+    });
+    const [entry] = (await listAudit(state)).rows;
+
+    expect(entry).toMatchObject({ actor: 'Kopi Corner', detail: 'name: merqo_system, on_hand: 1' });
+  });
+
+  it('still shows a staff row when the email lookup fails', async () => {
+    use({
+      tables: {
+        vendors,
+        admin_audit: [row('a1', { admin_id: STAFF, action: 'set_vendor_plan', target_id: KOPI })],
+      },
+      failing: ['getUserById'],
+    });
+    const { rows } = await listAudit(state);
+
+    expect(rows).toEqual([expect.objectContaining({ actor: STAFF, target: 'Kopi Corner' })]);
+  });
+
   it('filters by action and by Singapore day', async () => {
     use({
       tables: {
@@ -386,15 +440,23 @@ describe('listAudit', () => {
     expect(rows.map((r) => r.id)).toEqual(['inside']);
   });
 
-  it('pages on the server, newest first, and survives a page past the end', async () => {
-    const audit = Array.from({ length: 30 }, (_, i) =>
-      row(`a${String(i).padStart(2, '0')}`, { created_at: ago(i) })
-    );
-    use({ tables: { vendors, admin_audit: audit } });
+  it('pages on the server, newest first with the id as tiebreaker', async () => {
+    // Ids do not follow time. a24 and a05 share an instant across the page 1/2 boundary.
+    const newestFirst = Array.from({ length: 30 }, (_, i) => ({
+      id: `a${String((i * 11) % 30).padStart(2, '0')}`,
+      days: i === 25 ? 24 : i,
+    }));
+    // Stored by ascending id, so neither time nor the tiebreaker comes for free.
+    const stored = [...newestFirst].sort((a, b) => a.id.localeCompare(b.id));
+    use({
+      tables: { vendors, admin_audit: stored.map((r) => row(r.id, { created_at: ago(r.days) })) },
+    });
 
+    const first = await listAudit(state);
     const second = await listAudit({ ...state, page: 2 });
-    expect(second.total).toBe(30);
-    expect(second.rows.map((r) => r.id)).toEqual(['a25', 'a26', 'a27', 'a28', 'a29']);
+    expect(first.total).toBe(30);
+    expect([first.rows[24].id, second.rows[0].id]).toEqual(['a24', 'a05']);
+    expect([...first.rows, ...second.rows].map((r) => r.id)).toEqual(newestFirst.map((r) => r.id));
     expect(await listAudit({ ...state, page: 9 })).toEqual({ rows: [], total: 30 });
   });
 

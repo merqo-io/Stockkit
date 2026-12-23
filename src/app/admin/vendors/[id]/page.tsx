@@ -56,7 +56,9 @@ export default async function AdminVendorDetailPage({
               },
               {
                 title: 'Recent stock movements',
-                content: <StockMovementsPanel movements={vendor.movements} />,
+                content: (
+                  <StockMovementsPanel movements={vendor.movements} total={vendor.totalMovements} />
+                ),
               },
             ]
           : []

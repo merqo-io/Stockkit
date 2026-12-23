@@ -7,8 +7,8 @@ const USER_ID = '6df824a1-9da2-4608-ad13-2400a9114ec0';
 
 // Signed in as an admin vendor with MFA cleared, against a stand-in for
 // Supabase: every dashboard and admin page must render without a 5xx, an error
-// boundary, a page error, a CSP violation or a 404. The stand-in answers with
-// empty data, so this proves rendering, not seeded content.
+// boundary, a page error, a CSP violation or a 404. The stand-in holds only
+// the admin, one vendor and one audit row.
 test.describe('signed-in render smoke', () => {
   // One worker owns the stand-in's port for both tests.
   test.describe.configure({ mode: 'serial' });
@@ -22,6 +22,16 @@ test.describe('signed-in render smoke', () => {
       tables: {
         admins: [{ user_id: USER_ID }],
         vendors: [{ id: USER_ID, name: 'Smoke Stall', created_at: '2026-01-01T00:00:00Z' }],
+        admin_audit: [
+          {
+            id: 'b7d0c1c2-7f4e-4b7e-9d0e-2f6b1c3a5d11',
+            admin_id: USER_ID,
+            action: 'archive_product',
+            target_id: null,
+            detail: { name: 'Smoke beans' },
+            created_at: '2026-01-02T00:00:00Z',
+          },
+        ],
       },
     });
     listening = await new Promise<boolean>((resolve) => {
@@ -65,6 +75,14 @@ test.describe('signed-in render smoke', () => {
 
     expect(failures).toEqual([]);
     expect(notFound).toEqual([]);
+
+    // A failed read still answers 200 with an alert, so look for what was read.
+    await page.goto(`/admin/vendors/${USER_ID}`);
+    await expect(page.getByRole('heading', { name: 'Smoke Stall' })).toBeVisible();
+    await page.goto('/admin/vendors');
+    await expect(page.getByRole('link', { name: 'Smoke Stall' })).toBeVisible();
+    await page.goto('/admin/activity');
+    await expect(page.getByText('name: Smoke beans')).toBeVisible();
   });
 
   test('a password-only admin session is sent to /mfa', async ({ context, page, baseURL }) => {

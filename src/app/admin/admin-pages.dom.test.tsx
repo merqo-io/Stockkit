@@ -142,6 +142,26 @@ describe('vendor page', () => {
     expect(screen.getByText('No stock movements yet.')).toBeInTheDocument();
   });
 
+  it.each([
+    [40, true],
+    [15, false],
+  ])(
+    'states the movement cap only when %i movements exceed the 15 shown',
+    async (total, capped) => {
+      const movements = Array.from({ length: 15 }, (_, i) => ({
+        id: `m${i}`,
+        delta: 1,
+        reason: 'restock',
+        createdAt: '2026-12-01T00:00:00Z',
+        productName: 'Beans',
+      }));
+      loadVendorMock.mockResolvedValue({ ...detail, movements, totalMovements: total });
+      render(await AdminVendorDetailPage(vendorProps));
+
+      expect(screen.queryByText('Latest 15 movements.') !== null).toBe(capped);
+    }
+  );
+
   it('is not found for an unknown or malformed id', async () => {
     loadVendorMock.mockResolvedValue(undefined);
     await expect(AdminVendorDetailPage(vendorProps)).rejects.toThrow('NEXT_NOT_FOUND');
