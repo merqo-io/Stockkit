@@ -7,6 +7,8 @@ export type VendorPlan = 'free' | 'pro';
 // chosen by the user through the stock-movement form (see schemas.ts).
 export type StockMovementReason = 'restock' | 'waste' | 'adjustment' | 'initial';
 
+export type StockAlertLevel = 'low' | 'out';
+
 type LegalCheckState = {
   email: string;
   checked_at: string;
@@ -49,6 +51,7 @@ export interface Database {
           on_hand: number;
           low_stock_threshold: number;
           is_active: boolean;
+          alerts_muted: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -61,6 +64,7 @@ export interface Database {
           on_hand?: number;
           low_stock_threshold?: number;
           is_active?: boolean;
+          alerts_muted?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -73,6 +77,7 @@ export interface Database {
           on_hand?: number;
           low_stock_threshold?: number;
           is_active?: boolean;
+          alerts_muted?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -254,6 +259,30 @@ export interface Database {
         };
         Relationships: [];
       };
+      // Migration 0031: read-only to clients; written by its functions.
+      vendor_alert_settings: {
+        Row: { vendor_id: string; telegram_enabled: boolean; updated_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      stock_alerts: {
+        Row: {
+          id: string;
+          vendor_id: string;
+          product_id: string;
+          level: StockAlertLevel;
+          status: 'pending' | 'sending' | 'sent' | 'skipped' | 'failed';
+          attempts: number;
+          claimed_at: string | null;
+          sent_at: string | null;
+          last_error: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       legal_check_state: {
         Row: LegalCheckState;
         Insert: {
@@ -331,6 +360,20 @@ export interface Database {
         };
         Returns: Database['stockkit']['Tables']['products']['Row'];
       };
+      // Migration 0031. set_stock_alerts is for the signed-in vendor, the other
+      // two for the service role.
+      set_stock_alerts: {
+        Args: { p_enabled: boolean };
+        Returns: undefined;
+      };
+      claim_stock_alerts: {
+        Args: { p_limit: number; p_vendor?: string | null };
+        Returns: { vendor: string; items: Json }[];
+      };
+      finish_stock_alert: {
+        Args: { p_id: string; p_status: 'sent' | 'skipped' | 'pending'; p_error?: string | null };
+        Returns: undefined;
+      };
       sync_vendor_profile: {
         Args: { p_stall_name: string };
         Returns: undefined;
@@ -345,5 +388,6 @@ export interface Database {
   };
 }
 
-export type Product = Database['stockkit']['Tables']['products']['Row'];
+// alerts_muted is left out because PRODUCT_COLUMNS does not select it.
+export type Product = Omit<Database['stockkit']['Tables']['products']['Row'], 'alerts_muted'>;
 export type StockMovement = Database['stockkit']['Tables']['stock_movements']['Row'];

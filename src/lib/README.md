@@ -184,6 +184,8 @@ retain failure reporting; cleanup failure cannot reverse completed work.
 
 `rate-limit.ts` — `clientIp` (trusted headers only, never the first `x-forwarded-for` hop), `checkLimits` (calls `stockkit.check_rate_limit`, migration 0024; returns allowed, limited or error so callers pick fail-open or fail-closed) and `userAndIpSpecs`. `merqo-auth.ts` also exports `guardMerqoRoute` (rate limit then bearer, with 401 logging).
 
+`alerts/` — sends low-stock Telegram alerts through merqo (own README).
+
 `ensure-vendor-row.ts` — `ensureVendorRow(supabase, knownUser?)`: upserts the
 local `vendors` row (`ignoreDuplicates`) for the signed-in user; shared by
 `/auth/callback` and `dashboard/layout.tsx` (self-heal for vendors arriving

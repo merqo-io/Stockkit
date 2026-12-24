@@ -211,14 +211,16 @@ pnpm dev                     # http://localhost:3000
 Set these in `.env.local` (find them in Supabase → Project Settings → API).
 `NEXT_PUBLIC_*` values are inlined at build time — **rebuild after changing them**.
 
-| Var                                    | Notes                                                                                                                                                |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | project URL                                                                                                                                          |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (client-safe, respects RLS)                                                                                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`       | shared auth-cookie domain: `.merqo.io` in staging/prod so sign-in is shared with merqo and LoopKit, blank locally (host-only cookies); build-inlined |
-| `SUPABASE_SECRET_KEY`                  | server-only; bypasses RLS — used by the `/admin` console's cross-vendor reads/writes (`src/lib/admin-data.ts`)                                       |
-| `MERQO_METRICS_SECRET`                 | bearer secret gating `GET /api/merqo/{metrics,vendor-status,vendor-activity,vendor-metrics}` — merqo hub is the only caller                          |
-| `MERQO_PROVISION_SECRET`               | separate bearer secret gating `POST /api/merqo/vendor-provision` — a leaked metrics secret must not also unlock provisioning                         |
+| Var                                       | Notes                                                                                                                                                |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                | project URL                                                                                                                                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`    | publishable key (client-safe, respects RLS)                                                                                                          |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`          | shared auth-cookie domain: `.merqo.io` in staging/prod so sign-in is shared with merqo and LoopKit, blank locally (host-only cookies); build-inlined |
+| `SUPABASE_SECRET_KEY`                     | server-only; bypasses RLS — used by the `/admin` console's cross-vendor reads/writes (`src/lib/admin-data.ts`)                                       |
+| `MERQO_METRICS_SECRET`                    | bearer secret gating `GET /api/merqo/{metrics,vendor-status,vendor-activity,vendor-metrics}` — merqo hub is the only caller                          |
+| `MERQO_PROVISION_SECRET`                  | separate bearer secret gating `POST /api/merqo/vendor-provision` — a leaked metrics secret must not also unlock provisioning                         |
+| `MERQO_BASE_URL`, `MERQO_CUSTOMER_SECRET` | server-only; merqo calls. Low-stock alerts are not sent unless both are set                                                                          |
+| `CRON_SECRET`                             | server-only bearer for `GET /api/cron/stock` (the `vercel.json` cron, production only); unset refuses every call                                     |
 
 ### Database
 
@@ -335,6 +337,8 @@ Tests that mock Supabase and call a server action import the action module stati
 - `stock_movements` — an append-only ledger (no update/delete RLS policy) of every quantity
   change: `restock`, `waste`, `adjustment`, or the `initial` opening balance recorded when a
   product is first created with a nonzero starting count. Each movement stores a unit cost.
+- `vendor_alert_settings`, `stock_alerts`: the low-stock Telegram switch (off by default) and the
+  queue of alerts to send.
 - `product_cost_changes`: append-only history of each product's unit cost. A restock with a price
   paid moves the product's cost to the weighted average.
 
