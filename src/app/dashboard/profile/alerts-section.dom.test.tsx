@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +35,7 @@ describe('AlertsSection connection', () => {
     expect(theSwitch()).toBeEnabled();
 
     await user.click(screen.getByRole('button', { name: /disconnect/i }));
-    expect(screen.getByText(/other|all your merqo kits/i)).toBeInTheDocument();
+    expect(screen.getByText(/all your merqo kits/i)).toBeInTheDocument();
   });
 
   it('offers to connect and blocks the switch when not linked', () => {
@@ -44,6 +44,7 @@ describe('AlertsSection connection', () => {
     expect(screen.getByRole('button', { name: /connect telegram/i })).toBeInTheDocument();
     expect(screen.queryByText('Telegram connected')).not.toBeInTheDocument();
     expect(theSwitch()).toBeDisabled();
+    expect(screen.getByText('Connect Telegram before you turn alerts on.')).toBeInTheDocument();
   });
 
   it('says it could not check, without claiming either state', async () => {
@@ -54,18 +55,104 @@ describe('AlertsSection connection', () => {
     expect(screen.queryByText('Telegram connected')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /connect telegram/i })).not.toBeInTheDocument();
     expect(theSwitch()).toBeDisabled();
+    expect(
+      screen.getByText('The Telegram connection could not be checked. Try again.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/connect telegram before/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /check connection again/i }));
     expect(mocks.refresh).toHaveBeenCalled();
   });
 
-  it('lets a vendor turn alerts off without a confirmed link', async () => {
+  it.each(['unlinked', 'unknown'] as const)(
+    'lets a vendor turn alerts off when the link is %s',
+    async (linkStatus) => {
+      const user = userEvent.setup();
+      render(<AlertsSection linkStatus={linkStatus} settings={{ ...off, enabled: true }} />);
+
+      await user.click(theSwitch());
+
+      expect(mocks.setStockAlerts).toHaveBeenCalledWith(false);
+    }
+  );
+
+  it('warns that nothing is sent when alerts are on without a link', () => {
+    render(<AlertsSection linkStatus="unlinked" settings={{ ...off, enabled: true }} />);
+
+    expect(
+      screen.getByText(/alerts are on but telegram is not connected, so nothing is sent\./i)
+    ).toHaveTextContent(/switch alerts off and on to get a summary of what is low now/i);
+  });
+});
+
+describe('AlertsSection connect and disconnect', () => {
+  async function confirmDisconnect() {
     const user = userEvent.setup();
-    render(<AlertsSection linkStatus="unknown" settings={{ ...off, enabled: true }} />);
+    render(<AlertsSection linkStatus="linked" settings={off} />);
+    await user.click(screen.getByRole('button', { name: /disconnect/i }));
+    const dialog = screen.getByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: /disconnect/i }));
+  }
 
-    await user.click(theSwitch());
+  async function connect() {
+    const user = userEvent.setup();
+    render(<AlertsSection linkStatus="unlinked" settings={off} />);
+    await user.click(screen.getByRole('button', { name: /connect telegram/i }));
+  }
 
-    expect(mocks.setStockAlerts).toHaveBeenCalledWith(false);
+  it('disconnects after confirming and refreshes', async () => {
+    mocks.disconnectTelegram.mockResolvedValue({ success: true });
+
+    await confirmDisconnect();
+
+    expect(mocks.disconnectTelegram).toHaveBeenCalledOnce();
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+  });
+
+  it.each([
+    [
+      'a failure result',
+      () => mocks.disconnectTelegram.mockResolvedValue({ success: false, error: 'No' }),
+    ],
+    ['a rejected call', () => mocks.disconnectTelegram.mockRejectedValue(new Error('offline'))],
+  ])('shows an error when disconnecting gets %s', async (_name, arrange) => {
+    arrange();
+
+    await confirmDisconnect();
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Could not disconnect Telegram. Try again.')
+    );
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+
+  it('asks for a link when the vendor connects', async () => {
+    mocks.connectTelegram.mockResolvedValue({
+      success: true,
+      deepLink: 'https://t.me/bot?start=x',
+      qrSvgMarkup: '<svg></svg>',
+    });
+
+    await connect();
+
+    expect(mocks.connectTelegram).toHaveBeenCalledOnce();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'a failure result',
+      () => mocks.connectTelegram.mockResolvedValue({ success: false, error: 'No' }),
+    ],
+    ['a rejected call', () => mocks.connectTelegram.mockRejectedValue(new Error('offline'))],
+  ])('shows an error when connecting gets %s', async (_name, arrange) => {
+    arrange();
+
+    await connect();
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Could not create a Telegram link. Try again.')
+    );
   });
 });
 

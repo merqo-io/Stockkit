@@ -112,6 +112,17 @@ function TelegramConnection({ linkStatus }: { linkStatus: LinkStatus }) {
   );
 }
 
+/** `unknown` must not tell a vendor who may be connected to connect. */
+function switchHint(linkStatus: LinkStatus, enabled: boolean): string | undefined {
+  if (linkStatus === 'linked') return undefined;
+  if (linkStatus === 'unknown') {
+    return 'The Telegram connection could not be checked. Try again.';
+  }
+  return enabled
+    ? 'Alerts are on but Telegram is not connected, so nothing is sent. After connecting again, switch alerts off and on to get a summary of what is low now.'
+    : 'Connect Telegram before you turn alerts on.';
+}
+
 function LowStockAlerts({ linkStatus, settings }: Props) {
   const router = useRouter();
   const [saving, startSave] = useTransition();
@@ -159,7 +170,7 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
           <ToggleRow
             id="stock-alerts"
             label="Send low-stock alerts"
-            description={linked ? undefined : 'Connect Telegram before you turn alerts on.'}
+            description={switchHint(linkStatus, enabled)}
             checked={enabled}
             // Turning off stays possible without a link.
             disabled={saving || (!linked && !enabled)}
