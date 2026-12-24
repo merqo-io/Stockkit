@@ -23,11 +23,18 @@ holds a bot token.
 - `schedule.ts`: the `after()` hook the stock actions call for their own vendor,
   and the main way alerts go out. The daily cron (the most Vercel Hobby allows;
   more often needs Pro) sends what was held overnight or failed. It never throws.
+- `telegram-link.ts`: asks merqo whether a vendor's Telegram is connected
+  (`linked`, `unlinked` or `unknown`; a failed call is `unknown`), mints the
+  connect deep link, and removes the link with the service client. The link
+  is shared by every merqo kit.
+- `test-message.ts`: the vendor's own test message: `sent`, `not_linked` or
+  `failed`. Quiet hours do not apply.
 - `cron-auth.ts`: the `CRON_SECRET` bearer check for `/api/cron/stock`.
 
 ## Connectivity
 
-Called by `app/dashboard/products/actions.ts` and `app/api/cron/stock/`. Uses
+Called by `app/dashboard/products/actions.ts`, `app/dashboard/profile/` and
+`app/api/cron/stock/`. Uses
 the service-role client, so it must stay server-only.
 
 ## Parent

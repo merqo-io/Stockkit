@@ -42,6 +42,8 @@ export const productFormSchema = z.object({
   on_hand: z.number().nonnegative().default(0),
   low_stock_threshold: z.number().nonnegative().default(0),
   is_active: z.boolean().default(true),
+  // Optional so that a save which leaves it out never unmutes a product.
+  alerts_muted: z.boolean().optional(),
 });
 
 // 'initial' is reserved for the DB-seeded opening balance recorded when a

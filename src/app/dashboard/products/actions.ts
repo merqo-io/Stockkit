@@ -88,6 +88,7 @@ export async function saveProduct(input: ProductFormInput): Promise<SaveProductR
     unit_cost_cents: data.unit_cost_cents,
     low_stock_threshold: data.low_stock_threshold,
     is_active: data.is_active,
+    ...(data.alerts_muted === undefined ? {} : { alerts_muted: data.alerts_muted }),
   };
 
   const entitlement = await vendorEntitlement(supabase, vendorId);

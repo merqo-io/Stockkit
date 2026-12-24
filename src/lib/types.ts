@@ -389,6 +389,5 @@ export interface Database {
   };
 }
 
-// alerts_muted is left out because PRODUCT_COLUMNS does not select it.
-export type Product = Omit<Database['stockkit']['Tables']['products']['Row'], 'alerts_muted'>;
+export type Product = Database['stockkit']['Tables']['products']['Row'];
 export type StockMovement = Database['stockkit']['Tables']['stock_movements']['Row'];
