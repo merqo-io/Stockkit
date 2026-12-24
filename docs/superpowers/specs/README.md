@@ -25,7 +25,8 @@ implementation — one file per feature, named `YYYY-MM-DD-<topic>-design.md`.
   trend reports (coming soon)" line from the Pro feature list — a feature
   that was never built and shouldn't be advertised to a vendor whose price
   just went up.
-- `2026-08-17-future-vendor-telegram-alerts-design.md` — draft, deferred —
+- `2026-08-17-future-vendor-telegram-alerts-design.md` — superseded by
+  `2026-12-24-low-stock-alerts-design.md` —
   stockkit never shipped Phase A (no customer-driven event the way
   qkit/loopkit had); names the already-computed low-stock/out-of-stock
   threshold as the leading candidate trigger, flags the debounce question
@@ -34,3 +35,5 @@ implementation — one file per feature, named `YYYY-MM-DD-<topic>-design.md`.
   `notify-vendor` call would be needed, no new connect flow.
 - `2026-12-24-cost-history-design.md` — recording product cost over time and
   a cost on every stock movement, with weighted-average cost on priced restocks.
+- `2026-12-24-low-stock-alerts-design.md` — Telegram low-stock alerts sent
+  through merqo: the rules, the queue tables and the sender.
