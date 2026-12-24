@@ -145,6 +145,25 @@ select results_eq(
     current_setting('test.today')::date, current_setting('test.today')::date)$$,
   $$values (300::numeric, 300::numeric, false)$$, 'the report follows a recorded movement');
 
+-- Rounding, on vendor D: two half cents make one cent for the day, not two.
+reset role;
+insert into auth.users(id,instance_id,aud,role,email) values
+('10000000-0000-4000-8000-000000000323','00000000-0000-0000-0000-000000000000','authenticated','authenticated','report-d@test.local');
+insert into stockkit.vendors(id,name) values
+('10000000-0000-4000-8000-000000000323','Report D');
+insert into stockkit.products(id,vendor_id,name,unit_cost_cents,on_hand) values
+('20000000-0000-4000-8000-000000000324','10000000-0000-4000-8000-000000000323','Salt',1,0.5),
+('20000000-0000-4000-8000-000000000325','10000000-0000-4000-8000-000000000323','Sugar',1,0.5);
+insert into stockkit.stock_movements(vendor_id,product_id,delta,reason,unit_cost_cents) values
+('10000000-0000-4000-8000-000000000323','20000000-0000-4000-8000-000000000324',-0.5,'waste',null);
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000323","role":"authenticated"}',true);
+select results_eq(
+  $$select value_cents, waste_cents, waste_estimated from stockkit.stock_value_series(
+    current_setting('test.today')::date, current_setting('test.today')::date)$$,
+  $$values (1::numeric, 0.5::numeric, true)$$,
+  'a day is rounded once, and a waste without a stored cost is unrounded and estimated');
+
 -- A lapsed subscription is Free.
 reset role;
 update stockkit.vendor_entitlements set valid_until = now() - interval '1 day'

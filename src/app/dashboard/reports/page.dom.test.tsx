@@ -155,6 +155,45 @@ describe('reports page', () => {
     expect(m.downloadCsv).toHaveBeenCalledWith('stock-list-2026-12-01.csv', 'csv');
   });
 
+  it('keeps the chosen stock list date when the period changes', async () => {
+    m.tier.mockResolvedValue('pro');
+    await show({ asAt: '2026-12-01' });
+    expect(screen.getByRole('link', { name: '90 days' })).toHaveAttribute(
+      'href',
+      '/dashboard/reports?period=90d&asAt=2026-12-01'
+    );
+  });
+
+  it('says which figures are estimates', async () => {
+    m.rpc.mockResolvedValue({
+      data: [
+        day('2026-12-24', 1500, {
+          estimated: true,
+          waste_estimated: true,
+          restock_estimated: true,
+        }),
+      ],
+      error: null,
+    });
+    await show();
+    expect(screen.getByText(/Dashed parts are estimates/)).toBeInTheDocument();
+    expect(screen.getAllByText('Partly estimated')).toHaveLength(2);
+  });
+
+  it('throws when the stock list cannot be read', async () => {
+    m.tier.mockResolvedValue('pro');
+    const failed = {
+      order: () => failed,
+      limit: () => failed,
+      then: (resolve: (value: unknown) => void) =>
+        resolve({ data: null, error: { message: 'no' } }),
+    };
+    m.rpc.mockImplementation((name: string) =>
+      name === 'stock_value_series' ? Promise.resolve({ data: SERIES, error: null }) : failed
+    );
+    await expect(show()).rejects.toThrow('Could not load the report');
+  });
+
   it('shows why a download failed', async () => {
     m.tier.mockResolvedValue('pro');
     m.exportCsv.mockResolvedValue({ success: false, error: 'Could not export the stock list' });

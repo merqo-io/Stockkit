@@ -245,7 +245,12 @@ export default async function ReportsPage({ searchParams }: Props) {
       <Header />
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <PeriodControl period={request.period} periods={periods} />
+        <PeriodControl
+          period={request.period}
+          periods={periods}
+          asAt={request.asAt}
+          today={request.to}
+        />
         {!isPro && (
           <ProLock
             label="90 days and 12 months with Pro"

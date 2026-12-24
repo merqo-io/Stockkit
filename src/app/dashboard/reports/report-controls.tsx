@@ -12,14 +12,26 @@ import { exportStockListCsv } from './actions';
 // Client wrappers: a server page cannot pass the link component, formatter or
 // download handler these controls take.
 
-export function PeriodControl({ period, periods }: { period: Period; periods: Period[] }) {
+export function PeriodControl({
+  period,
+  periods,
+  asAt,
+  today,
+}: {
+  period: Period;
+  periods: Period[];
+  asAt: string;
+  today: string;
+}) {
+  // Only a chosen date is carried over: today's stays implicit, so a saved link follows the calendar.
+  const date = asAt === today ? '' : `&asAt=${asAt}`;
   return (
     <SegmentedControl
       ariaLabel="Report period"
       LinkComponent={Link}
       options={periods.map((key) => ({
         label: PERIODS[key].label,
-        href: `${PAGE_ROUTES.REPORTS}?period=${key}`,
+        href: `${PAGE_ROUTES.REPORTS}?period=${key}${date}`,
         selected: key === period,
       }))}
     />
