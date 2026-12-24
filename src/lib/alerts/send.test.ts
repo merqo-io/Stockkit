@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { sendStockAlerts } from './send';
+import { maxDuration } from '@/app/api/cron/stock/route';
+import { NOTIFY_TIMEOUT_MS } from './notify';
+import { DRAIN_BUDGET_MS, sendStockAlerts } from './send';
 
 const { rpcMock, serviceMock } = vi.hoisted(() => ({ rpcMock: vi.fn(), serviceMock: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createServiceClient: serviceMock }));
@@ -86,11 +88,17 @@ describe('sendStockAlerts', () => {
 
   it('starts no new batch once the time budget is spent', async () => {
     queue(claimed, claimed);
-    const clock = vi.spyOn(Date, 'now').mockReturnValueOnce(0).mockReturnValue(45_000);
+    const clock = vi.spyOn(Date, 'now').mockReturnValueOnce(0).mockReturnValue(DRAIN_BUDGET_MS);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true, sent: true })));
     await sendStockAlerts({ now: daytime });
     expect(claims()).toBe(1);
     clock.mockRestore();
+  });
+
+  it('leaves room for the slowest last batch inside the cron maxDuration', () => {
+    // Two timed-out attempts and the longest pause between them.
+    const worstBatchMs = 2 * NOTIFY_TIMEOUT_MS + 750;
+    expect(DRAIN_BUDGET_MS + worstBatchMs).toBeLessThan(maxDuration * 1000);
   });
 
   it('returns rows for retry when merqo cannot be reached', async () => {

@@ -12,10 +12,12 @@ holds a bot token.
   first, at most 20 names then "and N more".
 - `quiet-hours.ts`: 22:00 to 08:00 Asia/Singapore. Nothing is claimed then.
 - `notify.ts`: `POST /api/merqo/notify-vendor` (`MERQO_BASE_URL`,
-  `MERQO_CUSTOMER_SECRET`, 3 s timeout) with a button to the products page.
+  `MERQO_CUSTOMER_SECRET`, 8 s timeout,
+  above the 5 s merqo gives Telegram) with a button to the products page.
   `sent: true` marks the alert sent, `reason: "not_linked"` skipped, and
   anything else (other reason, non-200, network error, timeout) retryable. A
-  network error, timeout, 429 or 5xx is tried once more straight away.
+  network error, 429 or 5xx is tried once more straight away; our own timeout
+  is left to a later claim, because the message may still arrive.
 - `send.ts`: claim, send, finish. Without a vendor it drains the queue within a
   time budget. Claims nothing without both merqo variables.
 - `schedule.ts`: the `after()` hook the stock actions call for their own vendor,

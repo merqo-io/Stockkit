@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { merqoConfig, notifyVendor } from './notify';
+import { merqoConfig, NOTIFY_TIMEOUT_MS, notifyVendor } from './notify';
 
 const config = { baseUrl: 'https://merqo.test', secret: 's3cret' };
 
@@ -58,18 +58,31 @@ describe('notifyVendor', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it.each([new Error('offline'), new DOMException('timed out', 'TimeoutError')])(
-    'gives up after one retry on %s',
-    async (failure) => {
-      const fetchMock = vi.fn().mockRejectedValue(failure);
-      vi.stubGlobal('fetch', fetchMock);
-      expect(await notifyVendor(config, 'v1', 'm')).toEqual({
-        status: 'pending',
-        error: failure.message,
-      });
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-    }
-  );
+  it('gives up after one retry on a network error', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await notifyVendor(config, 'v1', 'm')).toEqual({ status: 'pending', error: 'offline' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry its own timeout, since the message may still arrive', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await notifyVendor(config, 'v1', 'm')).toEqual({
+      status: 'pending',
+      error: 'timed out',
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('waits longer than the 5 s merqo gives Telegram', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    respond({ ok: true, sent: true });
+    await notifyVendor(config, 'v1', 'm');
+    expect(timeout).toHaveBeenCalledWith(NOTIFY_TIMEOUT_MS);
+    expect(NOTIFY_TIMEOUT_MS).toBe(8000);
+    timeout.mockRestore();
+  });
 
   it.each([201, 400, 401])('does not retry HTTP %i within the run', async (status) => {
     const fetchMock = respond({ ok: true, sent: true }, status);

@@ -8,9 +8,9 @@ import { createServiceClient } from '@/lib/supabase/server';
 
 // Vendors per run, sent in parallel so one run stays within the merqo timeout.
 const CLAIM_LIMIT = 50;
-// No new batch starts after this, which leaves the last one time to finish
-// inside the cron route's maxDuration.
-const DRAIN_BUDGET_MS = 45_000;
+// No new batch starts after this. The last one can take two merqo timeouts and
+// must still finish inside the cron route's maxDuration.
+export const DRAIN_BUDGET_MS = 35_000;
 
 const claimedSchema = z.array(
   z.object({ id: z.string(), level: z.enum(['low', 'out']), name: z.string() })

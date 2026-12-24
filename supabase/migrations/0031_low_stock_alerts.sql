@@ -111,12 +111,10 @@ BEGIN
       INSERT INTO stockkit.stock_alerts (vendor_id, product_id, level, escalated)
         VALUES (NEW.vendor_id, NEW.id, v_new, v_old IS NOT NULL)
         ON CONFLICT (product_id) WHERE status = 'pending'
+        -- The level has got worse, so this is a new alert: it inherits neither
+        -- the attempts nor the retry delay of the one it replaces.
         DO UPDATE SET level = EXCLUDED.level, escalated = EXCLUDED.escalated,
-          -- A worse level does not wait out the retry delay of the old one.
-          claimed_at = CASE
-            WHEN stock_alerts.level = 'low' AND EXCLUDED.level = 'out' THEN NULL
-            ELSE stock_alerts.claimed_at
-          END;
+          attempts = 0, claimed_at = NULL;
     END IF;
   ELSE
     -- An unsent alert must not overstate a product that has partly recovered.
@@ -316,8 +314,18 @@ BEGIN
   END IF;
 
   BEGIN
-    UPDATE stockkit.stock_alerts
-      SET status = CASE WHEN p_status = 'pending' AND attempts >= 5 THEN 'failed' ELSE p_status END,
+    UPDATE stockkit.stock_alerts a
+      SET status = CASE
+          WHEN p_status <> 'pending' THEN p_status
+          -- Nothing to retry once the product has recovered. A plain read: a
+          -- product lock here would reverse the lock order.
+          WHEN (
+            SELECT stockkit.stock_alert_level(p.on_hand, p.low_stock_threshold)
+            FROM stockkit.products p WHERE p.id = a.product_id
+          ) IS NULL THEN 'skipped'
+          WHEN a.attempts >= 5 THEN 'failed'
+          ELSE 'pending'
+        END,
         sent_at = CASE WHEN p_status = 'sent' THEN now() ELSE sent_at END,
         last_error = left(p_error, 500)
       WHERE id = p_id AND status = 'sending';

@@ -208,6 +208,8 @@ set local role service_role;
 select stockkit.finish_stock_alert(
   pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'pending', 'network');
 select pg_temp.age('claimed_at', '6 minutes');
+select ok(pg_temp.rows_of('20000000-0000-4000-8000-000000000313') like '%,low:skipped',
+  'a failed send for a recovered product is skipped, not retried');
 select is(pg_temp.claimed(), 0, 'a recovered product is not sent');
 reset role;
 
@@ -222,6 +224,60 @@ set local role service_role;
 select is(pg_temp.claimed(), 1, 'the product is listed once');
 select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000311'), 'low:skipped,low:sending',
   'the newest row is kept, at the current level');
+reset role;
+
+-- An abandoned row is not sent once the product has recovered.
+delete from stockkit.stock_alerts;
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 10);
+insert into stockkit.stock_alerts(vendor_id,product_id,level,status,claimed_at) values
+('10000000-0000-4000-8000-000000000310','20000000-0000-4000-8000-000000000311','low','sending',
+  now() - interval '1 hour');
+set local role service_role;
+select is(pg_temp.claimed(), 0, 'an abandoned row of a recovered product is not claimed');
+select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000311'), 'low:skipped', 'and is skipped');
+reset role;
+
+-- Dropping again while the first message is on its way.
+delete from stockkit.stock_alerts;
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 2);
+set local role service_role;
+select is(pg_temp.claimed(), 1, 'the first low alert is claimed');
+reset role;
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 10);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 2);
+set local role service_role;
+select is(pg_temp.claimed(), 0, 'the same level is not claimed while the first row is sending');
+select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000311'), 'low:sending,low:pending',
+  'the second row waits');
+reset role;
+
+-- A worse level reuses the pending row as a new alert.
+delete from stockkit.stock_alerts;
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 10);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 2);
+update stockkit.stock_alerts set attempts = 4, claimed_at = now();
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 0);
+select results_eq(
+  $$select level, status, attempts, claimed_at is null from stockkit.stock_alerts$$,
+  $$values ('out', 'pending', 0, true)$$,
+  'a worse level resets the attempts and the retry delay');
+
+-- The first summary leaves out muted and archived products.
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000310","role":"authenticated"}',true);
+select stockkit.set_stock_alerts(false);
+delete from stockkit.stock_alerts;
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000311', 2);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000312', 2);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
+update stockkit.products set alerts_muted = true where id = '20000000-0000-4000-8000-000000000312';
+update stockkit.products set is_active = false where id = '20000000-0000-4000-8000-000000000313';
+set local role authenticated;
+select stockkit.set_stock_alerts(true);
+select results_eq(
+  $$select p.name, a.level from stockkit.stock_alerts a
+    join stockkit.products p on p.id = a.product_id order by p.name$$,
+  $$values ('New and empty','out'), ('Rice','low')$$,
+  'the summary leaves out muted and archived products');
 reset role;
 
 select * from finish();

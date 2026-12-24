@@ -4,7 +4,9 @@ import { z } from 'zod';
 
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 
-const NOTIFY_TIMEOUT_MS = 3000;
+// merqo waits up to 5 s for Telegram, on top of its own checks and a cold start.
+// Giving up sooner would send again a message that still arrives.
+export const NOTIFY_TIMEOUT_MS = 8000;
 
 // merqo only accepts https buttons on merqo.io hosts, so a local or preview
 // origin cannot be used here.
@@ -56,16 +58,18 @@ async function post(config: MerqoConfig, body: string): Promise<Attempt> {
     const status = reason === 'not_linked' ? 'skipped' : 'pending';
     return { status, error: reason, transient: false };
   } catch (error) {
-    // A body that is not JSON is an answer; anything else never got through.
-    const transient = !(error instanceof SyntaxError);
+    // A body that is not JSON is an answer. After our own timeout the message may
+    // still arrive, so only a later claim sends it again.
+    const timedOut = error instanceof Error && error.name === 'TimeoutError';
+    const transient = !timedOut && !(error instanceof SyntaxError);
     const message = error instanceof Error ? error.message : String(error);
     return { status: 'pending', error: message, transient };
   }
 }
 
 /**
- * Sends one message. A network error, timeout, 429 or 5xx is tried once more
- * here, because the next scheduled run may be a day away.
+ * Sends one message. A network error, 429 or 5xx is tried once more here,
+ * because the next scheduled run may be a day away.
  */
 export async function notifyVendor(
   config: MerqoConfig,
