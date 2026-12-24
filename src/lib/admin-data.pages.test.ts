@@ -212,6 +212,8 @@ describe('loadVendor', () => {
       ['a1', 'Kopi Corner'],
       ['a2', 'staff@merqo.test'],
     ]);
+    // A link from the vendor's own page back to itself would go nowhere.
+    expect(detail?.activity.map((e) => e.targetHref)).toEqual([undefined, undefined]);
 
     for (const read of client.reads) {
       if (read.table === 'admin_audit') continue;
@@ -463,5 +465,115 @@ describe('listAudit', () => {
   it('throws when the audit read fails', async () => {
     use({ failing: ['admin_audit'] });
     await expect(listAudit(state)).rejects.toThrow('listAudit');
+  });
+});
+
+describe('listAudit for one vendor', () => {
+  const state = { action: null, from: null, to: null, page: 1 };
+  const row = (id: string, days: number, extra: FakeRow) => ({
+    id,
+    admin_id: KOPI,
+    action: 'archive_product',
+    target_id: 'p1',
+    detail: null,
+    created_at: ago(days),
+    ...extra,
+  });
+  const tables = {
+    vendors: [vendor(KOPI, 'Kopi Corner', 40), vendor(TOAST, 'Toast Hut', 40)],
+    admin_audit: [
+      row('own-archive', 1, {}),
+      row('own-delete', 2, { action: 'delete_product' }),
+      row('aimed', 3, { admin_id: STAFF, action: 'set_vendor_plan', target_id: KOPI }),
+      // Staff work done from an account that is also this vendor, about someone else.
+      row('as-staff', 4, { action: 'set_vendor_plan', target_id: TOAST }),
+      row('pricing', 5, { action: 'set_pricing', target_id: null }),
+      row('other-vendor', 6, { admin_id: TOAST }),
+    ],
+  };
+  const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+
+  it('shows the same history as the vendor page, and names the vendor', async () => {
+    use({ tables });
+    const log = await listAudit({ ...state, vendor: KOPI });
+    const page = await loadVendor(KOPI);
+
+    expect(ids(log.rows)).toEqual(['own-archive', 'own-delete', 'aimed']);
+    expect(ids(page!.activity)).toEqual(ids(log.rows));
+    expect(log).toMatchObject({ total: 3, vendorName: 'Kopi Corner' });
+  });
+
+  it('combines with the action and date filters', async () => {
+    use({ tables });
+    const byAction = await listAudit({ ...state, vendor: KOPI, action: 'set_vendor_plan' });
+    const day = new Date(NOW - 2 * DAY).toISOString().slice(0, 10);
+    const byDay = await listAudit({ ...state, vendor: KOPI, from: day, to: day });
+
+    expect(ids(byAction.rows)).toEqual(['aimed']);
+    expect(ids(byDay.rows)).toEqual(['own-delete']);
+  });
+
+  it('counts only that vendor past the last page', async () => {
+    const client = use({ tables });
+    expect(await listAudit({ ...state, vendor: KOPI, page: 2 })).toEqual({
+      rows: [],
+      total: 3,
+      vendorName: 'Kopi Corner',
+    });
+    const audit = client.reads.filter((read) => read.table === 'admin_audit');
+    for (const read of audit) expect(read.filters.join()).toContain(`target_id.eq.${KOPI}`);
+  });
+
+  it.each([
+    'not-a-uuid',
+    '!unrecognised',
+    `${KOPI},target_id.not.is.null`,
+    `${KOPI}),or(id.not.is.null`,
+    '',
+  ])('returns nothing for %j without querying', async (value) => {
+    use({ tables });
+    expect(await listAudit({ ...state, vendor: value })).toEqual({
+      rows: [],
+      total: 0,
+      vendorName: null,
+    });
+    expect(createServiceClientMock).not.toHaveBeenCalled();
+  });
+
+  it('returns nothing for an unknown vendor without reading the log', async () => {
+    const client = use({ tables });
+    expect(await listAudit({ ...state, vendor: uuid(77) })).toEqual({
+      rows: [],
+      total: 0,
+      vendorName: null,
+    });
+    expect(client.reads.map((read) => read.table)).toEqual(['vendors']);
+  });
+
+  it('throws when the vendor lookup fails', async () => {
+    use({ tables, failing: ['vendors'] });
+    await expect(listAudit({ ...state, vendor: KOPI })).rejects.toThrow('listAudit');
+  });
+
+  it('links a row to its vendor only when that vendor exists', async () => {
+    use({
+      tables: {
+        ...tables,
+        admin_audit: [
+          row('own', 1, {}),
+          row('aimed', 2, { admin_id: STAFF, action: 'set_vendor_plan', target_id: TOAST }),
+          row('no-vendor', 3, { admin_id: STAFF, action: 'set_pricing', target_id: null }),
+          row('deleted', 4, { admin_id: uuid(50) }),
+        ],
+      },
+    });
+    const { rows } = await listAudit(state);
+
+    expect(rows.map((r) => r.targetHref)).toEqual([
+      `/admin/vendors/${KOPI}`,
+      `/admin/vendors/${TOAST}`,
+      undefined,
+      undefined,
+    ]);
   });
 });

@@ -16,6 +16,32 @@ type Options = {
 /** PostgREST's `max_rows`, as configured in supabase/config.toml. */
 const MAX_ROWS = 1000;
 
+/** Splits a PostgREST filter list on the commas outside brackets. */
+function terms(list: string): string[] {
+  const found: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === '(') depth++;
+    else if (list[i] === ')') depth--;
+    else if (list[i] === ',' && depth === 0) {
+      found.push(list.slice(start, i));
+      start = i + 1;
+    }
+  }
+  return [...found, list.slice(start)];
+}
+
+/** One `.or()` term: `column.eq.value`, `column.in.(a,b)` or `and(term,term)`. */
+function matches(row: FakeRow, term: string): boolean {
+  if (term.startsWith('and(')) return terms(term.slice(4, -1)).every((t) => matches(row, t));
+  const [, column, operator, value] = /^(\w+)\.(eq|in)\.(.*)$/.exec(term) ?? [];
+  if (!column) throw new Error(`fakeSupabase: unsupported filter ${term}`);
+  const values =
+    operator === 'in' ? terms(value.slice(1, -1)).map((v) => v.replaceAll('"', '')) : [value];
+  return row[column] !== null && values.includes(String(row[column]));
+}
+
 export function fakeSupabase({ tables = {}, failing = [], emails = {} }: Options) {
   const reads: { table: string; filters: string[]; returned: number }[] = [];
 
@@ -59,6 +85,11 @@ export function fakeSupabase({ tables = {}, failing = [], emails = {} }: Options
       select(_columns: string, options?: { count?: 'exact'; head?: boolean }) {
         counted = options?.count === 'exact';
         head = options?.head === true;
+        return builder;
+      },
+      or(list: string) {
+        filters.push(`or:${list}`);
+        tests.push((row) => terms(list).some((term) => matches(row, term)));
         return builder;
       },
       eq: (column: string, value: unknown) => where('eq', column, (v) => v === String(value)),

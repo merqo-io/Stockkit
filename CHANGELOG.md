@@ -4,6 +4,7 @@
 
 ### Added
 
+- Staff `/admin`: a vendor's page links to the full activity log for that vendor, and a vendor's name in the activity log links to their page.
 - Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space below the content. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on admin pages, on customer-facing pages or in print.
 - Product cost is recorded over time and every new stock movement stores a cost. A restock with a price now updates the product's cost to the weighted average, and the restock form previews it. Migration `0030` must be applied before this ships.
 - Staff `/admin` on the shared portal standard: search, status filter and paging on the vendor list; a page for each vendor with key facts, what needs attention, products, recent stock movements and audit activity; action and date filters with paging on Activity; a link to merqo admin and the signed-in staff email in the header. The contract test and the access-check lint rule are on.

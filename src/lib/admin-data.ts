@@ -273,9 +273,14 @@ export async function listVendors({
  * `admin_audit` rows as the table shows them. The Vendor column only ever holds
  * a vendor's name: a product id is resolved to the vendor who acted on it, and a
  * row with no vendor behind it shows none. Emails are looked up for staff only,
- * never for a vendor acting on their own data.
+ * never for a vendor acting on their own data. A vendor's name links to their
+ * page, except on `currentVendorId`'s page where it would link to itself.
  */
-async function toAuditEntries(supabase: ServiceClient, rows: AuditRow[]): Promise<AuditLogEntry[]> {
+async function toAuditEntries(
+  supabase: ServiceClient,
+  rows: AuditRow[],
+  currentVendorId?: string
+): Promise<AuditLogEntry[]> {
   const ids = [...new Set(rows.flatMap((r) => [r.admin_id, r.target_id ?? r.admin_id]))];
   const vendors = new Map<string, string>();
   if (ids.length) {
@@ -307,24 +312,61 @@ async function toAuditEntries(supabase: ServiceClient, rows: AuditRow[]): Promis
 
   return rows.map((r) => {
     const vendorId = VENDOR_ACTIONS.includes(r.action) ? r.admin_id : r.target_id;
-    return adminAuditEntry({
+    const entry = adminAuditEntry({
       ...r,
       actor: actorFor(r),
       target: (vendorId && vendors.get(vendorId)) || null,
       summary: formatDetail(r.detail),
     });
+    if (!vendorId || !vendors.has(vendorId) || vendorId === currentVendorId) return entry;
+    return { ...entry, targetHref: `${PAGE_ROUTES.ADMIN_VENDORS}/${vendorId}` };
   });
 }
 
-/** One page of the audit log across every vendor, newest first. */
+/**
+ * Audit rows about one vendor: what they did to their own data, and what was
+ * done to them. The activity log and the vendor page share this so both show one
+ * history. `vendorId` goes into the filter string: pass only a checked UUID.
+ */
+function vendorAuditRows(
+  supabase: ServiceClient,
+  vendorId: string,
+  options?: { count: 'exact'; head?: boolean }
+) {
+  const own = VENDOR_ACTIONS.map((name) => `"${name}"`).join(',');
+  return supabase
+    .from('admin_audit')
+    .select(AUDIT_COLUMNS, options)
+    .or(`target_id.eq.${vendorId},and(admin_id.eq.${vendorId},action.in.(${own}))`);
+}
+
+/**
+ * One page of the audit log, newest first: every vendor's, or `state.vendor`'s.
+ * A vendor filter that matches no vendor gives no rows, never the whole log.
+ */
 export async function listAudit(
   state: AdminActivityState
-): Promise<{ rows: AuditLogEntry[]; total: number }> {
+): Promise<{ rows: AuditLogEntry[]; total: number; vendorName?: string | null }> {
+  const vendor = state.vendor ?? undefined;
+  const unmatched = { rows: [], total: 0, vendorName: null };
+  // `?vendor=` is untrusted, so anything but a UUID stops before any query.
+  if (vendor !== undefined && !z.uuid().safeParse(vendor).success) return unmatched;
+
   const supabase = await createServiceClient();
+  let named: { vendorName?: string } = {};
+  if (vendor !== undefined) {
+    const found = await supabase.from('vendors').select('name').eq('id', vendor).maybeSingle();
+    if (found.error) throw new Error(`listAudit: ${found.error.message}`);
+    if (!found.data) return unmatched;
+    named = { vendorName: found.data.name };
+  }
   const { fromInclusive, toExclusive } = adminActivityRange(state);
   // The page and the past-the-end count must apply the same filters.
   const matching = (options: { count: 'exact'; head?: boolean }) => {
-    let query = supabase.from('admin_audit').select(AUDIT_COLUMNS, options);
+    let query =
+      vendor === undefined
+        ? supabase.from('admin_audit').select(AUDIT_COLUMNS, options)
+        : vendorAuditRows(supabase, vendor, options);
     if (state.action) query = query.eq('action', state.action);
     if (fromInclusive) query = query.gte('created_at', fromInclusive);
     if (toExclusive) query = query.lt('created_at', toExclusive);
@@ -338,30 +380,20 @@ export async function listAudit(
   if (error?.code === 'PGRST103') {
     const past = await matching({ count: 'exact', head: true });
     if (past.error) throw new Error(`listAudit: ${past.error.message}`);
-    return { rows: [], total: past.count ?? 0 };
+    return { rows: [], total: past.count ?? 0, ...named };
   }
   if (error) throw new Error(`listAudit: ${error.message}`);
-  return { rows: await toAuditEntries(supabase, data ?? []), total: count ?? 0 };
+  return { rows: await toAuditEntries(supabase, data ?? []), total: count ?? 0, ...named };
 }
 
-/** Audit rows about one vendor: what they did to their own data, and what was done to them. */
+/** The latest audit rows about one vendor, for their own staff page. */
 async function vendorActivity(supabase: ServiceClient, id: string): Promise<AuditLogEntry[]> {
-  const recent = () =>
-    supabase
-      .from('admin_audit')
-      .select(AUDIT_COLUMNS)
-      .order('created_at', { ascending: false })
-      .limit(VENDOR_ACTIVITY_LIMIT);
-  const [own, aimed] = await Promise.all([
-    recent().eq('admin_id', id).in('action', VENDOR_ACTIONS),
-    recent().eq('target_id', id),
-  ]);
-  if (own.error) throw new Error(`vendorActivity: ${own.error.message}`);
-  if (aimed.error) throw new Error(`vendorActivity: ${aimed.error.message}`);
-  const rows = [...(own.data ?? []), ...(aimed.data ?? [])]
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-    .slice(0, VENDOR_ACTIVITY_LIMIT);
-  return toAuditEntries(supabase, rows);
+  const { data, error } = await vendorAuditRows(supabase, id)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(VENDOR_ACTIVITY_LIMIT);
+  if (error) throw new Error(`vendorActivity: ${error.message}`);
+  return toAuditEntries(supabase, data ?? [], id);
 }
 
 /** Why a vendor has this status, in plain words. */
@@ -504,7 +536,7 @@ export async function loadVendor(id: string): Promise<VendorDetail | undefined> 
     readVendorTier(supabase, id),
     vendorProducts(supabase, id),
     vendorLedger(supabase, id),
-    vendorActivity(supabase, id),
+    vendorActivity(supabase, vendor.id),
   ]);
   if (tier === null) throw new Error('loadVendor: plan read failed');
 
