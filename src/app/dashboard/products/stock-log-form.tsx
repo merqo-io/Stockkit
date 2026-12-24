@@ -87,6 +87,8 @@ export function StockLogForm({ product, onRecorded }: Props) {
   const [adjustmentSign, setAdjustmentSign] = useState<1 | -1>(1);
   const [note, setNote] = useState('');
   const [unitCostCents, setUnitCostCents] = useState<number | undefined>(product.unit_cost_cents);
+  // MoneyInput keeps its own text, so a new key is what shows a reset price.
+  const [saves, setSaves] = useState(0);
   const [errors, setErrors] = useState<{ quantity?: string; cost?: string }>({});
   const { pending, run } = useAsyncAction();
 
@@ -132,6 +134,9 @@ export function StockLogForm({ product, onRecorded }: Props) {
         toast.success(`${STOCK_MOVEMENT_REASON_LABEL[reason]} logged`);
         setQuantity(1);
         setNote('');
+        // A price carried over would be averaged into the cost a second time.
+        setUnitCostCents(result.product.unit_cost_cents);
+        setSaves((n) => n + 1);
         onRecorded(result.product);
       } catch {
         toast.error('Could not log the stock change. Try again.');
@@ -241,6 +246,7 @@ export function StockLogForm({ product, onRecorded }: Props) {
             />
           </div>
           <MoneyInput
+            key={saves}
             id="movement-unit-cost"
             className="font-mono"
             cents={unitCostCents}

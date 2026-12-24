@@ -40,7 +40,8 @@ product's movement history.
   as `product-form.tsx`. A restock's "Price paid per unit" is averaged into
   the product's cost by `record_stock_movement`; the form previews the result
   with `averageCostCents` (`@/lib/stock-cost`) and sends a blank price as no
-  price, never 0. Tested in `stock-log-form.dom.test.tsx`.
+  price, never 0. A successful save resets the price to the product's new cost.
+  Tested in `stock-log-form.dom.test.tsx`.
 - `movement-history.tsx` — read-only ledger view for a product. Tested in
   `movement-history.dom.test.tsx` (loading/empty/error/populated states,
   refetch on `refreshKey` change).

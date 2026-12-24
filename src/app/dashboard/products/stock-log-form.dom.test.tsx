@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,6 +47,8 @@ describe('StockLogForm', () => {
     const user = userEvent.setup();
     render(<StockLogForm product={product} onRecorded={vi.fn()} />);
 
+    // A failed save keeps the typed price in the field.
+    recordStockMovementMock.mockResolvedValueOnce({ success: false, error: 'Offline' });
     const costInput = screen.getByLabelText<HTMLInputElement>(/price paid per unit/i);
     await user.clear(costInput);
     await user.type(costInput, '6.25x');
@@ -98,6 +100,33 @@ describe('StockLogForm', () => {
 
     expect(recordStockMovementMock).toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'restock', unit_cost_cents: undefined })
+    );
+  });
+
+  it('does not send the previous price with the next restock', async () => {
+    recordStockMovementMock.mockResolvedValue({
+      success: true,
+      product: { ...product, unit_cost_cents: 560, on_hand: 11 },
+    });
+    const user = userEvent.setup();
+    render(<StockLogForm product={product} onRecorded={vi.fn()} />);
+
+    const price = screen.getByLabelText<HTMLInputElement>(/price paid per unit/i);
+    await user.clear(price);
+    // Submitted from the field itself, so it still has focus when the reset lands.
+    await user.type(price, '7{Enter}');
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>(/price paid per unit/i).value).toBe('5.60')
+    );
+    await user.click(screen.getByRole('button', { name: /log restock/i }));
+
+    expect(recordStockMovementMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ unit_cost_cents: 700 })
+    );
+    expect(recordStockMovementMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ unit_cost_cents: 560 })
     );
   });
 

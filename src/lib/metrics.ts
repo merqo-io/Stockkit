@@ -59,8 +59,9 @@ export function computeStockkitMetrics(input: StockkitMetricsInput): StockkitMet
 
   const restocks = movements.filter((m) => m.reason === 'restock');
   // "Revenue" has no literal equivalent here — the closest revenue-like flow
-  // is money a vendor actually spent restocking, i.e. the unit_cost_cents
-  // recorded against each 'restock' movement.
+  // is money a vendor spent restocking: the unit_cost_cents recorded against
+  // each 'restock' movement, which is the price paid, or the product's cost at
+  // that moment when no price was given.
   const revenue_cents_30d = restocks
     .filter((m) => inWindow(m.created_at, cutoff30d))
     .reduce((s, m) => s + (m.unit_cost_cents ?? 0), 0);

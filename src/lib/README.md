@@ -91,7 +91,8 @@ vendor past the first page; also ported verbatim from PayKit;
 `GET /api/merqo/metrics`, mapping StockKit's inventory domain (vendors/
 products/stock_movements) onto merqo's fixed `metricsPayloadSchema` — see
 its own header comment for the field-by-field mapping (`revenue_cents_*` is
-money spent on `restock` movements, `gmv_cents_30d` is a live
+money spent on `restock` movements, using the product's cost at that moment
+when no price was given; `gmv_cents_30d` is a live
 on-hand-inventory-value snapshot, `pending_upgrade_requests` is always `0`);
 `merqo-vendor-status.ts` — `resolveVendorStatus`: the two-step
 email-to-`{active, plan}` resolver behind `GET /api/merqo/vendor-status`,
