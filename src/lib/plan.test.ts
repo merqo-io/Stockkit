@@ -38,6 +38,7 @@ describe('ENTITLEMENTS', () => {
       maxActiveProducts: 20,
       movementHistoryLimit: 10,
       csvExport: false,
+      reportDays: 30,
     });
   });
 
@@ -47,6 +48,7 @@ describe('ENTITLEMENTS', () => {
       maxActiveProducts: null,
       movementHistoryLimit: null,
       csvExport: true,
+      reportDays: 365,
     });
   });
 });
@@ -59,6 +61,7 @@ describe('resolvePlanView', () => {
     expect(view.features).toEqual([
       { kind: 'metric', prefix: 'Up to', value: 20, suffix: 'active products' },
       { kind: 'metric', prefix: 'Last', value: 10, suffix: 'stock movements per product' },
+      { kind: 'metric', prefix: 'Stock value report for the last', value: 30, suffix: 'days' },
     ]);
   });
 
@@ -68,6 +71,8 @@ describe('resolvePlanView', () => {
     expect(view.features).toEqual([
       { kind: 'text', text: 'Unlimited products' },
       { kind: 'text', text: 'Full stock movement history' },
+      { kind: 'metric', prefix: 'Stock value report for the last', value: 365, suffix: 'days' },
+      { kind: 'text', text: 'Stock list as at any past date' },
       { kind: 'text', text: 'CSV export' },
     ]);
   });
@@ -84,7 +89,7 @@ describe('resolvePlanView', () => {
     const metrics = resolvePlanView('free', ENTITLEMENTS.free).features.filter(
       (f) => f.kind === 'metric'
     );
-    expect(metrics).toHaveLength(2);
+    expect(metrics).toHaveLength(3);
     for (const metric of metrics) {
       expect(typeof metric.value).toBe('number');
       expect(metric.prefix).not.toMatch(/\d/);

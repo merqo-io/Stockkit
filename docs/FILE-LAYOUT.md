@@ -7,8 +7,10 @@ src/app/(auth)/login/            — combined sign-in/sign-up page + completeSig
 src/app/(public)/                — landing page
 src/app/dashboard/               — vendor dashboard: layout (session + sign-out), overview stats
 src/app/dashboard/products/      — products workspace: list/detail UI + server actions
+src/app/dashboard/reports/       — stock value report page + stock list CSV action
 src/app/api/cron/stock/          — Vercel cron that sends due low-stock alerts
 src/lib/alerts/                  — low-stock alert message, merqo call, quiet hours
+src/lib/reports/                 — report periods, figures and stock list CSV
 src/proxy.ts                     — Supabase session refresh + /dashboard guard (Next 16)
 src/lib/supabase/                — browser / server / service clients + middleware helper
 src/lib/types.ts                 — DB types (hand-maintained mirror of supabase/migrations)

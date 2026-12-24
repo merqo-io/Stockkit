@@ -85,6 +85,7 @@ what the app _asks_ the database for, never what the database _permits_.
 
 - `cost-history.test.sql` checks the `0030` cost history: the baseline backfill (run from the statement the CLI recorded for the migration), `created`/`edit`/`restock` rows, the weighted-average table shared with `src/lib/stock-cost.test.ts`, a cost on every new movement, legacy NULL costs left alone, vendor isolation and append-only access.
 - `low-stock-alerts.test.sql` checks the `0031` alerts: each level transition, nothing on insert or while off, skips on recovery, archive, mute and switch-off, the first summary and what it leaves out, claim exclusivity and reclaim, retries and their reset, the cooldown, RLS and grants.
+- `stock-value-report.test.sql` checks the `0032` report: replay through restock, waste, cost edits, an archived product and missing opening movements, Singapore day edges, estimated points, the range cap, Free and lapsed limits, vendor isolation and anon refusal.
 - `ledger-retention.test.sql` checks restricted ancestor deletion, transactional opening balances and duplicate prevention.
 - `stock-write-boundary.test.sql` checks metadata-only vendor grants, validated stock RPC writes and rollback on ledger failure.
 - `core-table-grants.test.sql` checks the net table and column grants on `vendors`, `products` and `stock_movements` for `service_role` and `authenticated`, and that the service role can read all three.

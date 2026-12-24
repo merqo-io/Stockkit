@@ -16,6 +16,7 @@ interface Props {
 const NAV_LINKS = [
   { href: PAGE_ROUTES.DASHBOARD, label: 'Overview' },
   { href: PAGE_ROUTES.PRODUCTS, label: 'Products' },
+  { href: PAGE_ROUTES.REPORTS, label: 'Reports' },
 ];
 
 function isActive(path: string, href: string): boolean {

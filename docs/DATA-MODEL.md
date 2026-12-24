@@ -28,6 +28,13 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
   `(on_hand*cost + qty*price)/(on_hand+qty)`, rounded half up (the price itself
   when nothing is on hand); waste and adjustment never change it. Costs are
   whole cents, so items worth under a cent per unit need a larger unit.
+- Stock value report (`0032`), computed on read with no snapshots. Quantity at
+  the end of a Singapore day is `on_hand` minus every later movement; cost is the
+  latest `product_cost_changes` row by then, else the earliest (estimated).
+  Archived products are counted, and each day's total is rounded once.
+  `stock_value_series` and `stock_list_as_at` run as the caller under RLS, and
+  call `my_plan_is_paid()` so the Free limit (30 days, no stock list) also holds
+  for direct calls.
 - The only write path for a stock change is `stockkit.record_stock_movement`
   (SECURITY DEFINER with an explicit `auth.uid()` ownership check, `0019`):
   applies the delta to `on_hand`,

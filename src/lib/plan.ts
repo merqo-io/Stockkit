@@ -13,6 +13,8 @@ export interface Entitlement {
   maxActiveProducts: number | null;
   movementHistoryLimit: number | null;
   csvExport: boolean;
+  // Mirrors the range check in stockkit.stock_value_series (migration 0032).
+  reportDays: number;
 }
 
 const FREE: Entitlement = {
@@ -20,6 +22,7 @@ const FREE: Entitlement = {
   maxActiveProducts: 20,
   movementHistoryLimit: 10,
   csvExport: false,
+  reportDays: 30,
 };
 
 const PRO: Entitlement = {
@@ -27,6 +30,7 @@ const PRO: Entitlement = {
   maxActiveProducts: null,
   movementHistoryLimit: null,
   csvExport: true,
+  reportDays: 365,
 };
 
 export const ENTITLEMENTS: Record<Tier, Entitlement> = { free: FREE, pro: PRO };
@@ -90,6 +94,13 @@ export function resolvePlanView(plan: Tier, entitlement: Entitlement): PlanView 
           suffix: 'stock movements per product',
         },
   ];
+  features.push({
+    kind: 'metric',
+    prefix: 'Stock value report for the last',
+    value: entitlement.reportDays,
+    suffix: 'days',
+  });
+  if (plan === 'pro') features.push({ kind: 'text', text: 'Stock list as at any past date' });
   if (entitlement.csvExport) features.push({ kind: 'text', text: 'CSV export' });
 
   return {

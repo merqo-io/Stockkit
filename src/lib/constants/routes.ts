@@ -2,6 +2,7 @@ export const PAGE_ROUTES = {
   HOME: '/',
   DASHBOARD: '/dashboard',
   PRODUCTS: '/dashboard/products',
+  REPORTS: '/dashboard/reports',
   PLAN: '/dashboard/plan',
   LOGIN: '/login',
   RESET_PASSWORD: '/reset-password',

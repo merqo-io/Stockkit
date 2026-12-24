@@ -81,6 +81,10 @@ describe('DashboardNav', () => {
       'href',
       '/dashboard/products'
     );
+    expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute(
+      'href',
+      '/dashboard/reports'
+    );
   });
 
   it('highlights Products as active when on a products route', () => {
