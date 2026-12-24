@@ -120,6 +120,27 @@ describe('vendors page', () => {
     expect(screen.getByText(title)).toBeInTheDocument();
   });
 
+  it('labels a vendor without a paid plan as Free', async () => {
+    listVendorsMock.mockResolvedValue({
+      rows: [
+        {
+          id: VENDOR_ID,
+          name: 'Kopi Corner',
+          href: `/admin/vendors/${VENDOR_ID}`,
+          status: 'quiet',
+          plan: 'free',
+          createdAt: '2026-11-01T00:00:00Z',
+          productCount: 4,
+        },
+      ],
+      total: 1,
+    });
+    render(await AdminVendorsPage(search()));
+    const table = within(screen.getByRole('table'));
+    expect(table.getByText('Free')).toBeInTheDocument();
+    expect(table.queryByText('Pro')).not.toBeInTheDocument();
+  });
+
   it('shows the failed state', async () => {
     listVendorsMock.mockRejectedValue(new Error('boom'));
     render(await AdminVendorsPage(search()));
@@ -128,6 +149,34 @@ describe('vendors page', () => {
 });
 
 describe('vendor page', () => {
+  it('shows the free plan, the last movement and movements of a deleted product', async () => {
+    loadVendorMock.mockResolvedValue({
+      ...detail,
+      plan: 'free',
+      productCount: 0,
+      activeProductCount: 0,
+      totalMovements: 1,
+      lastMovementAt: '2026-12-01T00:00:00Z',
+      products: [],
+      movements: [
+        {
+          id: 'm1',
+          delta: -3,
+          reason: 'waste',
+          createdAt: '2026-12-01T00:00:00Z',
+          productName: null,
+        },
+      ],
+    });
+    render(await AdminVendorDetailPage(vendorProps));
+
+    expect(screen.getByText('Free')).toBeInTheDocument();
+    expect(screen.queryByText('None yet')).not.toBeInTheDocument();
+    expect(screen.getByText('No products yet.')).toBeInTheDocument();
+    expect(screen.getByText('Unknown product')).toBeInTheDocument();
+    expect(screen.getByText('-3')).toHaveClass('text-stock-out');
+  });
+
   it('shows the status, facts, reasons and the capped products', async () => {
     render(await AdminVendorDetailPage(vendorProps));
 

@@ -23,6 +23,8 @@ only.
 stockkit vendor row, 429 rate limited, 503 failed read. A vendor with no
 activity gets zeros with 200.
 
+`route.test.ts` also checks that a missing movement count answers 503, not zero.
+
 ## Parent
 
 [merqo](../README.md)

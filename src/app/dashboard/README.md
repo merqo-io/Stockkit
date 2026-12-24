@@ -127,6 +127,9 @@ log-not-throw on failure. `dashboard-nav.dom.test.tsx`'s account-menu-order
 test now expects a "Theme · System" entry, matching `@merqo/ui` v0.19.0's
 collapsed theme submenu.
 
+`layout.test.tsx` also covers the signed-out redirect and ignores an avatar URL
+that is not a string.
+
 ## Boundary and coverage
 
 Dashboard tests assert session and preference ownership in addition to navigation rendering. The tour stamp is cosmetic and best-effort: read or write failures must not block dashboard navigation. Product writes remain session-scoped server actions and constrained database functions.

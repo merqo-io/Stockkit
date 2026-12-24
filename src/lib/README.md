@@ -163,6 +163,13 @@ vendor whose stall name only lives in the shared table (set from another
 merqo kit, or via Google OAuth sign-in, which never creates a local
 `vendors` row) doesn't see a stale/fallback name in the nav.
 
+`pnpm test:mutation` runs Stryker over `src/lib` (`stryker.conf.json`). It is
+advisory: no score fails it. Scope a run with `--mutate "src/lib/stock.ts"`.
+Only the tests beside `src/lib` run (`vitest.stryker.config.ts`), and
+module-level (static) mutants are skipped.
+`legal-gate.test.ts` covers the cached and fetched answers and the redirect
+to `/legal/accept`.
+
 ## Replaced-avatar cleanup
 
 `image-upload-adapter.ts` also exports `removeReplacedAvatar(url)`, a best-effort delete of an avatar image that is no longer referenced. `ImageUploader` writes every upload under a fresh random name, so without it each avatar change left the previous image in storage forever. It checks every public avatar bucket (`booth-images`, `vendor-images`, `vendor-avatars`), because all five merqo apps share one signed-in user and so one `avatar_url`, which may have been set from any of them. It uses `@merqo/ui`'s `storagePathFromPublicUrl`, so an OAuth provider picture (a Google profile photo) is never treated as ours to delete, and it never throws. Each bucket's owner-folder DELETE policy still bounds what a vendor can remove.

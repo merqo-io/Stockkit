@@ -4,6 +4,8 @@
 
 ### Added
 
+- On-demand mutation testing for `src/lib` (`pnpm test:mutation`, advisory), and tests for the signed-out, denied and failed-read paths that had none, including database policy checks for the admin tables and avatar storage.
+
 - Product cost is recorded over time and every new stock movement stores a cost. A restock with a price now updates the product's cost to the weighted average, and the restock form previews it. Migration `0030` must be applied before this ships.
 - Staff `/admin` on the shared portal standard: search, status filter and paging on the vendor list; a page for each vendor with key facts, what needs attention, products, recent stock movements and audit activity; action and date filters with paging on Activity; a link to merqo admin and the signed-in staff email in the header. The contract test and the access-check lint rule are on.
 
