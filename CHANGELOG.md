@@ -27,7 +27,8 @@
 
 ### Changed
 
-- Bumped `@merqo/ui` to 0.83.0: the festive components, plus shared admin fixes (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen).
+- Bumped `@merqo/ui` to 0.84.0: the festive components, plus shared admin fixes (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen).
+- A vendor whose terms acceptance was confirmed in the last 24 hours is no longer sent to the accept page when merqo gives no answer.
 - Bumped `@merqo/ui` to 0.82.0 for the admin page templates, manifest and checks.
 - Admin Activity shows staff by email, merqo provisioning as System and only vendor names in the Vendor column; the header link to the dashboard reads "Dashboard".
 - Bumped `@merqo/ui` to 0.81.0: SkeletonReveal, Input/Textarea `showCount`, skeleton `delayMs`, StatTile `animateValue`; TabsList sliding indicator, popovers scale from their trigger, DataTable long-token wrapping, 44px PricingLadder toggle.
