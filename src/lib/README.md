@@ -198,3 +198,5 @@ Auth error copy and the password policy hint come from `@merqo/ui` (`authErrorMe
 `schemas.ts` is UTF-8 and its user-facing messages must keep real characters (em dash, ellipsis); `schemas.test.ts` fails on double-encoded text.
 
 The unused `loginSchema` and `LoginInput` are removed; Supabase enforces the sign-in password rules.
+
+`reports/` — periods, figures and the stock list CSV behind `/dashboard/reports` (own README). `plan.ts` entitlements carry `reportDays`, and `types.ts` mirrors the `0032` functions.
