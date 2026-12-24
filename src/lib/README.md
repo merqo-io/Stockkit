@@ -140,9 +140,10 @@ the legal-acceptance gate. StockKit owns no acceptance record — merqo does —
 so currency is a bearer-authed `GET /api/merqo/legal-status` call (checked
 against `@merqo/ui`'s `LEGAL_VERSIONS` via `isLegalCurrent`), cached in the
 new `legal_check_state` table (migration `0016`) for a 5-minute TTL,
-mirroring merqo's own `vendor_sync_state` throttle. Fails closed: a missing
-`MERQO_CUSTOMER_SECRET`, an unreachable merqo, or a non-2xx response all
-resolve to "not current". `requireCurrentLegalAcceptance` is the
+mirroring merqo's own `vendor_sync_state` throttle. When merqo is unreachable
+or answers non-2xx, a cached acceptance under 24 hours old keeps the vendor in.
+Otherwise it fails closed: with no such row, or no `MERQO_CUSTOMER_SECRET`,
+the answer is "not current". `requireCurrentLegalAcceptance` is the
 `redirect('/legal/accept')` companion, called from
 `src/app/dashboard/layout.tsx` right after its own `/login` check — StockKit
 has no shared `requireVendor`-style gate helper (unlike QKit, LoopKit, PayKit),
@@ -190,6 +191,8 @@ retain failure reporting; cleanup failure cannot reverse completed work.
 `nonce-prefixes.ts` lists the routes that get a CSP nonce (the shared `createProxy` in `proxy.ts` builds the policy); `columns.ts` lists the columns each table read selects; `admin.ts` also requires `aal2` in `requireAdmin()`.
 
 `rate-limit.ts` — `clientIp` (trusted headers only, never the first `x-forwarded-for` hop), `checkLimits` (calls `stockkit.check_rate_limit`, migration 0024; returns allowed, limited or error so callers pick fail-open or fail-closed) and `userAndIpSpecs`. `merqo-auth.ts` also exports `guardMerqoRoute` (rate limit then bearer, with 401 logging).
+
+`alerts/` — sends low-stock Telegram alerts through merqo (own README).
 
 `ensure-vendor-row.ts` — `ensureVendorRow(supabase, knownUser?)`: upserts the
 local `vendors` row (`ignoreDuplicates`) for the signed-in user; shared by

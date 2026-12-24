@@ -3,11 +3,17 @@
 Combined sign-in/sign-up page. `page.tsx` is a thin `Suspense` wrapper;
 `login-form.tsx` is the client component. It wraps `@merqo/ui`'s `LoginForm`
 (email and password, Google, forgot password, sign-in/sign-up toggle) in
-`AuthShell`, and supplies the Supabase callbacks: `signInWithPassword`,
+`AuthShell` (which renders the page's `<main>`, so nothing wraps it), and supplies the Supabase callbacks: `signInWithPassword`,
 `signUp`, `signInWithOAuth` (forces `hl=en` on the consent screen, cross-kit
 parity) and `resetPasswordForEmail`. `actions.ts` has `completeSignup`, the
 server action that creates the `vendors` row after a new signup.
 
+- During a festival run the shell takes `FestiveLoginDecoration` as
+  `decoration`, a corner `FestiveMotif` as `signature` and a second motif
+  beside the wordmark, outside the home link. None is given `now`, so the
+  server HTML is plain and the browser clock decides after hydration.
+- The shell's card column is set to `w-fit` through `className`, which keeps
+  the card as wide as its form (up to the shell's `max-w-md`).
 - Sign-up adds a "Business name" field through the form's `signUpFields`. The
   shared form hands callbacks only email and password, so the name lives in
   local state and is validated with `vendorSchema` inside the sign-up

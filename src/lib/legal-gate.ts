@@ -7,8 +7,9 @@ import { createServiceClient } from '@/lib/supabase/server';
  * Is this vendor's terms + privacy acceptance current with the versions
  * @merqo/ui's LEGAL_VERSIONS requires? merqo owns the acceptance record; the
  * shared check asks merqo and caches the answer in stockkit.legal_check_state.
- * It fails closed, so a missing secret or unreachable merqo routes the vendor
- * to /legal/accept rather than past the gate.
+ * When merqo gives no answer, a cached acceptance under 24 hours old keeps the
+ * vendor in. Otherwise it fails closed, so a missing secret or unreachable merqo
+ * routes the vendor to /legal/accept rather than past the gate.
  */
 export function checkLegalAcceptance(email: string): Promise<boolean> {
   return check(email, {

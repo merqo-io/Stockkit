@@ -130,6 +130,21 @@ describe('checkLegalAcceptance', () => {
     expect(await checkLegalAcceptance('vendor@example.com')).toBe(false);
   });
 
+  it.each([
+    ['under', 23, true],
+    ['over', 25, false],
+  ])(
+    'with no answer from merqo, a cached acceptance %s 24 hours old (%i h) gives %s',
+    async (_age, hours, expected) => {
+      const checkedAt = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+      const { client } = clientWith({ cached: { checked_at: checkedAt, is_current: true } });
+      vi.mocked(createServiceClient).mockResolvedValue(client as never);
+      global.fetch = vi.fn().mockRejectedValue(new Error('network')) as never;
+
+      expect(await checkLegalAcceptance('vendor@example.com')).toBe(expected);
+    }
+  );
+
   it('fails closed (returns false) when MERQO_CUSTOMER_SECRET is unset', async () => {
     delete process.env.MERQO_CUSTOMER_SECRET;
     const { client } = clientWith({ cached: null });

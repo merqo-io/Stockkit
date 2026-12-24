@@ -1,6 +1,6 @@
 'use client';
 
-import { DashboardNav as SharedDashboardNav, getSwitchKits } from '@merqo/ui';
+import { FestiveMotif, getSwitchKits, DashboardNav as SharedDashboardNav } from '@merqo/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,6 +11,8 @@ import { PAGE_ROUTES } from '@/lib/constants/routes';
 interface Props {
   accountLabel: string;
   avatarUrl?: string | null;
+  /** The server's current instant, so the festive ornament is in its HTML. */
+  now?: string;
 }
 
 const NAV_LINKS = [
@@ -30,7 +32,7 @@ function tourAnchor(href: string): string {
 const WORDMARK = (
   <Link
     href={PAGE_ROUTES.DASHBOARD}
-    className="font-display shrink-0 text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80"
+    className="font-display text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80"
   >
     <BrandText />
   </Link>
@@ -44,12 +46,19 @@ const WORDMARK = (
  * wiring: the shared sign-out action plus the shared Feedback/Get-help throw-adapters from
  * `@/components/account-menu-wiring`.
  */
-export function DashboardNav({ accountLabel, avatarUrl = null }: Props) {
+export function DashboardNav({ accountLabel, avatarUrl = null, now }: Props) {
   const pathname = usePathname();
 
   return (
     <SharedDashboardNav
-      wordmark={WORDMARK}
+      festiveSwitch
+      wordmark={
+        // The ornament sits beside the link so the hover fade leaves it alone.
+        <span className="relative flex shrink-0">
+          {WORDMARK}
+          <FestiveMotif now={now} />
+        </span>
+      }
       navLinks={NAV_LINKS}
       isActiveHref={(href) => isActive(pathname, href)}
       tourAnchor={tourAnchor}
