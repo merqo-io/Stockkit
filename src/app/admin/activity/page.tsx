@@ -1,31 +1,35 @@
-import { PageHeader, type AuditLogEntry } from '@merqo/ui';
+import Form from 'next/form';
+import Link from 'next/link';
 
-import { AdminActivityLog } from '@/app/admin/activity/activity-log';
 import { requireAdmin } from '@/lib/admin';
-import { auditLog } from '@/lib/admin-data';
+import { listAudit } from '@/lib/admin-data';
+import { admin, LEGACY_ACTIONS } from '@/lib/admin-manifest';
+import { loadFailed } from '@/lib/load-failed';
+import { AdminActivityPage, parseAdminActivityParams, type AdminSearchParams } from '@merqo/ui';
 
 export const revalidate = 0;
 
-export default async function AdminActivityPage() {
+export default async function AdminActivityLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<AdminSearchParams>;
+}) {
   await requireAdmin();
 
-  const rows = await auditLog(100);
-  const entries: AuditLogEntry[] = rows.map((row) => ({
-    id: row.id,
-    actor: row.actor,
-    action: row.action,
-    target: row.target,
-    detail: row.detail,
-    createdAt: row.created_at,
-  }));
+  const state = parseAdminActivityParams(await searchParams, admin, {
+    legacyActions: LEGACY_ACTIONS,
+  });
+  const result = await listAudit(state).catch(loadFailed);
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-7">
-      <PageHeader eyebrow="Internal" title="Activity">
-        The most recent admin- and vendor-initiated actions worth reconstructing later.
-      </PageHeader>
-
-      <AdminActivityLog entries={entries} />
-    </main>
+    <AdminActivityPage
+      manifest={admin}
+      legacyActions={LEGACY_ACTIONS}
+      state={state}
+      result={result}
+      description="Admin, vendor and merqo actions worth reconstructing later. Dates are Singapore days."
+      LinkComponent={Link}
+      FormComponent={Form}
+    />
   );
 }

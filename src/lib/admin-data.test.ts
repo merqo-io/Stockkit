@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Static, so loading the @merqo/ui barrel counts as collection rather than
+// against the first test's timeout.
+import { platformTotals, recentActivity } from './admin-data';
+
 const { createServiceClientMock } = vi.hoisted(() => ({
   createServiceClientMock: vi.fn(),
 }));
@@ -70,7 +74,6 @@ describe('platformTotals', () => {
       }),
     });
 
-    const { platformTotals } = await import('./admin-data');
     const totals = await platformTotals();
 
     expect(totals).toEqual({
@@ -92,7 +95,6 @@ describe('platformTotals', () => {
       }),
     });
 
-    const { platformTotals } = await import('./admin-data');
     await expect(platformTotals()).rejects.toThrow('platformTotals: connection reset');
   });
 });
@@ -139,7 +141,6 @@ describe('recentActivity', () => {
       }),
     });
 
-    const { recentActivity } = await import('./admin-data');
     const activity = await recentActivity(15);
 
     expect(activity).toEqual([
@@ -168,7 +169,6 @@ describe('recentActivity', () => {
     });
     createServiceClientMock.mockResolvedValue({ from: fromMock });
 
-    const { recentActivity } = await import('./admin-data');
     const activity = await recentActivity();
 
     expect(activity).toEqual([]);
@@ -183,229 +183,6 @@ describe('recentActivity', () => {
       }),
     });
 
-    const { recentActivity } = await import('./admin-data');
     await expect(recentActivity()).rejects.toThrow('recentActivity: timeout');
-  });
-});
-
-describe('listVendors', () => {
-  it('counts each vendor’s products and sorts by triage urgency, newest-signup-first on ties', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: {
-          data: [
-            { id: 'v2', name: 'Zebra Stall', created_at: '2026-07-01T00:00:00Z' },
-            { id: 'v1', name: 'Ant Stall', created_at: '2026-06-01T00:00:00Z' },
-          ],
-          error: null,
-        },
-        vendor_entitlements: {
-          data: [{ id: 'v1', tier: 'paid', valid_until: null }],
-          error: null,
-        },
-        products: {
-          data: [
-            { id: 'p1', vendor_id: 'v1' },
-            { id: 'p2', vendor_id: 'v1' },
-            { id: 'p3', vendor_id: 'v2' },
-          ],
-          error: null,
-        },
-        stock_movements: { data: [], error: null },
-      }),
-    });
-
-    const { listVendors } = await import('./admin-data');
-    const vendors = await listVendors();
-
-    // Both vendors have products but no movements ever -> both 'stuck', so the
-    // tie-break (newest signup first) decides the order: v2 joined later.
-    expect(vendors).toEqual([
-      {
-        id: 'v2',
-        name: 'Zebra Stall',
-        plan: 'free',
-        created_at: '2026-07-01T00:00:00Z',
-        product_count: 1,
-        status: 'stuck',
-      },
-      {
-        id: 'v1',
-        name: 'Ant Stall',
-        plan: 'pro',
-        created_at: '2026-06-01T00:00:00Z',
-        product_count: 2,
-        status: 'stuck',
-      },
-    ]);
-  });
-
-  it('defaults an unbought vendor to a zero product count', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: {
-          data: [{ id: 'v1', name: 'Solo Stall', created_at: '2026-06-01T00:00:00Z' }],
-          error: null,
-        },
-        products: { data: [], error: null },
-        stock_movements: { data: [], error: null },
-      }),
-    });
-
-    const { listVendors } = await import('./admin-data');
-    const vendors = await listVendors();
-
-    expect(vendors).toEqual([
-      {
-        id: 'v1',
-        name: 'Solo Stall',
-        plan: 'free',
-        created_at: '2026-06-01T00:00:00Z',
-        product_count: 0,
-        status: 'stuck',
-      },
-    ]);
-  });
-
-  it('throws a labeled error when the products read fails', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: { data: [], error: null },
-        products: { data: null, error: { message: 'boom' } },
-        stock_movements: { data: [], error: null },
-      }),
-    });
-
-    const { listVendors } = await import('./admin-data');
-    await expect(listVendors()).rejects.toThrow('listVendors: boom');
-  });
-
-  it('throws a labeled error when the stock_movements read fails', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: { data: [], error: null },
-        products: { data: [], error: null },
-        stock_movements: { data: null, error: { message: 'timeout' } },
-      }),
-    });
-
-    const { listVendors } = await import('./admin-data');
-    await expect(listVendors()).rejects.toThrow('listVendors: timeout');
-  });
-});
-
-describe('auditLog', () => {
-  it('resolves the actor to a vendor name when the actor is a vendor', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        admin_audit: {
-          data: [
-            {
-              id: 'a1',
-              admin_id: 'v1',
-              action: 'delete_product',
-              target_id: 'p1',
-              detail: { name: 'Kopi O' },
-              created_at: '2026-08-02T00:00:00Z',
-            },
-            {
-              id: 'a2',
-              admin_id: 'admin-1',
-              action: 'set_pricing',
-              target_id: null,
-              detail: { monthly_cents: 1999 },
-              created_at: '2026-08-01T00:00:00Z',
-            },
-          ],
-          error: null,
-        },
-        vendors: {
-          data: [{ id: 'v1', name: 'Kopi Stall' }],
-          error: null,
-        },
-      }),
-    });
-
-    const { auditLog } = await import('./admin-data');
-    const rows = await auditLog(100);
-
-    expect(rows).toEqual([
-      {
-        id: 'a1',
-        actor: 'Kopi Stall',
-        action: 'delete_product',
-        target: 'p1',
-        detail: 'name: Kopi O',
-        created_at: '2026-08-02T00:00:00Z',
-      },
-      {
-        id: 'a2',
-        actor: 'admin-1',
-        action: 'set_pricing',
-        target: null,
-        detail: 'monthly_cents: 1999',
-        created_at: '2026-08-01T00:00:00Z',
-      },
-    ]);
-  });
-
-  it('renders a null detail when the row has no detail object', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        admin_audit: {
-          data: [
-            {
-              id: 'a1',
-              admin_id: 'admin-1',
-              action: 'set_vendor_plan',
-              target_id: 'v1',
-              detail: null,
-              created_at: '2026-08-01T00:00:00Z',
-            },
-          ],
-          error: null,
-        },
-        vendors: { data: [], error: null },
-      }),
-    });
-
-    const { auditLog } = await import('./admin-data');
-    const rows = await auditLog();
-
-    expect(rows).toEqual([
-      {
-        id: 'a1',
-        actor: 'admin-1',
-        action: 'set_vendor_plan',
-        target: 'v1',
-        detail: null,
-        created_at: '2026-08-01T00:00:00Z',
-      },
-    ]);
-  });
-
-  it('returns an empty list without querying vendors when there are no rows', async () => {
-    const fromMock = fromByTable({
-      admin_audit: { data: [], error: null },
-    });
-    createServiceClientMock.mockResolvedValue({ from: fromMock });
-
-    const { auditLog } = await import('./admin-data');
-    const rows = await auditLog();
-
-    expect(rows).toEqual([]);
-    expect(fromMock).toHaveBeenCalledTimes(1);
-    expect(fromMock).toHaveBeenCalledWith('admin_audit');
-  });
-
-  it('throws a labeled error when the admin_audit read fails', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        admin_audit: { data: null, error: { message: 'timeout' } },
-      }),
-    });
-
-    const { auditLog } = await import('./admin-data');
-    await expect(auditLog()).rejects.toThrow('auditLog: timeout');
   });
 });

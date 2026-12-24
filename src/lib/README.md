@@ -30,20 +30,14 @@ mutating action worth reconstructing or disputing later: the admin actions
 the product identity and stock ledger; migration 0018 prevents parent deletion
 from cascading through existing movement rows. Client initialization and insert
 rejections are logged and contained along with returned database errors; `admin-data.ts` —
-`platformTotals()`/`recentActivity(limit)`/`listVendors()`/`auditLog(limit)`:
-cross-vendor reads for the admin console via the service-role client
-(RLS-exempt on purpose), aggregated in TS over flat
-`vendors`/`products`/`stock_movements`/`admin_audit` reads, with plans from the
-`vendor_entitlements` cache; `auditLog(limit)` reads `admin_audit` most-recent-first, resolving
-each row's `admin_id` to a vendor name the same way `recentActivity`
-resolves `vendor_id` (batched `vendors` lookup, falling back to the raw id
-when the actor isn't a vendor — e.g. an admin with no vendor row of their
-own) and flattening the `detail` jsonb column into a readable
-`"key: value"` line for `src/app/admin/activity/page.tsx`'s
-`@merqo/ui` `AuditLogTable`; `listVendors()` also rolls every vendor's
-products/movements through `vendor-health.ts`'s `buildVendorHealth()` to
-attach a triage `status`, then sorts most-urgent first via `statusRank()`
-(ties keep the newest signup on top);
+`platformTotals()`/`recentActivity(limit)`/`listVendors(state)`/`loadVendor(id)`/`listAudit(state)`:
+reads for the admin console via the service-role client. `listVendors` rolls
+products and movements up through `vendor-health.ts`, then searches, filters
+and pages in memory. `loadVendor` reads one vendor's rows. `listAudit` pages
+`admin_audit` in the database and resolves actors and vendors;
+`admin-manifest.ts`: the staff portal manifest and the names of audit actions no
+capability covers; `load-failed.ts`: the admin pages' catch, which lets
+`notFound` and redirects through;
 `vendor-health.ts` — per-vendor triage status
 (`attention`/`stuck`/`quiet`/`new`/`healthy`, `VendorStatus`), StockKit's
 adaptation of QKit's `admin-vendor-health.ts` pattern to inventory-management

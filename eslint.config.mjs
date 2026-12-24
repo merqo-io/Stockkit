@@ -1,4 +1,4 @@
-import { merqoEslintPreset, merqoNoLocalCopies } from '@merqo/ui/eslint';
+import { merqoAdminAccess, merqoEslintPreset, merqoNoLocalCopies } from '@merqo/ui/eslint';
 import coreWebVitals from 'eslint-config-next/core-web-vitals';
 import typescript from 'eslint-config-next/typescript';
 import sonarjs from 'eslint-plugin-sonarjs';
@@ -32,6 +32,8 @@ const config = [
       'dashboard-tour',
     ],
   }),
+  // Every /admin page, layout and server action checks access before anything else.
+  ...merqoAdminAccess(),
   {
     ignores: [
       '.next/**',
