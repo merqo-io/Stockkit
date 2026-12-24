@@ -10,9 +10,20 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
 - `stock_movements` — append-only ledger (`restock` / `waste` / `adjustment` /
   `initial`). No update/delete RLS policy — default-deny keeps it immutable,
   even for the row's own owner.
+  Every movement written since `0030` stores `unit_cost_cents`: the price paid
+  on a priced restock, otherwise the product's cost at that moment. Older rows
+  may be NULL.
+- `product_cost_changes` (`0030`): append-only history of `products.unit_cost_cents`,
+  `source` one of `baseline` (cost when `0030` ran), `created`, `edit`,
+  `restock`. Written only by the `products` trigger; owner SELECT through RLS,
+  service role SELECT only. Values before a product's first row are estimates.
+  A priced restock sets the product's cost to the weighted average
+  `(on_hand*cost + qty*price)/(on_hand+qty)`, rounded half up (the price itself
+  when nothing is on hand); waste and adjustment never change it. Costs are
+  whole cents, so items worth under a cent per unit need a larger unit.
 - The only write path for a stock change is `stockkit.record_stock_movement`
-  (SECURITY INVOKER — the caller is always the vendor acting on their own
-  data, so RLS already authorizes it): applies the delta to `on_hand`,
+  (SECURITY DEFINER with an explicit `auth.uid()` ownership check, `0019`):
+  applies the delta to `on_hand`,
   rejects a move that would take it below zero, and appends the ledger row,
   atomically (one function body = one implicit transaction).
 - RLS: a vendor sees/edits only their own `vendors` row, `products`, and

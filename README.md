@@ -334,7 +334,9 @@ Tests that mock Supabase and call a server action import the action module stati
   stats.
 - `stock_movements` — an append-only ledger (no update/delete RLS policy) of every quantity
   change: `restock`, `waste`, `adjustment`, or the `initial` opening balance recorded when a
-  product is first created with a nonzero starting count.
+  product is first created with a nonzero starting count. Each movement stores a unit cost.
+- `product_cost_changes`: append-only history of each product's unit cost. A restock with a price
+  paid moves the product's cost to the weighted average.
 
 Authorization is enforced in Postgres via RLS: a vendor only ever sees and mutates their own
 `vendors`/`products`/`stock_movements` rows. Every policy wraps `auth.uid()` in a scalar subquery

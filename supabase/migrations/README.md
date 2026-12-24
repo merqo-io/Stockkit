@@ -220,6 +220,8 @@ is ever edited after landing — a later migration corrects an earlier one.
 
 - **`0018_ledger_retention_and_opening_balance.sql`** changes ledger ancestry to restricted deletion, creates opening movements transactionally and prevents duplicate initial rows. Archive products instead of deleting their audit history.
 
+- **`0030_cost_history.sql`** adds `product_cost_changes` (append-only cost history, filled by a `products` trigger, one `baseline` row per existing product), makes `record_stock_movement` and the opening-balance trigger store a cost on every new movement, and averages the product cost on a priced restock. Additive; existing movements keep their cost, including NULL. Its header carries the rollback steps. Apply by hand (staging, then prod) before deploying the form that previews the average. `cost-history.test.sql` covers it.
+
 ## Connectivity
 
 Applied via the Supabase CLI (`supabase db push`/`db reset`) against the

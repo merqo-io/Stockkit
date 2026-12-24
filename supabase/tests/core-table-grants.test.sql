@@ -31,6 +31,13 @@ select ok(not has_table_privilege('authenticated', 'stockkit.stock_movements', p
   'stock_movements: authenticated lacks ' || privilege)
 from unnest(array['INSERT', 'UPDATE', 'DELETE']) as privilege;
 
+select ok(has_table_privilege(role, 'stockkit.product_cost_changes', 'SELECT'),
+  'product_cost_changes: ' || role || ' can select')
+from unnest(array['authenticated', 'service_role']) as role;
+select ok(not has_table_privilege('authenticated', 'stockkit.product_cost_changes', privilege),
+  'product_cost_changes: authenticated lacks ' || privilege)
+from unnest(array['INSERT', 'UPDATE', 'DELETE']) as privilege;
+
 set local role service_role;
 select lives_ok($$ select count(*) from stockkit.vendors $$,
   'service role can read vendors');
@@ -38,6 +45,8 @@ select lives_ok($$ select count(*) from stockkit.products $$,
   'service role can read products');
 select lives_ok($$ select count(*) from stockkit.stock_movements $$,
   'service role can read stock movements');
+select lives_ok($$ select count(*) from stockkit.product_cost_changes $$,
+  'service role can read cost history');
 reset role;
 
 select * from finish();

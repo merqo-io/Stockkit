@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -43,11 +43,13 @@ afterEach(() => {
 });
 
 describe('StockLogForm', () => {
-  it('sends the last valid restock unit cost when the field holds an unparseable amount', async () => {
+  it('sends the last valid restock price when the field holds an unparseable amount', async () => {
     const user = userEvent.setup();
     render(<StockLogForm product={product} onRecorded={vi.fn()} />);
 
-    const costInput = screen.getByLabelText<HTMLInputElement>(/unit cost this restock/i);
+    // A failed save keeps the typed price in the field.
+    recordStockMovementMock.mockResolvedValueOnce({ success: false, error: 'Offline' });
+    const costInput = screen.getByLabelText<HTMLInputElement>(/price paid per unit/i);
     await user.clear(costInput);
     await user.type(costInput, '6.25x');
     await user.click(screen.getByRole('button', { name: /restock/i }));
@@ -58,13 +60,88 @@ describe('StockLogForm', () => {
     );
   });
 
-  it('explains that the restock unit cost stays on the ledger row', async () => {
+  it('explains that the price is averaged into the product cost', async () => {
     const user = userEvent.setup();
     render(<StockLogForm product={product} onRecorded={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: /about cost on the ledger/i }));
+    await user.click(screen.getByRole('button', { name: /about the price paid/i }));
 
-    expect(await screen.findByText(/does not change the product's unit cost/i)).toBeTruthy();
+    expect(await screen.findByText(/averaged into the product's cost/i)).toBeTruthy();
+  });
+
+  it('previews the average cost before saving', async () => {
+    const user = userEvent.setup();
+    render(<StockLogForm product={product} onRecorded={vi.fn()} />);
+    const preview = () => document.getElementById('movement-cost-preview')?.textContent;
+
+    const quantity = screen.getByLabelText('Quantity');
+    await user.clear(quantity);
+    await user.type(quantity, '10');
+    const price = screen.getByLabelText(/price paid per unit/i);
+    await user.clear(price);
+    await user.type(price, '7.01');
+
+    expect(preview()).toBe('Average cost after saving: S$6.01 per kg');
+    expect(screen.getByText('S$6.01').className).toContain('font-mono');
+
+    await user.clear(quantity);
+    expect(preview()).toBe('Average cost stays at S$5.00 per kg');
+  });
+
+  it('sends no price, not zero, when the price field is blank', async () => {
+    const user = userEvent.setup();
+    render(<StockLogForm product={product} onRecorded={vi.fn()} />);
+
+    await user.clear(screen.getByLabelText(/price paid per unit/i));
+    expect(document.getElementById('movement-cost-preview')?.textContent).toBe(
+      'Average cost stays at S$5.00 per kg'
+    );
+    await user.click(screen.getByRole('button', { name: /log restock/i }));
+
+    expect(recordStockMovementMock).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: 'restock', unit_cost_cents: undefined })
+    );
+  });
+
+  it('does not send the previous price with the next restock', async () => {
+    recordStockMovementMock.mockResolvedValue({
+      success: true,
+      product: { ...product, unit_cost_cents: 560, on_hand: 11 },
+    });
+    const user = userEvent.setup();
+    render(<StockLogForm product={product} onRecorded={vi.fn()} />);
+
+    const price = screen.getByLabelText<HTMLInputElement>(/price paid per unit/i);
+    await user.clear(price);
+    // Submitted from the field itself, so it still has focus when the reset lands.
+    await user.type(price, '7{Enter}');
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>(/price paid per unit/i).value).toBe('5.60')
+    );
+    await user.click(screen.getByRole('button', { name: /log restock/i }));
+
+    expect(recordStockMovementMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ unit_cost_cents: 700 })
+    );
+    expect(recordStockMovementMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ unit_cost_cents: 560 })
+    );
+  });
+
+  it('sends a zero price as a real price', async () => {
+    const user = userEvent.setup();
+    render(<StockLogForm product={product} onRecorded={vi.fn()} />);
+
+    const price = screen.getByLabelText(/price paid per unit/i);
+    await user.clear(price);
+    await user.type(price, '0');
+    await user.click(screen.getByRole('button', { name: /log restock/i }));
+
+    expect(recordStockMovementMock).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: 'restock', unit_cost_cents: 0 })
+    );
   });
 
   it('records a movement and reports it to onRecorded', async () => {
