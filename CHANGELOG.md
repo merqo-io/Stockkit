@@ -4,6 +4,7 @@
 
 ### Added
 
+- Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space below the content. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on admin pages, on customer-facing pages or in print.
 - Product cost is recorded over time and every new stock movement stores a cost. A restock with a price now updates the product's cost to the weighted average, and the restock form previews it. Migration `0030` must be applied before this ships.
 - Staff `/admin` on the shared portal standard: search, status filter and paging on the vendor list; a page for each vendor with key facts, what needs attention, products, recent stock movements and audit activity; action and date filters with paging on Activity; a link to merqo admin and the signed-in staff email in the header. The contract test and the access-check lint rule are on.
 
@@ -19,12 +20,15 @@
 
 ### Fixed
 
+- The sign-in page no longer nests one `<main>` in another, which made it scroll 40px on a screen it fits.
 - The signed-out landing header fits a 320px screen: below 360px the wordmark is smaller and the button reads "Join waitlist".
 - The signed-out landing header no longer overflows at 375px wide: "Sign in" is a compact text link with a 44px tap target instead of a padded ghost button.
 - Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
 
 ### Changed
 
+- Bumped `@merqo/ui` to 0.84.0: the festive components, plus shared admin fixes (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen).
+- A vendor whose terms acceptance was confirmed in the last 24 hours is no longer sent to the accept page when merqo gives no answer.
 - Bumped `@merqo/ui` to 0.82.0 for the admin page templates, manifest and checks.
 - Admin Activity shows staff by email, merqo provisioning as System and only vendor names in the Vendor column; the header link to the dashboard reads "Dashboard".
 - Bumped `@merqo/ui` to 0.81.0: SkeletonReveal, Input/Textarea `showCount`, skeleton `delayMs`, StatTile `animateValue`; TabsList sliding indicator, popovers scale from their trigger, DataTable long-token wrapping, 44px PricingLadder toggle.
