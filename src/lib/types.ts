@@ -131,6 +131,33 @@ export interface Database {
           },
         ];
       };
+      product_cost_changes: {
+        Row: {
+          id: string;
+          vendor_id: string;
+          product_id: string;
+          unit_cost_cents: number;
+          source: 'baseline' | 'created' | 'edit' | 'restock';
+          changed_at: string;
+        };
+        // Written only by the database trigger; no client role may write.
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: 'product_cost_changes_vendor_id_fkey';
+            columns: ['vendor_id'];
+            referencedRelation: 'vendors';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'product_cost_changes_product_id_fkey';
+            columns: ['product_id'];
+            referencedRelation: 'products';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       feedback: {
         Row: {
           id: number;

@@ -32,3 +32,5 @@ implementation — one file per feature, named `YYYY-MM-DD-<topic>-design.md`.
   a level-crossing alert needs that qkit's/loopkit's single-event triggers
   don't, and notes merqo's now-shared vendor-alert bot means only a small
   `notify-vendor` call would be needed, no new connect flow.
+- `2026-12-24-cost-history-design.md` — recording product cost over time and
+  a cost on every stock movement, with weighted-average cost on priced restocks.

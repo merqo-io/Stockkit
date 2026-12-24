@@ -2,13 +2,20 @@
 
 import { STOCK_MOVEMENT_REASON_LABEL } from '@/lib/stock';
 
-import { FORM_ERROR_CLASS, FORM_LABEL_CLASS, InfoTooltip, MoneyInput } from '@merqo/ui';
+import {
+  FORM_ERROR_CLASS,
+  FORM_LABEL_CLASS,
+  formatMoney,
+  InfoTooltip,
+  MoneyInput,
+} from '@merqo/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
 import { useAsyncAction } from '@/hooks';
 import { stockMovementFormSchema } from '@/lib/schemas';
+import { averageCostCents } from '@/lib/stock-cost';
 import type { Product } from '@/lib/types';
 import {
   Button,
@@ -43,6 +50,35 @@ function resolveSign(reason: Reason, adjustmentSign: 1 | -1): 1 | -1 {
   return adjustmentSign;
 }
 
+/** What saving this restock does to the product's cost. */
+function CostPreview({
+  product,
+  quantity,
+  pricePaidCents,
+}: {
+  product: Product;
+  quantity: number;
+  pricePaidCents: number | undefined;
+}) {
+  const known = pricePaidCents !== undefined && Number.isFinite(quantity) && quantity > 0;
+  const cents = known
+    ? averageCostCents({
+        onHand: product.on_hand,
+        unitCostCents: product.unit_cost_cents,
+        quantity,
+        pricePaidCents,
+      })
+    : product.unit_cost_cents;
+
+  return (
+    <p id="movement-cost-preview" className="text-muted-foreground text-sm">
+      {known ? 'Average cost after saving: ' : 'Average cost stays at '}
+      <span className="text-foreground font-mono tabular-nums">{formatMoney(cents)}</span> per{' '}
+      {product.unit}
+    </p>
+  );
+}
+
 /** Log a stock movement (in/out) for one product — the ledger write path. */
 export function StockLogForm({ product, onRecorded }: Props) {
   const [reason, setReason] = useState<Reason>('restock');
@@ -63,6 +99,7 @@ export function StockLogForm({ product, onRecorded }: Props) {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
 
+    // A blank price stays undefined, never 0: 0 is a real price (free goods).
     const unit_cost_cents = reason === 'restock' ? unitCostCents : undefined;
 
     const candidate = {
@@ -195,11 +232,11 @@ export function StockLogForm({ product, onRecorded }: Props) {
         <div className="space-y-2">
           <div className="flex items-center gap-1">
             <Label htmlFor="movement-unit-cost" className={FORM_LABEL_CLASS}>
-              Unit cost this restock ($)
+              Price paid per unit ($)
             </Label>
             <InfoTooltip
-              content="Saved with this restock in the stock history only. It does not change the product's unit cost."
-              ariaLabel="About cost on the ledger"
+              content="Saved in the stock history and averaged into the product's cost. Leave it blank if you do not know the price."
+              ariaLabel="About the price paid"
               trigger="tap"
             />
           </div>
@@ -208,13 +245,14 @@ export function StockLogForm({ product, onRecorded }: Props) {
             className="font-mono"
             cents={unitCostCents}
             onCommit={setUnitCostCents}
-            aria-describedby={errors.cost ? 'movement-cost-error' : undefined}
+            aria-describedby={errors.cost ? 'movement-cost-error' : 'movement-cost-preview'}
           />
           {errors.cost && (
             <p id="movement-cost-error" role="alert" className={FORM_ERROR_CLASS}>
               {errors.cost}
             </p>
           )}
+          <CostPreview product={product} quantity={quantity} pricePaidCents={unitCostCents} />
         </div>
       )}
 

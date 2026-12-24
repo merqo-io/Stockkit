@@ -6,6 +6,9 @@ and server actions. Read-only money display comes from `@merqo/ui`'s
 `@merqo/ui`'s `MoneyInput`, which owns the dollars-to-cents parsing, so
 this file keeps no input-side money helpers. `unit_cost_cents` fields are
 capped at `MAX_MONEY_CENTS` ($10k), matching QKit's fat-finger guard rail;
+`stock-cost.ts`, `averageCostCents`: the restock form's preview of the
+weighted-average cost, matching `record_stock_movement` (`0030`) with integer
+arithmetic;
 `types.ts` — hand-maintained DB types mirroring
 `supabase/migrations/` (now including `vendors.tour_seen_at` added by
 `0008_vendor_tour_seen.sql` for the dashboard onboarding tour, the `vendor_entitlements`

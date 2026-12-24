@@ -36,11 +36,11 @@ product's movement history.
   generic toast instead of failing silently. Tested in
   `product-form.dom.test.tsx`.
 - `stock-log-form.tsx` — records a stock movement (restock/waste/
-  adjustment) for one product. Same `MoneyInput` unit-cost field and
-  `try/catch` handling as `product-form.tsx`; the restock cost's
-  `InfoTooltip` notes it is stored on the ledger row only and does not
-  change the product's unit cost. Tested in
-  `stock-log-form.dom.test.tsx`.
+  adjustment) for one product. Same `MoneyInput` and `try/catch` handling
+  as `product-form.tsx`. A restock's "Price paid per unit" is averaged into
+  the product's cost by `record_stock_movement`; the form previews the result
+  with `averageCostCents` (`@/lib/stock-cost`) and sends a blank price as no
+  price, never 0. Tested in `stock-log-form.dom.test.tsx`.
 - `movement-history.tsx` — read-only ledger view for a product. Tested in
   `movement-history.dom.test.tsx` (loading/empty/error/populated states,
   refetch on `refreshKey` change).
