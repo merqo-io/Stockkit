@@ -14,10 +14,13 @@ holds a bot token.
 - `notify.ts`: `POST /api/merqo/notify-vendor` (`MERQO_BASE_URL`,
   `MERQO_CUSTOMER_SECRET`, 3 s timeout) with a button to the products page.
   `sent: true` marks the alert sent, `reason: "not_linked"` skipped, and
-  anything else (other reason, non-200, network error, timeout) retryable.
-- `send.ts`: claim, send, finish. Claims nothing without both merqo variables.
-- `schedule.ts`: the `after()` hook the stock actions call for their own vendor.
-  It never throws.
+  anything else (other reason, non-200, network error, timeout) retryable. A
+  network error, timeout, 429 or 5xx is tried once more straight away.
+- `send.ts`: claim, send, finish. Without a vendor it drains the queue within a
+  time budget. Claims nothing without both merqo variables.
+- `schedule.ts`: the `after()` hook the stock actions call for their own vendor,
+  and the main way alerts go out. The daily cron (the most Vercel Hobby allows;
+  more often needs Pro) sends what was held overnight or failed. It never throws.
 - `cron-auth.ts`: the `CRON_SECRET` bearer check for `/api/cron/stock`.
 
 ## Connectivity

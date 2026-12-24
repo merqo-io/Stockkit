@@ -3,9 +3,17 @@
 -- to be sent; the app claims those rows and calls merqo. It never makes HTTP
 -- calls itself. Apply before deploying the code that calls the three functions.
 --
+-- Lock order: a product row first, then its alert rows. A stock change holds the
+-- product row FOR UPDATE while its trigger writes alert rows, so nothing that
+-- holds an alert row may then lock a product. That includes the implicit lock of
+-- a foreign key check, which Postgres repeats when one transaction updates the
+-- same alert row twice: claim_stock_alerts and finish_stock_alert therefore
+-- write each row once. claim_stock_alerts never waits for a lock at all.
+--
 -- Rollback: drop trigger products_queue_stock_alert, functions
 -- stockkit.queue_stock_alert(), set_stock_alerts(boolean),
--- claim_stock_alerts(integer, uuid), finish_stock_alert(uuid, text, text) and
+-- claim_stock_alerts(integer, uuid), finish_stock_alert(uuid, text, text),
+-- stock_alert_is_due(stockkit.stock_alerts) and
 -- stock_alert_level(numeric, numeric), tables stockkit.stock_alerts and
 -- vendor_alert_settings, and column stockkit.products.alerts_muted.
 
@@ -26,6 +34,8 @@ CREATE TABLE stockkit.stock_alerts (
   status     text        NOT NULL DEFAULT 'pending'
                          CHECK (status IN ('pending', 'sending', 'sent', 'skipped', 'failed')),
   attempts   integer     NOT NULL DEFAULT 0,
+  -- Set for a low product that ran out, which the cooldown never holds back.
+  escalated  boolean     NOT NULL DEFAULT false,
   claimed_at timestamptz,
   sent_at    timestamptz,
   last_error text,
@@ -98,14 +108,19 @@ BEGIN
       SELECT 1 FROM stockkit.vendor_alert_settings s
       WHERE s.vendor_id = NEW.vendor_id AND s.telegram_enabled
     ) THEN
-      INSERT INTO stockkit.stock_alerts (vendor_id, product_id, level)
-        VALUES (NEW.vendor_id, NEW.id, v_new)
+      INSERT INTO stockkit.stock_alerts (vendor_id, product_id, level, escalated)
+        VALUES (NEW.vendor_id, NEW.id, v_new, v_old IS NOT NULL)
         ON CONFLICT (product_id) WHERE status = 'pending'
-        DO UPDATE SET level = EXCLUDED.level;
+        DO UPDATE SET level = EXCLUDED.level, escalated = EXCLUDED.escalated,
+          -- A worse level does not wait out the retry delay of the old one.
+          claimed_at = CASE
+            WHEN stock_alerts.level = 'low' AND EXCLUDED.level = 'out' THEN NULL
+            ELSE stock_alerts.claimed_at
+          END;
     END IF;
   ELSE
     -- An unsent alert must not overstate a product that has partly recovered.
-    UPDATE stockkit.stock_alerts SET level = v_new
+    UPDATE stockkit.stock_alerts SET level = v_new, escalated = false
       WHERE product_id = NEW.id AND status = 'pending' AND level <> v_new;
   END IF;
   RETURN NEW;
@@ -154,15 +169,45 @@ BEGIN
       WHERE p.vendor_id = v_actor AND p.is_active AND NOT p.alerts_muted
         AND stockkit.stock_alert_level(p.on_hand, p.low_stock_threshold) IS NOT NULL
       ON CONFLICT (product_id) WHERE status = 'pending'
-      DO UPDATE SET level = EXCLUDED.level;
+      DO UPDATE SET level = EXCLUDED.level, escalated = false;
   END IF;
 END;
 $$;
 REVOKE ALL ON FUNCTION stockkit.set_stock_alerts(boolean) FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION stockkit.set_stock_alerts(boolean) TO authenticated;
 
+-- Whether a claim may take this row. A function so that the row lock in
+-- claim_stock_alerts tests the same rule again on a row changed under it.
+CREATE FUNCTION stockkit.stock_alert_is_due(p_alert stockkit.stock_alerts)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $$
+  SELECT CASE p_alert.status
+    -- Abandoned by a sender that never reported back.
+    WHEN 'sending' THEN p_alert.claimed_at < now() - interval '10 minutes'
+    -- A retry waits, so one outage cannot use up every attempt in seconds.
+    WHEN 'pending' THEN
+      (p_alert.claimed_at IS NULL OR p_alert.claimed_at <= now() - interval '5 minutes')
+      -- The same message is already on its way; wait to see whether it lands.
+      AND (p_alert.escalated OR NOT EXISTS (
+        SELECT 1 FROM stockkit.stock_alerts s
+        JOIN stockkit.products p ON p.id = s.product_id
+        WHERE s.product_id = p_alert.product_id AND s.id <> p_alert.id
+          AND s.status = 'sending' AND s.claimed_at >= now() - interval '10 minutes'
+          AND s.level = stockkit.stock_alert_level(p.on_hand, p.low_stock_threshold)
+      ))
+    ELSE false
+  END;
+$$;
+REVOKE ALL ON FUNCTION stockkit.stock_alert_is_due(stockkit.stock_alerts)
+  FROM PUBLIC, anon, authenticated, service_role;
+
 -- One row per vendor with all of that vendor's due alerts, so p_limit can never
 -- split a vendor across two messages and the API row cap cannot truncate a claim.
+-- A vendor whose due rows were all skipped comes back with no items, so a caller
+-- draining the queue can tell that from an empty queue.
 CREATE FUNCTION stockkit.claim_stock_alerts(p_limit integer, p_vendor uuid DEFAULT NULL)
 RETURNS TABLE (vendor uuid, items jsonb)
 LANGUAGE plpgsql
@@ -170,16 +215,15 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_stale constant interval := '10 minutes';
   v_cooldown constant interval := '12 hours';
   v_max_attempts constant integer := 5;
   v_ids uuid[];
 BEGIN
   WITH due_vendors AS (
     SELECT a.vendor_id FROM stockkit.stock_alerts a
-    WHERE (a.status = 'pending'
-        OR (a.status = 'sending' AND a.claimed_at < now() - v_stale))
+    WHERE a.status IN ('pending', 'sending')
       AND (p_vendor IS NULL OR a.vendor_id = p_vendor)
+      AND stockkit.stock_alert_is_due(a)
     GROUP BY a.vendor_id
     ORDER BY min(a.created_at)
     LIMIT greatest(coalesce(p_limit, 0), 0)
@@ -187,70 +231,72 @@ BEGIN
   locked AS (
     SELECT a.id FROM stockkit.stock_alerts a
     WHERE a.vendor_id IN (SELECT d.vendor_id FROM due_vendors d)
-      AND (a.status = 'pending'
-        OR (a.status = 'sending' AND a.claimed_at < now() - v_stale))
+      AND a.status IN ('pending', 'sending')
+      AND stockkit.stock_alert_is_due(a)
     FOR UPDATE SKIP LOCKED
   )
   SELECT array_agg(l.id) INTO v_ids FROM locked l;
 
-  -- Things may have changed since the row was written, above all for a retry.
-  UPDATE stockkit.stock_alerts a SET status = 'skipped'
-    FROM stockkit.products p
-    WHERE a.id = ANY (v_ids) AND p.id = a.product_id
-      AND (NOT p.is_active OR p.alerts_muted
-        OR stockkit.stock_alert_level(p.on_hand, p.low_stock_threshold) IS NULL
-        OR NOT EXISTS (
+  -- Every outcome is decided first and written by one UPDATE: see the lock order
+  -- at the top. Products are only read, never locked.
+  RETURN QUERY
+    WITH state AS (
+      SELECT a.id, a.product_id, a.attempts, a.escalated, p.name,
+        -- Things may have changed since the row was written, above all for a retry.
+        stockkit.stock_alert_level(p.on_hand, p.low_stock_threshold) AS current_level,
+        NOT p.is_active OR p.alerts_muted OR NOT EXISTS (
           SELECT 1 FROM stockkit.vendor_alert_settings s
           WHERE s.vendor_id = a.vendor_id AND s.telegram_enabled
-        ));
-
-  -- A newer pending row carries the truer level than an abandoned one.
-  UPDATE stockkit.stock_alerts a SET status = 'skipped'
-    WHERE a.id = ANY (v_ids) AND a.status = 'sending'
-      AND EXISTS (
-        SELECT 1 FROM stockkit.stock_alerts n
-        WHERE n.product_id = a.product_id AND n.status = 'pending'
-      );
-
-  UPDATE stockkit.stock_alerts a
-    SET status = 'failed', last_error = coalesce(a.last_error, 'attempts exhausted')
-    WHERE a.id = ANY (v_ids) AND a.status IN ('pending', 'sending')
-      AND a.attempts >= v_max_attempts;
-
-  UPDATE stockkit.stock_alerts a
-    SET level = stockkit.stock_alert_level(p.on_hand, p.low_stock_threshold)
-    FROM stockkit.products p
-    WHERE a.id = ANY (v_ids) AND p.id = a.product_id AND a.status IN ('pending', 'sending');
-
-  UPDATE stockkit.stock_alerts a SET status = 'skipped'
-    WHERE a.id = ANY (v_ids) AND a.status IN ('pending', 'sending')
-      AND EXISTS (
-        SELECT 1 FROM stockkit.stock_alerts s
-        WHERE s.product_id = a.product_id AND s.level = a.level
-          AND s.status = 'sent' AND s.sent_at > now() - v_cooldown
-      );
-
-  RETURN QUERY
-    WITH claimed AS (
-      UPDATE stockkit.stock_alerts a
-        SET status = 'sending', attempts = a.attempts + 1, claimed_at = now()
-        WHERE a.id = ANY (v_ids) AND a.status IN ('pending', 'sending')
-          -- The same message is already on its way; wait to see whether it lands.
-          AND NOT EXISTS (
+        ) AS switched_off,
+        -- Only the newest row of a product is sent, so it is listed once.
+        row_number() OVER (PARTITION BY a.product_id ORDER BY a.created_at DESC, a.id) > 1
+          OR (a.status = 'sending' AND EXISTS (
+            SELECT 1 FROM stockkit.stock_alerts n
+            WHERE n.product_id = a.product_id AND n.status = 'pending'
+              AND n.created_at > a.created_at
+          )) AS replaced
+      FROM stockkit.stock_alerts a
+      JOIN stockkit.products p ON p.id = a.product_id
+      WHERE a.id = ANY (v_ids)
+    ),
+    decided AS (
+      SELECT t.id, t.name, t.current_level,
+        CASE
+          WHEN t.switched_off OR t.current_level IS NULL OR t.replaced THEN 'skipped'
+          WHEN t.attempts >= v_max_attempts THEN 'failed'
+          WHEN NOT (t.escalated AND t.current_level = 'out') AND EXISTS (
             SELECT 1 FROM stockkit.stock_alerts s
-            WHERE s.product_id = a.product_id AND s.level = a.level AND s.id <> a.id
-              AND s.status = 'sending' AND s.claimed_at >= now() - v_stale
-          )
-        RETURNING a.id, a.vendor_id, a.product_id, a.level
+            WHERE s.product_id = t.product_id AND s.level = t.current_level
+              AND s.status = 'sent' AND s.sent_at > now() - v_cooldown
+          ) THEN 'skipped'
+          ELSE 'sending'
+        END AS next_status
+      FROM state t
+    ),
+    written AS (
+      UPDATE stockkit.stock_alerts a
+        SET status = d.next_status,
+          level = coalesce(d.current_level, a.level),
+          attempts = a.attempts + (d.next_status = 'sending')::integer,
+          claimed_at = CASE WHEN d.next_status = 'sending' THEN now() ELSE a.claimed_at END,
+          last_error = CASE
+            WHEN d.next_status = 'failed' THEN coalesce(a.last_error, 'attempts exhausted')
+            ELSE a.last_error
+          END
+        FROM decided d
+        WHERE a.id = d.id
+        RETURNING a.id, a.vendor_id, a.level, a.status, d.name
     )
-    SELECT c.vendor_id,
-      jsonb_agg(
-        jsonb_build_object('id', c.id, 'level', c.level, 'name', p.name)
-        ORDER BY c.level DESC, p.name, c.id
+    SELECT w.vendor_id,
+      coalesce(
+        jsonb_agg(
+          jsonb_build_object('id', w.id, 'level', w.level, 'name', w.name)
+          ORDER BY w.level DESC, w.name, w.id
+        ) FILTER (WHERE w.status = 'sending'),
+        '[]'::jsonb
       )
-    FROM claimed c
-    JOIN stockkit.products p ON p.id = c.product_id
-    GROUP BY c.vendor_id;
+    FROM written w
+    GROUP BY w.vendor_id;
 END;
 $$;
 REVOKE ALL ON FUNCTION stockkit.claim_stock_alerts(integer, uuid)

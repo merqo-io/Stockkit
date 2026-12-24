@@ -20,12 +20,20 @@ beforeEach(() => {
   vi.stubEnv('MERQO_BASE_URL', 'https://merqo.test');
   vi.stubEnv('MERQO_CUSTOMER_SECRET', 's3cret');
   serviceMock.mockReset().mockResolvedValue({ rpc: rpcMock });
-  rpcMock
-    .mockReset()
-    .mockImplementation((name: string) =>
-      Promise.resolve({ data: name === 'claim_stock_alerts' ? claimed : null, error: null })
-    );
+  queue(claimed);
 });
+
+/** Each claim takes the next batch; the queue is empty after the last one. */
+function queue(...batches: unknown[][]) {
+  rpcMock.mockReset().mockImplementation((name: string) =>
+    Promise.resolve({
+      data: name === 'claim_stock_alerts' ? (batches.shift() ?? []) : null,
+      error: null,
+    })
+  );
+}
+
+const claims = () => rpcMock.mock.calls.filter(([name]) => name === 'claim_stock_alerts').length;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -58,6 +66,31 @@ describe('sendStockAlerts', () => {
         p_error: null,
       });
     }
+  });
+
+  it('drains every batch when no vendor is given', async () => {
+    const other = { vendor: 'v2', items: [{ id: 'b1', level: 'low', name: 'Salt' }] };
+    queue(claimed, [{ vendor: 'v3', items: [] }], [other]);
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ ok: true, sent: true })));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await sendStockAlerts({ now: daytime })).toEqual({ vendors: 2 });
+    expect(claims()).toBe(4);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('claims once for a single vendor', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true, sent: true })));
+    await sendStockAlerts({ vendorId: 'v1', now: daytime });
+    expect(claims()).toBe(1);
+  });
+
+  it('starts no new batch once the time budget is spent', async () => {
+    queue(claimed, claimed);
+    const clock = vi.spyOn(Date, 'now').mockReturnValueOnce(0).mockReturnValue(45_000);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true, sent: true })));
+    await sendStockAlerts({ now: daytime });
+    expect(claims()).toBe(1);
+    clock.mockRestore();
   });
 
   it('returns rows for retry when merqo cannot be reached', async () => {

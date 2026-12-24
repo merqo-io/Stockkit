@@ -8,6 +8,9 @@ import { createServiceClient } from '@/lib/supabase/server';
 
 // Vendors per run, sent in parallel so one run stays within the merqo timeout.
 const CLAIM_LIMIT = 50;
+// No new batch starts after this, which leaves the last one time to finish
+// inside the cron route's maxDuration.
+const DRAIN_BUDGET_MS = 45_000;
 
 const claimedSchema = z.array(
   z.object({ id: z.string(), level: z.enum(['low', 'out']), name: z.string() })
@@ -22,6 +25,7 @@ async function sendToVendor(
   rawItems: unknown
 ): Promise<void> {
   const items = claimedSchema.parse(rawItems);
+  if (items.length === 0) return;
   const outcome = await notifyVendor(config, vendorId, buildAlertMessage(items));
   if (outcome.status === 'pending') {
     logger.warn({ event: 'stock_alert_retry', vendorId, error: outcome.error });
@@ -40,8 +44,10 @@ async function sendToVendor(
 }
 
 /**
- * Claims due alerts and sends one message per vendor. Claims nothing during
- * quiet hours, or without merqo configured, so no attempt is used up.
+ * Claims due alerts and sends one message per vendor. For one vendor that is a
+ * single claim; without a vendor it claims batch after batch until nothing is
+ * due or the time budget is spent. Claims nothing during quiet hours, or without
+ * merqo configured, so no attempt is used up.
  */
 export async function sendStockAlerts(
   options: { vendorId?: string; now?: Date } = {}
@@ -51,20 +57,27 @@ export async function sendStockAlerts(
   if (!config) return { vendors: 0 };
 
   const supabase = await createServiceClient();
-  const { data, error } = await supabase.rpc('claim_stock_alerts', {
-    p_limit: CLAIM_LIMIT,
-    p_vendor: options.vendorId ?? null,
-  });
-  if (error) throw new Error(`claim_stock_alerts failed: ${error.message}`);
+  const startedAt = Date.now();
+  let vendors = 0;
+  for (;;) {
+    const { data, error } = await supabase.rpc('claim_stock_alerts', {
+      p_limit: CLAIM_LIMIT,
+      p_vendor: options.vendorId ?? null,
+    });
+    if (error) throw new Error(`claim_stock_alerts failed: ${error.message}`);
 
-  const claimed = data ?? [];
-  const results = await Promise.allSettled(
-    claimed.map((row) => sendToVendor(supabase, config, row.vendor, row.items))
-  );
-  for (const result of results) {
-    if (result.status === 'rejected') {
-      logger.error({ event: 'stock_alert_send_failed', error: String(result.reason) });
+    const claimed = data ?? [];
+    const results = await Promise.allSettled(
+      claimed.map((row) => sendToVendor(supabase, config, row.vendor, row.items))
+    );
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        logger.error({ event: 'stock_alert_send_failed', error: String(result.reason) });
+      }
+    }
+    vendors += claimed.filter((row) => Array.isArray(row.items) && row.items.length > 0).length;
+    if (options.vendorId || claimed.length === 0 || Date.now() - startedAt >= DRAIN_BUDGET_MS) {
+      return { vendors };
     }
   }
-  return { vendors: claimed.length };
 }

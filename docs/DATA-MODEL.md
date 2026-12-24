@@ -12,8 +12,8 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
   `out`, `status` `pending`/`sending`/`sent`/`skipped`/`failed`). Owner SELECT
   only; written by the `products` trigger, `set_stock_alerts` (the vendor) and
   `claim_stock_alerts` / `finish_stock_alert` (service role). At most one
-  pending row per product; same-level repeats within 12 hours of a sent alert
-  are skipped. Recovery, archive, mute and switch-off skip the pending row.
+  pending row per product; ok to low or out repeats of a level sent within 12
+  hours are skipped, low to out never is. A retry waits 5 minutes. Recovery, archive, mute and switch-off skip the pending row.
 - `stock_movements` — append-only ledger (`restock` / `waste` / `adjustment` /
   `initial`). No update/delete RLS policy — default-deny keeps it immutable,
   even for the row's own owner.

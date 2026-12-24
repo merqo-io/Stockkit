@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isQuietHours } from '@/lib/alerts/quiet-hours';
+
+import vercel from '../../../../../vercel.json';
 import { GET } from './route';
 
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
@@ -39,5 +42,15 @@ describe('GET /api/cron/stock', () => {
     const res = await call('Bearer right');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ vendors: 2 });
+  });
+});
+
+describe('the cron schedule', () => {
+  it('is daily, in an hour that is never quiet', () => {
+    expect(vercel.crons).toEqual([{ path: '/api/cron/stock', schedule: '0 0 * * *' }]);
+    // Hobby fires at any point inside the scheduled UTC hour.
+    for (const time of ['00:00', '00:59']) {
+      expect(isQuietHours(new Date(`2026-12-24T${time}:00Z`))).toBe(false);
+    }
   });
 });

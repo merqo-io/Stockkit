@@ -144,58 +144,84 @@ select is(pg_temp.claimed(), 1, 'a claim older than 10 minutes is taken over');
 select stockkit.finish_stock_alert(
   pg_temp.alert_id('20000000-0000-4000-8000-000000000311','sending'), 'pending', 'network');
 select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000311'), 'low:pending', 'retry returns to pending');
+select is(pg_temp.claimed(), 0, 'a retry waits 5 minutes');
+select pg_temp.age('claimed_at', '6 minutes');
 do $$
 begin
   for i in 3..5 loop
     perform * from stockkit.claim_stock_alerts(50);
     perform stockkit.finish_stock_alert(
       pg_temp.alert_id('20000000-0000-4000-8000-000000000311','sending'), 'pending', 'network');
+    perform pg_temp.age('claimed_at', '6 minutes');
   end loop;
 end;
 $$;
 select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000311'), 'low:failed', 'five attempts then failed');
 
--- A retry collides with a newer pending row.
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000312', 2);
 select is(pg_temp.claimed(), 1, 'the low alert is claimed');
-select pg_temp.set_stock('20000000-0000-4000-8000-000000000312', 0);
-select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000312'), 'low:sending,out:pending',
-  'a worse level while sending gets its own row');
 select stockkit.finish_stock_alert(
   pg_temp.alert_id('20000000-0000-4000-8000-000000000312','sending'), 'pending', 'network');
-select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000312'), 'low:skipped,out:pending',
-  'the older row is skipped on collision');
-
--- low to out goes through although a low alert was just sent; a repeat of the
--- same level inside 12 hours does not.
-select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
-select is(pg_temp.claimed(), 2, 'both products claimed');
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000312', 0);
+select is(pg_temp.claimed(), 1, 'a worse level does not wait for the retry delay');
 select stockkit.finish_stock_alert(pg_temp.alert_id('20000000-0000-4000-8000-000000000312','sending'), 'sent');
-select stockkit.finish_stock_alert(pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'sent');
+
+-- A retry collides with a newer pending row.
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
+select is(pg_temp.claimed(), 1, 'Salt low is claimed');
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 0);
-select is(pg_temp.claimed(), 1, 'low to out always goes through');
+select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000313'), 'low:sending,out:pending',
+  'a worse level while sending gets its own row');
+select stockkit.finish_stock_alert(
+  pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'pending', 'network');
+select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000313'), 'low:skipped,out:pending',
+  'the older row is skipped on collision');
+select is(pg_temp.claimed(), 1, 'the newer level is claimed');
+select stockkit.finish_stock_alert(pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'sent');
+
+-- Cooldown: only ok to low and ok to out repeats are held.
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 0);
+select is(pg_temp.claimed(), 1, 'low to out goes through although an out alert was just sent');
+select stockkit.finish_stock_alert(pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'sent');
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 10);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 0);
+select results_eq(
+  $$select items from stockkit.claim_stock_alerts(50)$$, $$values ('[]'::jsonb)$$,
+  'ok to out is held for 12 hours, and the vendor comes back with no items');
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 10);
+select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
+select is(pg_temp.claimed(), 1, 'a different level is not held');
 select stockkit.finish_stock_alert(pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'sent');
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 10);
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
-select is(pg_temp.claimed(), 0, 'the same level is held back for 12 hours');
-select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000313'), 'low:sent,out:sent,low:skipped',
-  'the repeat is skipped');
+select is(pg_temp.claimed(), 0, 'ok to low is held for 12 hours');
 select pg_temp.age('sent_at', '13 hours');
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 10);
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 2);
 select is(pg_temp.claimed(), 1, 'after 12 hours it alerts again');
 
 -- A row returned for retry after the product recovered is never sent.
-select stockkit.finish_stock_alert(
-  pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'pending', 'network');
 reset role;
-update stockkit.stock_alerts set status = 'sending', claimed_at = now()
-  where product_id = '20000000-0000-4000-8000-000000000313' and status = 'pending';
 select pg_temp.set_stock('20000000-0000-4000-8000-000000000313', 10);
 set local role service_role;
 select stockkit.finish_stock_alert(
   pg_temp.alert_id('20000000-0000-4000-8000-000000000313','sending'), 'pending', 'network');
+select pg_temp.age('claimed_at', '6 minutes');
 select is(pg_temp.claimed(), 0, 'a recovered product is not sent');
+reset role;
+
+-- Two abandoned rows for one product are sent once.
+delete from stockkit.stock_alerts;
+insert into stockkit.stock_alerts(vendor_id,product_id,level,status,claimed_at,created_at) values
+('10000000-0000-4000-8000-000000000310','20000000-0000-4000-8000-000000000311','low','sending',
+  now() - interval '1 hour', now() - interval '2 hours'),
+('10000000-0000-4000-8000-000000000310','20000000-0000-4000-8000-000000000311','out','sending',
+  now() - interval '1 hour', now() - interval '1 hour');
+set local role service_role;
+select is(pg_temp.claimed(), 1, 'the product is listed once');
+select is(pg_temp.rows_of('20000000-0000-4000-8000-000000000311'), 'low:skipped,low:sending',
+  'the newest row is kept, at the current level');
 reset role;
 
 select * from finish();

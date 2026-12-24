@@ -10,6 +10,13 @@ function respond(body: unknown, status = 200) {
   return fetchMock;
 }
 
+function respondInTurn(...responses: Response[]) {
+  const fetchMock = vi.fn();
+  for (const response of responses) fetchMock.mockResolvedValueOnce(response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -42,18 +49,42 @@ describe('notifyVendor', () => {
     expect(await notifyVendor(config, 'v1', 'm')).toEqual({ status, error });
   });
 
-  it.each([201, 400, 401, 500])('retries on HTTP %i', async (status) => {
-    respond({ ok: true, sent: true }, status);
-    expect((await notifyVendor(config, 'v1', 'm')).status).toBe('pending');
+  it.each([429, 500, 503])('tries once more on HTTP %i', async (status) => {
+    const fetchMock = respondInTurn(
+      new Response('', { status }),
+      Response.json({ ok: true, sent: true })
+    );
+    expect((await notifyVendor(config, 'v1', 'm')).status).toBe('sent');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('retries on a network failure or timeout', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('timed out')));
-    expect(await notifyVendor(config, 'v1', 'm')).toEqual({
-      status: 'pending',
-      error: 'timed out',
-    });
+  it.each([new Error('offline'), new DOMException('timed out', 'TimeoutError')])(
+    'gives up after one retry on %s',
+    async (failure) => {
+      const fetchMock = vi.fn().mockRejectedValue(failure);
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await notifyVendor(config, 'v1', 'm')).toEqual({
+        status: 'pending',
+        error: failure.message,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    }
+  );
+
+  it.each([201, 400, 401])('does not retry HTTP %i within the run', async (status) => {
+    const fetchMock = respond({ ok: true, sent: true }, status);
+    expect((await notifyVendor(config, 'v1', 'm')).status).toBe('pending');
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
+
+  it.each(['lookup_failed', 'rejected', 'not_linked'])(
+    'does not retry sent:false with %s',
+    async (reason) => {
+      const fetchMock = respond({ ok: true, sent: false, reason });
+      await notifyVendor(config, 'v1', 'm');
+      expect(fetchMock).toHaveBeenCalledOnce();
+    }
+  );
 
   it('is unconfigured without both merqo variables', () => {
     vi.stubEnv('MERQO_BASE_URL', 'https://merqo.test');

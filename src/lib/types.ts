@@ -274,6 +274,7 @@ export interface Database {
           level: StockAlertLevel;
           status: 'pending' | 'sending' | 'sent' | 'skipped' | 'failed';
           attempts: number;
+          escalated: boolean;
           claimed_at: string | null;
           sent_at: string | null;
           last_error: string | null;

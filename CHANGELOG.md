@@ -4,7 +4,7 @@
 
 ### Added
 
-- Database and sending half of Telegram low-stock alerts: a product getting worse (ok to low or out, low to out) queues an alert, sent through merqo after the vendor's own stock change and by `GET /api/cron/stock` every 5 minutes, held from 22:00 to 08:00 Singapore time. Off by default with no switch in the app yet. Apply migration `0031` before this ships and set `CRON_SECRET`.
+- Database and sending half of Telegram low-stock alerts: a product getting worse (ok to low or out, low to out) queues an alert, sent through merqo after the vendor's own stock change and by a daily `GET /api/cron/stock` at 08:00 Singapore time (a more frequent schedule needs Vercel Pro), held from 22:00 to 08:00 Singapore time. Off by default with no switch in the app yet. Apply migration `0031` before this ships and set `CRON_SECRET`.
 - Product cost is recorded over time and every new stock movement stores a cost. A restock with a price now updates the product's cost to the weighted average, and the restock form previews it. Migration `0030` must be applied before this ships.
 - Staff `/admin` on the shared portal standard: search, status filter and paging on the vendor list; a page for each vendor with key facts, what needs attention, products, recent stock movements and audit activity; action and date filters with paging on Activity; a link to merqo admin and the signed-in staff email in the header. The contract test and the access-check lint rule are on.
 
