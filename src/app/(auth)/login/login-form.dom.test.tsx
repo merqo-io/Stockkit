@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { routerPush, routerRefresh, searchParamsValue, completeSignupMock, authMock } = vi.hoisted(
@@ -395,5 +396,26 @@ describe('LoginForm festive decorations', () => {
 
     expect(container.querySelectorAll('main')).toHaveLength(1);
     expect(container.firstElementChild!.tagName).toBe('MAIN');
+  });
+
+  // The width class targets AuthShell's own markup, so a change there must show up here.
+  it('narrows the card column, the last child of main, to its form', () => {
+    const { container } = render(<LoginForm />);
+
+    expect(container.querySelector('main')).toHaveClass('[&>div:last-child]:w-fit');
+    expect(container.querySelector('main > div:last-child')).toContainElement(
+      container.querySelector('h1')
+    );
+  });
+
+  it('keeps the server HTML plain during a run, so the route stays static', () => {
+    const html = renderToString(<LoginForm />);
+
+    expect(html).toContain('Welcome back');
+    expect(html).not.toContain('data-festive');
+    expect(html).not.toContain('festive-beside');
+    // The corner ornament carries neither marker, so compare with a plain day.
+    vi.setSystemTime(ORDINARY_DAY);
+    expect(html).toBe(renderToString(<LoginForm />));
   });
 });
