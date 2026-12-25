@@ -47,9 +47,12 @@ const product = {
   on_hand: 10,
   low_stock_threshold: 2,
   is_active: true,
+  alerts_muted: false,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };
+
+const MUTE_ID = '11111111-1111-4111-8111-111111111111';
 
 afterEach(() => {
   cancelPendingArchive('p1');
@@ -106,6 +109,34 @@ describe('ProductForm', () => {
 
     expect(saveProductMock).toHaveBeenCalled();
     expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ name: 'Chicken thigh' }));
+  });
+
+  it('saves the mute switch and reports the muted product', async () => {
+    const onSaved = vi.fn();
+    const user = userEvent.setup();
+    render(<ProductForm product={{ ...product, id: MUTE_ID }} onSaved={onSaved} />);
+
+    const mute = screen.getByRole('switch', { name: /mute low-stock alerts/i });
+    expect(mute).not.toBeChecked();
+    await user.click(mute);
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(saveProductMock).toHaveBeenCalledWith(expect.objectContaining({ alerts_muted: true }));
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ alerts_muted: true }));
+  });
+
+  it('shows a muted product as muted and can unmute it', async () => {
+    const user = userEvent.setup();
+    render(
+      <ProductForm product={{ ...product, id: MUTE_ID, alerts_muted: true }} onSaved={vi.fn()} />
+    );
+
+    const mute = screen.getByRole('switch', { name: /mute low-stock alerts/i });
+    expect(mute).toBeChecked();
+    await user.click(mute);
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(saveProductMock).toHaveBeenCalledWith(expect.objectContaining({ alerts_muted: false }));
   });
 
   it('shows a toast when saving returns a failure', async () => {
@@ -319,7 +350,7 @@ describe('ProductForm', () => {
       />
     );
 
-    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByRole('switch', { name: /active/i })).toBeNull();
     await user.click(screen.getByRole('button', { name: /save changes/i }));
 
     expect(saveProductMock).toHaveBeenCalledWith(expect.objectContaining({ is_active: true }));

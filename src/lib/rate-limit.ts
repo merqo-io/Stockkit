@@ -75,5 +75,7 @@ export const LIMITS = {
   signupIp: 20,
   feedbackUser: 5,
   profileUser: 10,
+  alertTestUser: 5,
+  telegramLinkUser: 10,
   merqoIpPerMinute: 120,
 } as const;

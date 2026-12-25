@@ -21,7 +21,8 @@ product's movement history.
 - `product-row.tsx` — one row in the list (name, unit, on-hand, stock
   status dot via the shared `StockStatusIndicator`, `@/components`; `aria-pressed` marks the selected row; "Low at N unit" threshold line;
   inactive products show "Archived" instead of a stock status).
-- `product-form.tsx` — create/edit form. Starting quantity is only
+- `product-form.tsx` — create/edit form, with a switch that mutes this
+  product's low-stock alerts (`products.alerts_muted`). Starting quantity is only
   editable when creating a new product; an existing product's `on_hand`
   only ever moves through `StockLogForm`. The unit field is a
   `UnitPicker`, `Command` plus `Popover` combobox, both from `@merqo/ui/primitives` (free text plus

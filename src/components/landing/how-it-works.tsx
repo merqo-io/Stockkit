@@ -118,7 +118,7 @@ export function HowItWorks() {
       <JourneyStep
         label="Low stock"
         heading="See what is running low."
-        say="The overview adds up your inventory value and lists products at or under their low-stock threshold. It does not send alerts."
+        say="The overview adds up your inventory value and lists products at or under their low-stock threshold. Turn on Telegram alerts to get a message when one turns low or out of stock."
         stage={<LowStockStage />}
       />
     </Journey>

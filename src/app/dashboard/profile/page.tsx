@@ -1,8 +1,11 @@
+import { getTelegramLinkStatus } from '@/lib/alerts/telegram-link';
 import { getOrCreateVendorProfile } from '@/lib/merqo-vendor-profile';
 import { createServerClient } from '@/lib/supabase/server';
 import { BackButton, PageContainer, PageHeader } from '@merqo/ui';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { readAlertSettings } from './alert-settings';
+import { AlertsSection } from './alerts-section';
 import { ProfileForm } from './profile-form';
 
 export const revalidate = 0;
@@ -28,6 +31,11 @@ export default async function ProfilePage() {
 
   const profile = await getOrCreateVendorProfile(supabase, user.id, vendor?.name ?? null);
 
+  const [linkStatus, alertSettings] = await Promise.all([
+    getTelegramLinkStatus(user.id),
+    readAlertSettings(supabase, user.id),
+  ]);
+
   // display_name and avatar_url are arbitrary JSON on the auth user — read
   // defensively, per the profile settings standard's §3.1 (kit-local,
   // auth.users.user_metadata, never the shared table).
@@ -52,6 +60,7 @@ export default async function ProfilePage() {
         email={user.email ?? ''}
         avatarUrl={avatarUrl}
       />
+      <AlertsSection linkStatus={linkStatus} settings={alertSettings} />
     </PageContainer>
   );
 }
