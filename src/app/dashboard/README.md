@@ -138,3 +138,11 @@ The layout owns the page's vertical padding (`px-5 py-7`); pages add none of the
 `dashboard-nav.tsx` takes a required `accountLabel` (shown as the account menu trigger label), `signOutAction` (server action, redirects to `/login`), `getHelp` and `onFeedbackSubmit` from `@/components/account-menu-wiring`, shared with the landing account menu.
 
 The dashboard account menu passes `textSizeKey="stockkit:scale:dashboard"`, which adds the shared "Text size · 100%" submenu under a "Preferences" label (preset radio list, 75-200%) and applies the saved root font scale. The landing menu does not get it.
+
+## Festive decorations
+
+During a festival run (Singapore dates, picked by `@merqo/ui`) `layout.tsx` shows `FestiveStrip` under the nav and `FestiveBackdrop` below the page content, and `dashboard-nav.tsx` hangs `FestiveMotif` beside the wordmark and turns on the account menu's `festiveSwitch`. The layout passes one `now` to all of them so they are in the server HTML. Outside a run they render nothing. Admin and customer-facing pages do not use this layout, so they stay plain.
+
+`main` is a flex column so the backdrop can take the room left over, and goes back to a block in print. A page that returns a root centred with `mx-auto` also needs `w-full` (`PageContainer` has it).
+
+`layout.dom.test.tsx` renders the layout to cover the decorations; it and `dashboard-nav.dom.test.tsx` pin the clock in season and out.
