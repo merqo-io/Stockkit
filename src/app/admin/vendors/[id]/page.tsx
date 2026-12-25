@@ -5,8 +5,9 @@ import { ProductsPanel, StockMovementsPanel } from '@/app/admin/vendors/[id]/ven
 import { requireAdmin } from '@/lib/admin';
 import { loadVendor, type VendorDetail } from '@/lib/admin-data';
 import { admin, LEGACY_ACTIONS } from '@/lib/admin-manifest';
+import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { loadFailed } from '@/lib/load-failed';
-import { AdminVendorPage, Timestamp, type AdminKeyFact } from '@merqo/ui';
+import { adminActivityHref, AdminVendorPage, Timestamp, type AdminKeyFact } from '@merqo/ui';
 
 export const revalidate = 0;
 
@@ -63,6 +64,13 @@ export default async function AdminVendorDetailPage({
             ]
           : []
       }
+      activityHref={adminActivityHref(PAGE_ROUTES.ADMIN_ACTIVITY, {
+        action: null,
+        from: null,
+        to: null,
+        page: 1,
+        vendor: id,
+      })}
       LinkComponent={Link}
     />
   );

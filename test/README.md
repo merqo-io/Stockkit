@@ -13,7 +13,7 @@ Vitest setup file.
   `@/lib/utils/with-logging`'s `withLogging` itself (success passthrough,
   thrown-error-to-500 handling, typed dynamic-route `params`), not a route
   handler.
-- `fake-supabase.ts`: an in-memory service-role client that applies filters, ranges and the API row cap, for the admin data tests.
+- `fake-supabase.ts`: an in-memory service-role client that applies filters (including the `.or()` shapes the admin reads use), ranges and the API row cap, for the admin data tests.
 - `setup.ts` — the global Vitest setup file: imports
   `@testing-library/jest-dom/vitest` matchers, polyfills
   `Element.prototype.hasPointerCapture`/`setPointerCapture`/

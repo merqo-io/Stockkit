@@ -162,6 +162,17 @@ describe('vendor page', () => {
     }
   );
 
+  it('links to the log filtered to this vendor', async () => {
+    render(await AdminVendorDetailPage(vendorProps));
+
+    expect(
+      screen
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+        .filter((href) => href?.startsWith('/admin/activity?'))
+    ).toEqual([`/admin/activity?vendor=${VENDOR_ID}`]);
+  });
+
   it('is not found for an unknown or malformed id', async () => {
     loadVendorMock.mockResolvedValue(undefined);
     await expect(AdminVendorDetailPage(vendorProps)).rejects.toThrow('NEXT_NOT_FOUND');
@@ -185,6 +196,40 @@ describe('activity page', () => {
       to: null,
       page: 2,
     });
+  });
+
+  it('reads the vendor filter and names the vendor', async () => {
+    listAuditMock.mockResolvedValue({ rows: [], total: 0, vendorName: 'Kopi Corner' });
+    render(await AdminActivityLogPage(search({ vendor: VENDOR_ID })));
+
+    expect(listAuditMock).toHaveBeenCalledWith(expect.objectContaining({ vendor: VENDOR_ID }));
+    expect(screen.getByText(/Vendor: Kopi Corner/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Show all vendors' })).toHaveAttribute(
+      'href',
+      '/admin/activity'
+    );
+  });
+
+  it('links a row to its vendor', async () => {
+    listAuditMock.mockResolvedValue({
+      rows: [
+        {
+          id: 'a1',
+          actor: 'System',
+          action: 'set_vendor_plan',
+          target: 'Kopi Corner',
+          targetHref: `/admin/vendors/${VENDOR_ID}`,
+          createdAt: '2026-12-01T00:00:00Z',
+        },
+      ],
+      total: 1,
+    });
+    render(await AdminActivityLogPage(search()));
+
+    expect(screen.getByRole('link', { name: 'Kopi Corner' })).toHaveAttribute(
+      'href',
+      `/admin/vendors/${VENDOR_ID}`
+    );
   });
 
   it('labels legacy actions and offers them as filters', async () => {
