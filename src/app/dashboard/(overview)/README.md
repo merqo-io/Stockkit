@@ -44,3 +44,5 @@ UI primitives (badge, card, dialog, input, label, select, switch, textarea) and 
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
 
 The page is wrapped in `PageContainer` from `@merqo/ui` at the default `full` width (the dashboard `<main>` caps it at `max-w-7xl`), matching the shared skeleton in `../loading.tsx`.
+
+Completed QKit orders are applied (`syncMyQkitSales`) before the product read; a failure is logged and the page still renders.

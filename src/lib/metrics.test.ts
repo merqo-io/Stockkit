@@ -131,3 +131,22 @@ describe('computeStockkitMetrics', () => {
     expect(metrics.pending_upgrade_requests).toBe(0);
   });
 });
+
+describe('automatic sales in metrics', () => {
+  it('do not count as vendor activity', () => {
+    const metrics = computeStockkitMetrics({
+      nowMs: NOW,
+      vendors: [{ id: 'v1', plan: 'free', created_at: iso(200 * DAY) }],
+      products: [],
+      movements: (['sale', 'sale_reversal'] as const).map((reason) => ({
+        vendor_id: 'v1',
+        reason,
+        unit_cost_cents: 100,
+        created_at: iso(DAY),
+      })),
+    });
+
+    expect(metrics).toMatchObject({ active_vendors: 0, orders_7d: 0, revenue_cents_all: 0 });
+    expect(metrics.funnel.with_order).toBe(0);
+  });
+});

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Database and server half of QKit sales deducting stock: once a vendor turns it on, a completed QKit order lowers the linked products and undoing the completion puts them back. There is no screen for it yet. Apply migration `0033` after `0032`, before this ships.
 - A Reports page: how the value of your stock moved, what waste and restocking cost, and, on Pro, a stock list as at any past date with a CSV. Free shows the last 30 days; Pro adds 90 days and 12 months. Apply migration `0032` after `0031`, before this ships.
 - Profile has an Alerts section: connect or disconnect Telegram, turn low-stock alerts on or off, send a test message (5 per hour) and see when an alert was last sent. The product form can mute one product's alerts. Connecting and the status check need merqo's `vendor-connect-status` route.
 - On-demand mutation testing for `src/lib` (`pnpm test:mutation`, advisory), and tests for the signed-out, denied and failed-read paths that had none, including database policy checks for the admin tables and avatar storage.

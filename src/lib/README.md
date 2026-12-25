@@ -208,3 +208,5 @@ Auth error copy and the password policy hint come from `@merqo/ui` (`authErrorMe
 The unused `loginSchema` and `LoginInput` are removed; Supabase enforces the sign-in password rules.
 
 `reports/` — periods, figures and the stock list CSV behind `/dashboard/reports` (own README). `plan.ts` entitlements carry `reportDays`, and `types.ts` mirrors the `0032` functions.
+
+`qkit-sales/` calls the `0033` functions that apply completed QKit orders (own README). `stock.ts` `isVendorMovement` keeps those automatic sales out of health, metrics and activity figures.

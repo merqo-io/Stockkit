@@ -116,3 +116,7 @@ cross-owner/anonymous RPC denial, validation and rollback on ledger failure.
 These SQL regressions have not been executed in this audit environment.
 
 rate-limits.test.sql covers the 0024 limiter: RLS on with no policies, execute granted to service_role only, window counting and parameter validation. Not executed in this environment.
+
+`qkit-sales-deduction.test.sql` checks the `0033` sales deduction against a
+stubbed `merqo.kit_events`: repeats, ordering, undo and redo, shortfalls, test
+and itemless orders, bad payloads, links, the switch, RLS, grants and report totals.

@@ -4,8 +4,10 @@ export type VendorPlan = 'free' | 'pro';
 
 // The ledger entry kind. 'initial' is the DB-seeded opening balance recorded
 // atomically by migration 0018 when a product starts with nonzero on_hand; never
-// chosen by the user through the stock-movement form (see schemas.ts).
-export type StockMovementReason = 'restock' | 'waste' | 'adjustment' | 'initial';
+// chosen by the user through the stock-movement form (see schemas.ts). 'sale'
+// and 'sale_reversal' are written by migration 0033 from completed QKit orders.
+export type StockMovementReason =
+  'restock' | 'waste' | 'adjustment' | 'initial' | 'sale' | 'sale_reversal';
 
 export type StockAlertLevel = 'low' | 'out';
 
@@ -100,6 +102,8 @@ export interface Database {
           note: string | null;
           unit_cost_cents: number | null;
           created_at: string;
+          order_id: string | null;
+          reverses_movement_id: string | null;
         };
         Insert: {
           id?: string;
@@ -110,6 +114,8 @@ export interface Database {
           note?: string | null;
           unit_cost_cents?: number | null;
           created_at?: string;
+          order_id?: string | null;
+          reverses_movement_id?: string | null;
         };
         Update: {
           id?: string;
@@ -120,6 +126,8 @@ export interface Database {
           note?: string | null;
           unit_cost_cents?: number | null;
           created_at?: string;
+          order_id?: string | null;
+          reverses_movement_id?: string | null;
         };
         Relationships: [
           {
@@ -284,6 +292,69 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      // Migration 0033: a vendor writes only their own item links; the other
+      // three tables are written by its functions.
+      qkit_item_links: {
+        Row: {
+          id: string;
+          vendor_id: string;
+          booth_id: string;
+          menu_item_id: string;
+          product_id: string;
+          qty_per_sale: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          vendor_id: string;
+          booth_id: string;
+          menu_item_id: string;
+          product_id: string;
+          qty_per_sale: number;
+          created_at?: string;
+        };
+        Update: {
+          booth_id?: string;
+          menu_item_id?: string;
+          product_id?: string;
+          qty_per_sale?: number;
+        };
+        Relationships: [];
+      };
+      qkit_sales_settings: {
+        Row: { vendor_id: string; enabled: boolean; enabled_at: string | null };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      qkit_sale_events: {
+        Row: {
+          event_id: string;
+          vendor_id: string;
+          order_id: string | null;
+          kind: 'completed' | 'uncompleted';
+          emitted_at: string;
+          processed_at: string;
+          outcome: 'applied' | 'stale' | 'duplicate' | 'test' | 'no_items' | 'failed';
+          unlinked: Json;
+          error: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      qkit_sale_shortfalls: {
+        Row: {
+          event_id: string;
+          vendor_id: string;
+          product_id: string;
+          qty: number;
+          reversed_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       legal_check_state: {
         Row: LegalCheckState;
         Insert: {
@@ -406,6 +477,24 @@ export interface Database {
           estimated: boolean;
         }[];
       };
+      // Migration 0033. set_qkit_sales and sync_my_qkit_sales are for the
+      // signed-in vendor, the two apply functions for the service role.
+      set_qkit_sales: {
+        Args: { p_enabled: boolean };
+        Returns: undefined;
+      };
+      sync_my_qkit_sales: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      apply_qkit_sales: {
+        Args: { p_vendor: string; p_limit?: number };
+        Returns: number;
+      };
+      apply_all_qkit_sales: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       sync_vendor_profile: {
         Args: { p_stall_name: string };
         Returns: undefined;
@@ -421,4 +510,8 @@ export interface Database {
 }
 
 export type Product = Database['stockkit']['Tables']['products']['Row'];
-export type StockMovement = Database['stockkit']['Tables']['stock_movements']['Row'];
+// The sale bookkeeping columns are never selected for the vendor's own screens.
+export type StockMovement = Omit<
+  Database['stockkit']['Tables']['stock_movements']['Row'],
+  'order_id' | 'reverses_movement_id'
+>;
