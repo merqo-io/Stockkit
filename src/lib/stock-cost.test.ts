@@ -51,3 +51,18 @@ describe('averageCostCents', () => {
     ).toBe(150);
   });
 });
+
+describe('averageCostCents with quantities of different precision', () => {
+  it.each([
+    { onHand: 1, quantity: 0.25, expected: 120 },
+    { onHand: 0.25, quantity: 1, expected: 180 },
+  ])('weights $onHand held against $quantity added', ({ expected, ...held }) => {
+    expect(averageCostCents({ ...held, unitCostCents: 100, pricePaidCents: 200 })).toBe(expected);
+  });
+
+  it('weights a quantity in exponent notation against a plain one', () => {
+    expect(
+      averageCostCents({ onHand: 1e21, unitCostCents: 100, quantity: 5e20, pricePaidCents: 400 })
+    ).toBe(200);
+  });
+});

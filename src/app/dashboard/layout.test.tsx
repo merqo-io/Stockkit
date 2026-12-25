@@ -219,4 +219,30 @@ describe('DashboardLayout', () => {
     expect(wrapper.props.className).toContain('contents');
     expect(wrapper.props.className).toContain('print:hidden');
   });
+
+  it('sends a signed-out visitor to /login before reading anything', async () => {
+    getUserMock.mockResolvedValue({ data: { user: null } });
+
+    await expect(DashboardLayout({ children: null })).rejects.toThrow('NEXT_REDIRECT');
+    expect(fromMock).not.toHaveBeenCalled();
+    expect(ensureVendorRowMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a string', 'https://cdn.example.com/a.png', 'https://cdn.example.com/a.png'],
+    ['not a string', { url: 'x' }, null],
+  ])('passes the avatar on only when it is %s', async (_name, stored, expected) => {
+    getUserMock.mockResolvedValue({
+      data: { user: { id: 'v1', user_metadata: { avatar_url: stored } } },
+    });
+    mockVendorRow({ name: 'Ah Huat' });
+    resolveVendorNameMock.mockResolvedValue('Ah Huat');
+
+    const element = await DashboardLayout({ children: null });
+
+    const header = (
+      element.props.children as { props: { children: { props: { avatarUrl: unknown } } } }[]
+    )[0];
+    expect(header.props.children.props.avatarUrl).toBe(expected);
+  });
 });

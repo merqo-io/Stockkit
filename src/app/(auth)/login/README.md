@@ -40,3 +40,6 @@ Google, sign-in and forgot-password buttons by touch where it matters.
 The business name field sets `aria-invalid` and `aria-describedby` (the shared form's `login-form-error` alert) while its validation error shows, and `completeSignup` receives the trimmed name.
 
 The sign-in/sign-up toggle prompt reads "New to StockKit?".
+
+`actions.test.ts` covers signup validation, the missing session, the rate
+limit and the vendor write and profile-sync failures.
