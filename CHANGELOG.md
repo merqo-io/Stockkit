@@ -5,6 +5,7 @@
 ### Added
 
 - A Reports page: how the value of your stock moved, what waste and restocking cost, and, on Pro, a stock list as at any past date with a CSV. Free shows the last 30 days; Pro adds 90 days and 12 months. Apply migration `0032` after `0031`, before this ships.
+- Staff `/admin`: a vendor's page links to the full activity log for that vendor, and a vendor's name in the activity log links to their page.
 - Database and sending half of Telegram low-stock alerts: a product getting worse (ok to low or out, low to out) queues an alert, sent through merqo after the vendor's own stock change and by a daily `GET /api/cron/stock` at 08:00 Singapore time (a more frequent schedule needs Vercel Pro), held from 22:00 to 08:00 Singapore time. Off by default with no switch in the app yet. Apply migration `0031` before this ships and set `CRON_SECRET`.
 - Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space below the content. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on admin pages, on customer-facing pages or in print.
 - Product cost is recorded over time and every new stock movement stores a cost. A restock with a price now updates the product's cost to the weighted average, and the restock form previews it. Migration `0030` must be applied before this ships.

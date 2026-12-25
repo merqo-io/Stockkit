@@ -37,7 +37,7 @@ rejections are logged and contained along with returned database errors; `admin-
 reads for the admin console via the service-role client. `listVendors` rolls
 products and movements up through `vendor-health.ts`, then searches, filters
 and pages in memory. `loadVendor` reads one vendor's rows. `listAudit` pages
-`admin_audit` in the database and resolves actors and vendors;
+`admin_audit` in the database, for every vendor or one, and resolves actors and vendors;
 `admin-manifest.ts`: the staff portal manifest and the names of audit actions no
 capability covers; `load-failed.ts`: the admin pages' catch, which lets
 `notFound` and redirects through;
