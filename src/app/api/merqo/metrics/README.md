@@ -17,7 +17,7 @@ cross-kit health/revenue dashboard. Bearer-secret gated (`bearerOk`,
   is money spent on `restock` movements (the product's cost at that moment when no price was given), `gmv_cents_30d` is a live
   on-hand-inventory-value snapshot (not a real 30d flow), and
   `pending_upgrade_requests` is always `0` because upgrade requests live in merqo's shared support inbox rather than a StockKit request queue.
-- `route.test.ts` — auth/success/upstream-failure cases for the route above.
+- `route.test.ts` — auth, success and upstream-failure cases for the route above, including a failed plan read.
 
 ## Parent
 

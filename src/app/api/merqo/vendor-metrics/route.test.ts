@@ -164,6 +164,18 @@ describe('GET /api/merqo/vendor-metrics (stockkit)', () => {
     });
   });
 
+  it('503 when the movement count is missing, rather than showing a quiet week', async () => {
+    fromMock.mockImplementation((table: TableName) => {
+      const query = tableStub(table);
+      if (table === 'stock_movements') {
+        query.then = (resolve) =>
+          Promise.resolve({ data: null, count: null, error: null }).then(resolve);
+      }
+      return query;
+    });
+    expect((await call()).status).toBe(503);
+  });
+
   it('counts movements from Singapore midnight six days ago', async () => {
     tables.stock_movements = [
       movement('m1', 'u1', '2026-12-16T15:59:59.999Z'),

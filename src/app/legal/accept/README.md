@@ -33,6 +33,9 @@ folder's job is entirely to collect the vendor's consent and forward it.
   `next`-param safety, the no-user/missing-secret branches, and a non-2xx
   throw.
 
+`actions.test.ts` also covers a request with no address or user agent and an
+unreachable merqo, which records nothing.
+
 ## Parent
 
 [legal](../README.md)

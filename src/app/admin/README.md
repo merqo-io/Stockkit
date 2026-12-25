@@ -16,7 +16,7 @@ vendors/products/stock_movements domain (no "programs" concept here).
 - `activity/`: the audit log (own README).
 - `loading.tsx`: the Overview outline; each other route has its own.
 - `contract.test.ts`: `checkAdminContract` from `@merqo/ui/testing`. The `merqoAdminAccess` lint rule in `eslint.config.mjs` checks every page, layout and server action here.
-- `admin-pages.dom.test.tsx`: access checks, URL state, not-found, empty and failed states of the vendor and activity pages, and the links between them.
+- `admin-pages.dom.test.tsx`: access checks, URL state, not-found, empty and failed states of the vendor and activity pages, plan labels, the movement list and the links between them.
 
 ## Connectivity
 

@@ -90,6 +90,7 @@ what the app _asks_ the database for, never what the database _permits_.
 - `core-table-grants.test.sql` checks the net table and column grants on `vendors`, `products` and `stock_movements` for `service_role` and `authenticated`, and that the service role can read all three.
 - `profile-sync-scope.test.sql` checks scoped entitlement/admin helpers and name-only shared profile synchronization. Two shared-schema cases skip when merqo is absent from a standalone local database.
 - `db-hygiene.test.sql` checks the `0023` foreign key indexes and that every StockKit table has RLS on.
+- `rls-gaps.test.sql` checks the access the other suites leave out: admin table reads and writes, cross-vendor entitlement, vendor-row and product-delete attempts, the write-only feedback table, private cap helpers and the `vendor-avatars` storage policies.
 
 ## Connectivity
 

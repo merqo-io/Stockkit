@@ -8,8 +8,8 @@ design history; this is the standing backlog going forward).
 
 - `2026-08-15-stockkit-task-registry.md` — stockkit's first standing
   backlog. Three real, evidenced items: T1 (P1) the qkit stock-movement
-  integration advertised on the Merqo landing page but not built, T2 (P2)
-  the test-coverage gaps `AGENTS.md` already names (mutation testing, `db`
+  integration advertised on the Merqo landing page but not built, T2 (P2,
+  done except the CI job) the test-coverage gaps `AGENTS.md` already names (mutation testing, `db`
   RLS-adjacent coverage, older paths), and T3 (P3) the cross-kit-wide
   manual-support-ticket plan-upgrade flow (no real billing wiring yet).
   This dated registry records the initial backlog; current audit findings live in `../audits/`.

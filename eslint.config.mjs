@@ -41,6 +41,8 @@ const config = [
       'next-env.d.ts',
       '.claude/**',
       'coverage/**',
+      '.stryker-tmp/**',
+      'reports/**',
       'test-results/**',
       'playwright-report/**',
       'supabase/**',
