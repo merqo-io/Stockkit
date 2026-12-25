@@ -47,7 +47,9 @@ small standalone controls. Reduced-motion users get no pulse, spin or dialog
 animations, and `/dashboard`, `/admin` and `/mfa` show a page-shaped loading skeleton instead of a
 spinner.
 
-Every signed-in dashboard page and its loading skeleton use the shared `PageContainer` from `@merqo/ui`: full width for Overview and Products, form width for Plan and Profile.
+Every signed-in dashboard page and its loading skeleton use the shared `PageContainer` from `@merqo/ui`: full width for Overview and Products, form width for Plan and Profile. Reports is full width.
+
+`/dashboard/reports` shows how the value of the vendor's stock moved, what waste and restocking cost, and, on Pro, a stock list as at a date with CSV. It needs migration `0032`.
 
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 

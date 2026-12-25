@@ -375,6 +375,37 @@ export interface Database {
         Args: { p_id: string; p_status: 'sent' | 'skipped' | 'pending'; p_error?: string | null };
         Returns: undefined;
       };
+      // Migration 0032, for the signed-in vendor. The two report functions
+      // refuse a Free caller beyond the last 30 days.
+      my_plan_is_paid: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      stock_value_series: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          day: string;
+          value_cents: number;
+          estimated: boolean;
+          includes_archived: boolean;
+          waste_cents: number;
+          waste_estimated: boolean;
+          restock_cents: number;
+          restock_estimated: boolean;
+        }[];
+      };
+      stock_list_as_at: {
+        Args: { p_day: string };
+        Returns: {
+          id: string;
+          name: string;
+          unit: string;
+          quantity: number;
+          unit_cost_cents: number;
+          value_cents: number;
+          estimated: boolean;
+        }[];
+      };
       sync_vendor_profile: {
         Args: { p_stall_name: string };
         Returns: undefined;

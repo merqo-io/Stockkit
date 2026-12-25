@@ -224,6 +224,8 @@ is ever edited after landing — a later migration corrects an earlier one.
 
 - **`0031_low_stock_alerts.sql`** adds `products.alerts_muted`, `vendor_alert_settings`, `stock_alerts`, the `products` trigger that queues an alert when a level gets worse, `set_stock_alerts` (authenticated), and `claim_stock_alerts` / `finish_stock_alert` (service role). The 12-hour cooldown, 5-minute retry delay, 10-minute reclaim and 5-attempt limit live in these functions, and its header states the lock order they keep. Additive and off by default. Paste the whole file at once, staging then prod, before deploying the code. Its header carries the rollback steps. `low-stock-alerts.test.sql` covers it.
 
+- **`0032_stock_value_report.sql`** adds the report functions `stock_value_series(from, to)` and `stock_list_as_at(day)` (SECURITY INVOKER, range capped at 400 days), `my_plan_is_paid()` (SECURITY DEFINER, answers for `auth.uid()` only) and an index on `stock_movements (vendor_id, created_at)`. A Free caller gets the last 30 days and no stock list. Read-only; its header carries the rollback steps. Apply by hand after `0031` (staging, then prod) before the code ships. `stock-value-report.test.sql` covers it.
+
 ## Connectivity
 
 Applied via the Supabase CLI (`supabase db push`/`db reset`) against the
