@@ -521,7 +521,8 @@ describe('listAudit for one vendor', () => {
       vendorName: 'Kopi Corner',
     });
     const audit = client.reads.filter((read) => read.table === 'admin_audit');
-    for (const read of audit) expect(read.filters.join()).toContain(`target_id.eq.${KOPI}`);
+    const narrowing = `or:target_id.eq.${KOPI},and(admin_id.eq.${KOPI},action.in.("archive_product","delete_product"))`;
+    expect(audit.map((read) => read.filters)).toEqual([[narrowing]]);
   });
 
   it.each([

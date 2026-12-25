@@ -191,7 +191,7 @@ Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("
 | `/dashboard/plan`     | vendor (auth)             | current plan and what it includes                                                                                                           |
 | `/admin`              | merqo admin               | platform totals (vendors/products/plan mix), recent cross-vendor stock activity                                                             |
 | `/admin/vendors`      | merqo admin               | search, status filter and paging over every vendor, most urgent first                                                                       |
-| `/admin/vendors/[id]` | merqo admin               | one vendor: key facts, what needs attention, products, recent stock movements and a link to its activity                                    |
+| `/admin/vendors/[id]` | merqo admin               | one vendor: key facts, what needs attention, products, recent stock movements and recent activity, with a link to the full log              |
 | `/admin/activity`     | merqo admin               | `admin_audit` viewer with action, vendor and date filters and paging                                                                        |
 | `/legal/*`            | anyone / vendor (auth)    | Terms of Service, Privacy Policy, and the accept interstitial for a stale vendor — own README (`src/app/legal/`)                            |
 | `/about`              | anyone                    | "Why merqo" page, `@merqo/ui`'s shared `AboutMerqo` component (`v0.25.0`) — own README (`src/app/(public)/about/`)                          |

@@ -28,18 +28,33 @@ function terms(list: string): string[] {
       found.push(list.slice(start, i));
       start = i + 1;
     }
+    if (depth < 0) break;
   }
+  if (depth !== 0) throw new Error(`fakeSupabase: unbalanced brackets in ${list}`);
   return [...found, list.slice(start)];
 }
 
-/** One `.or()` term: `column.eq.value`, `column.in.(a,b)` or `and(term,term)`. */
-function matches(row: FakeRow, term: string): boolean {
-  if (term.startsWith('and(')) return terms(term.slice(4, -1)).every((t) => matches(row, t));
+/**
+ * One `.or()` term: `column.eq.value`, `column.in.(a,b)` or `and(term,term)`.
+ * It throws on what PostgREST would reject, so a malformed filter fails a test.
+ */
+function condition(term: string): (row: FakeRow) => boolean {
+  const unsupported = new Error(`fakeSupabase: unsupported filter ${term}`);
+  if (term.startsWith('and(')) {
+    if (!term.endsWith(')')) throw unsupported;
+    const all = terms(term.slice(4, -1)).map(condition);
+    return (row) => all.every((test) => test(row));
+  }
   const [, column, operator, value] = /^(\w+)\.(eq|in)\.(.*)$/.exec(term) ?? [];
-  if (!column) throw new Error(`fakeSupabase: unsupported filter ${term}`);
-  const values =
-    operator === 'in' ? terms(value.slice(1, -1)).map((v) => v.replaceAll('"', '')) : [value];
-  return row[column] !== null && values.includes(String(row[column]));
+  if (!column) throw unsupported;
+  let values = [value];
+  if (operator === 'in') {
+    if (!value.startsWith('(') || !value.endsWith(')')) throw unsupported;
+    values = terms(value.slice(1, -1)).map((v) => v.replaceAll('"', ''));
+  } else if (/[(),"]/.test(value)) {
+    throw unsupported;
+  }
+  return (row) => row[column] !== null && values.includes(String(row[column]));
 }
 
 export function fakeSupabase({ tables = {}, failing = [], emails = {} }: Options) {
@@ -89,7 +104,8 @@ export function fakeSupabase({ tables = {}, failing = [], emails = {} }: Options
       },
       or(list: string) {
         filters.push(`or:${list}`);
-        tests.push((row) => terms(list).some((term) => matches(row, term)));
+        const any = terms(list).map(condition);
+        tests.push((row) => any.some((test) => test(row)));
         return builder;
       },
       eq: (column: string, value: unknown) => where('eq', column, (v) => v === String(value)),
