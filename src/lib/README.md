@@ -190,7 +190,7 @@ retain failure reporting; cleanup failure cannot reverse completed work.
 
 `nonce-prefixes.ts` lists the routes that get a CSP nonce (the shared `createProxy` in `proxy.ts` builds the policy); `columns.ts` lists the columns each table read selects; `admin.ts` also requires `aal2` in `requireAdmin()`.
 
-`rate-limit.ts` — `clientIp` (trusted headers only, never the first `x-forwarded-for` hop), `checkLimits` (calls `stockkit.check_rate_limit`, migration 0024; returns allowed, limited or error so callers pick fail-open or fail-closed) and `userAndIpSpecs`. `merqo-auth.ts` also exports `guardMerqoRoute` (rate limit then bearer, with 401 logging).
+`rate-limit.ts` (limits include the Telegram test message and connect link) — `clientIp` (trusted headers only, never the first `x-forwarded-for` hop), `checkLimits` (calls `stockkit.check_rate_limit`, migration 0024; returns allowed, limited or error so callers pick fail-open or fail-closed) and `userAndIpSpecs`. `merqo-auth.ts` also exports `guardMerqoRoute` (rate limit then bearer, with 401 logging).
 
 `alerts/` — sends low-stock Telegram alerts through merqo (own README).
 

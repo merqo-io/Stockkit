@@ -17,4 +17,6 @@ The public `/faq` page. Under `(public)` so `layout.tsx` supplies the
 
 The landing page keeps its own short FAQ section.
 
+The stock-level answer describes the opt-in Telegram alerts and their quiet hours.
+
 Kit names in the copy are PascalCase (StockKit, QKit) and the umbrella brand is written "merqo".

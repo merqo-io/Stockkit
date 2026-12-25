@@ -74,3 +74,26 @@ describe('low-stock alerts after a stock change', () => {
     expect(afterMock).not.toHaveBeenCalled();
   });
 });
+
+describe('muting a product', () => {
+  it.each([
+    [true, { alerts_muted: true }],
+    [false, { alerts_muted: false }],
+    [undefined, {}],
+  ])('writes alerts_muted %s only when the save carries it', async (muted, expected) => {
+    const update = vi.fn().mockReturnValue({
+      eq: () => ({
+        select: () => ({
+          maybeSingle: () => Promise.resolve({ data: { id: PRODUCT_ID }, error: null }),
+        }),
+      }),
+    });
+    fromMock.mockReturnValue({ update });
+
+    expect((await saveProduct({ ...edit, alerts_muted: muted })).success).toBe(true);
+
+    const row = update.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect('alerts_muted' in row).toBe(muted !== undefined);
+    expect(row).toMatchObject(expected);
+  });
+});

@@ -33,6 +33,7 @@ const product = {
   on_hand: 10,
   low_stock_threshold: 2,
   is_active: true,
+  alerts_muted: false,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };

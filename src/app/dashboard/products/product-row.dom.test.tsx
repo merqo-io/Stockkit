@@ -13,6 +13,7 @@ const product: Product = {
   unit_cost_cents: 500,
   low_stock_threshold: 2,
   is_active: true,
+  alerts_muted: false,
   created_at: '',
   updated_at: '',
 };

@@ -44,7 +44,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: 'How will I know when stock is low?',
-        a: 'Set a low-stock number on each product. When the count drops to that number or below, the product shows as low stock on your dashboard, and as out of stock at zero. StockKit does not send texts or emails.',
+        a: 'Set a low-stock number on each product. When the count drops to that number or below, the product shows as low stock on your dashboard, and as out of stock at zero. You can also connect Telegram and turn on alerts for a message when a product turns low or out of stock. None are sent from 22:00 to 08:00 Singapore time; they are held until morning. Alerts are free on every plan. StockKit does not send texts or emails.',
       },
     ],
   },
