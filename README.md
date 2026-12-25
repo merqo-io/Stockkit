@@ -345,6 +345,9 @@ Tests that mock Supabase and call a server action import the action module stati
   queue of alerts to send.
 - `product_cost_changes`: append-only history of each product's unit cost. A restock with a price
   paid moves the product's cost to the weighted average.
+- `qkit_item_links`, `qkit_sales_settings`, `qkit_sale_events`, `qkit_sale_shortfalls`: once a
+  vendor turns it on, completed QKit orders add `sale` movements (and `sale_reversal` when a
+  completion is undone). Migration `0033`; no screen yet.
 
 Authorization is enforced in Postgres via RLS: a vendor only ever sees and mutates their own
 `vendors`/`products`/`stock_movements` rows. Every policy wraps `auth.uid()` in a scalar subquery
