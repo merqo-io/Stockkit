@@ -55,6 +55,9 @@ product's movement history.
   server results only. `getProductMovements` also returns the plan's
   `limit`, so Free history shows a "Full history is not available yet" notice; stock status via the shared
   `StockStatusIndicator`, same as `product-row.tsx`.
+- A saved product edit and a recorded movement call `scheduleStockAlerts`
+  (`@/lib/alerts`), which sends after the response and cannot fail the action;
+  `actions.alerts.test.ts` covers that.
 - `actions.ts` provides `saveProduct`, `archiveProduct`,
   `recordStockMovement`, `getProductMovements` and `exportProductMovementsCsv`.
   Archiving marks a product inactive, retains its stock history and records an
