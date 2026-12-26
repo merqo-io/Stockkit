@@ -11,7 +11,8 @@ never break a page or hold back stock alerts.
 - `sync.ts`: `syncMyQkitSales`, the signed-in vendor's own orders, run by the
   overview and products pages before they read stock.
 - `apply.ts`: `applyAllQkitSales`, every vendor with sales on, run by
-  `GET /api/cron/stock` before it sends alerts.
+  `GET /api/cron/stock` before it sends alerts: one call per vendor, repeated
+  while a batch comes back full, within `SALES_BUDGET_MS`.
 
 ## Parent
 

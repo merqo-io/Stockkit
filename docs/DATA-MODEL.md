@@ -71,11 +71,13 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
 - `qkit_item_links`: booth menu item to product with `qty_per_sale`; vendors
   write their own, and a composite foreign key keeps the product theirs.
 - `qkit_sales_settings`: off until `set_qkit_sales(true)`, which stamps
-  `enabled_at`. Only orders after it count.
+  `enabled_at`. Completions after it count, including an older order moved back
+  and completed again.
 - `qkit_sale_events`: one row per processed `merqo.kit_events` row, with its
   outcome, unlinked items and any data error.
 - `qkit_sale_shortfalls`: what a sale could not take because the count reached
   zero; `reversed_at` clears it when the order is undone.
 - Applied by `apply_qkit_sales` (per vendor), `sync_my_qkit_sales()` (the
-  signed-in vendor) and `apply_all_qkit_sales()` (the daily cron route and, where
-  `pg_cron` exists, every five minutes). All do nothing without `merqo.kit_events`.
+  signed-in vendor), the daily cron route (one call per enabled vendor) and,
+  where `pg_cron` exists, the `apply_all_qkit_sales` procedure every five
+  minutes (commits per vendor). All do nothing without `merqo.kit_events`.

@@ -282,5 +282,5 @@ The latest migration limits `is_admin(uuid)` to the signed-in user or trusted se
 `0033_qkit_sales_deduction.sql` deducts completed QKit orders from linked
 products and returns them when a completion is undone: four `qkit_*` tables,
 `sale`/`sale_reversal` movements, the apply functions and a five-minute
-`pg_cron` job where available. It needs `0030` to `0032`, does nothing without
+`pg_cron` job (a procedure that commits per vendor) where available. It needs `0030` to `0032`, does nothing without
 `merqo.kit_events`, and must be applied before the code that calls it is deployed.

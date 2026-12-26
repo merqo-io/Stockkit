@@ -150,6 +150,12 @@ select pg_temp.event(11, 'completed', 5, 16, pg_temp.burgers(1));
 select pg_temp.run();
 select is(pg_temp.stock(331), 10::numeric, 'one batch applies an order in emitted order');
 select is(pg_temp.outcome(11), 'applied', 'the completion ran first');
+select ok(
+  (select max(created_at) from stockkit.stock_movements
+    where order_id = pg_temp.ord(5) and reason = 'sale')
+  < (select min(created_at) from stockkit.stock_movements
+    where order_id = pg_temp.ord(5) and reason = 'sale_reversal'),
+  'history keeps a sale before its undo from the same run');
 
 select pg_temp.event(12, 'completed', 6, 14, pg_temp.burgers(1), pg_temp.a(), '{"is_test":true}');
 select pg_temp.event(13, 'completed', 7, 13, null);
@@ -260,11 +266,27 @@ select function_privs_are('stockkit', 'apply_qkit_sales', array['uuid', 'integer
 select function_privs_are('stockkit', 'apply_qkit_sales', array['uuid', 'integer'],
   'service_role', array['EXECUTE'], 'the service role can');
 select function_privs_are('stockkit', 'apply_all_qkit_sales', array[]::text[],
-  'authenticated', array[]::text[], 'vendors cannot apply for everyone');
+  'authenticated', array[]::text[], 'vendors cannot call the scheduled procedure');
 select function_privs_are('stockkit', 'apply_all_qkit_sales', array[]::text[],
   'anon', array[]::text[], 'nor can anon');
 select function_privs_are('stockkit', 'apply_all_qkit_sales', array[]::text[],
-  'service_role', array['EXECUTE'], 'the service role can apply for everyone');
+  'service_role', array[]::text[], 'nor the service role');
+
+-- Dynamic, because cron.job does not parse where pg_cron is missing.
+create function pg_temp.scheduled() returns text language plpgsql as $$
+declare
+  v_job text;
+begin
+  execute $q$ select schedule || ' ' || command from cron.job
+    where jobname = 'stockkit-apply-qkit-sales' $q$ into v_job;
+  return v_job;
+end;
+$$;
+select case
+  when to_regclass('cron.job') is null then skip('pg_cron is not installed', 1)
+  else is(pg_temp.scheduled(), '*/5 * * * * CALL stockkit.apply_all_qkit_sales()',
+    'the job calls the procedure every five minutes')
+end;
 select function_privs_are('stockkit', 'sync_my_qkit_sales', array[]::text[],
   'authenticated', array['EXECUTE'], 'vendors can sync their own');
 select function_privs_are('stockkit', 'sync_my_qkit_sales', array[]::text[],
@@ -276,9 +298,37 @@ select function_privs_are('stockkit', 'set_qkit_sales', array['boolean'],
 
 select pg_temp.event(18, 'completed', 12, 5, pg_temp.burgers(1));
 set local role service_role;
-select is(stockkit.apply_all_qkit_sales(), 1, 'the service role applies every enabled vendor');
+select is(
+  (select count(*)::int from stockkit.qkit_sales_settings
+    where enabled and vendor_id = pg_temp.a()),
+  1, 'the service role can list enabled vendors');
+select is(stockkit.apply_qkit_sales(pg_temp.a()), 1, 'and apply each one');
 reset role;
 select is(pg_temp.stock(331), 8::numeric, 'the sale applied');
+
+-- A transient error leaves the event for the next run.
+create function pg_temp.serialization_failure() returns trigger language plpgsql as $$
+begin
+  raise exception 'try again' using errcode = '40001';
+end;
+$$;
+create trigger qkit_test_transient before insert on stockkit.stock_movements
+  for each row execute function pg_temp.serialization_failure();
+select pg_temp.event(19, 'completed', 13, 4, pg_temp.burgers(1));
+select is(pg_temp.run(), 0, 'a transient error processes nothing');
+select is(pg_temp.outcome(19), null, 'and records nothing');
+select is(pg_temp.stock(331), 8::numeric, 'and takes nothing');
+drop trigger qkit_test_transient on stockkit.stock_movements;
+select is(pg_temp.run(), 1, 'the next run picks the event up');
+select is(pg_temp.stock(331), 7::numeric, 'and applies it');
+
+-- A row that becomes visible late is older than events already processed.
+select pg_temp.event(20, 'completed', 14, 45, pg_temp.burgers(1));
+update merqo.kit_events set created_at = now() - interval '45 minutes'
+  where id = pg_temp.evid(20);
+select is(pg_temp.run(), 1, 'a late-visible event for another order is still found');
+select is(pg_temp.outcome(20), 'applied', 'and applied');
+select is(pg_temp.stock(331), 6::numeric, 'taking its stock');
 
 -- Without the merqo table everything is a no-op.
 drop table merqo.kit_events cascade;

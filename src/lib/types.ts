@@ -478,7 +478,7 @@ export interface Database {
         }[];
       };
       // Migration 0033. set_qkit_sales and sync_my_qkit_sales are for the
-      // signed-in vendor, the two apply functions for the service role.
+      // signed-in vendor, apply_qkit_sales for the service role.
       set_qkit_sales: {
         Args: { p_enabled: boolean };
         Returns: undefined;
@@ -489,10 +489,6 @@ export interface Database {
       };
       apply_qkit_sales: {
         Args: { p_vendor: string; p_limit?: number };
-        Returns: number;
-      };
-      apply_all_qkit_sales: {
-        Args: Record<PropertyKey, never>;
         Returns: number;
       };
       sync_vendor_profile: {

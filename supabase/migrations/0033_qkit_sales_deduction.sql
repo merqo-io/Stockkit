@@ -4,6 +4,8 @@
 -- arrive as rows in merqo.kit_events, which only a definer function can read;
 -- where that table is absent everything here applies cleanly and does nothing.
 -- A pg_cron job applies sales every five minutes where pg_cron is available.
+-- The rule is per completion: an order moved back and completed again after the
+-- switch goes on counts, even if it first completed before.
 -- Needs 0030 (movement costs), 0031 (alert trigger on products) and 0032; apply
 -- after them and before deploying the code that calls these functions.
 --
@@ -11,7 +13,7 @@
 -- then the alert rows that 0031's trigger writes (products before alerts).
 --
 -- Rollback: SELECT cron.unschedule('stockkit-apply-qkit-sales') where pg_cron
--- is installed; drop functions stockkit.apply_all_qkit_sales(),
+-- is installed; drop procedure stockkit.apply_all_qkit_sales(), functions
 -- sync_my_qkit_sales(), apply_qkit_sales(uuid, integer),
 -- set_qkit_sales(boolean), qkit_event_time(jsonb, timestamptz) and
 -- qkit_uuid(text), tables stockkit.qkit_sale_shortfalls, qkit_sale_events,
@@ -56,7 +58,7 @@ CREATE INDEX qkit_item_links_product_id_vendor_id_idx
 CREATE TABLE stockkit.qkit_sales_settings (
   vendor_id  uuid        PRIMARY KEY REFERENCES stockkit.vendors (id) ON DELETE CASCADE,
   enabled    boolean     NOT NULL DEFAULT false,
-  -- Only orders from this moment on count: there is no backfill.
+  -- Completions from this moment on count: there is no backfill.
   enabled_at timestamptz
 );
 
@@ -308,9 +310,10 @@ BEGIN
           UPDATE stockkit.products SET on_hand = on_hand - v_move.delta
             WHERE id = v_move.product_id;
           INSERT INTO stockkit.stock_movements
-              (vendor_id, product_id, delta, reason, unit_cost_cents, order_id, reverses_movement_id)
+              (vendor_id, product_id, delta, reason, unit_cost_cents, order_id,
+               reverses_movement_id, created_at)
             VALUES (p_vendor, v_move.product_id, -v_move.delta, 'sale_reversal',
-                    v_move.unit_cost_cents, v_order, v_move.id);
+                    v_move.unit_cost_cents, v_order, v_move.id, clock_timestamp());
         END LOOP;
         UPDATE stockkit.qkit_sale_shortfalls f SET reversed_at = clock_timestamp()
           FROM stockkit.qkit_sale_events s
@@ -385,8 +388,11 @@ BEGIN
             UPDATE stockkit.products SET on_hand = on_hand - v_take
               WHERE id = v_line.product_id;
             INSERT INTO stockkit.stock_movements
-                (vendor_id, product_id, delta, reason, unit_cost_cents, order_id)
-              VALUES (p_vendor, v_line.product_id, -v_take, 'sale', v_cost, v_order);
+                (vendor_id, product_id, delta, reason, unit_cost_cents, order_id, created_at)
+              -- The wall clock keeps a sale and its undo from one run in order.
+              -- It is when on_hand changed, which the value report needs.
+              VALUES (p_vendor, v_line.product_id, -v_take, 'sale', v_cost, v_order,
+                      clock_timestamp());
           END IF;
           IF v_line.need > v_take THEN
             INSERT INTO stockkit.qkit_sale_shortfalls (event_id, vendor_id, product_id, qty)
@@ -438,31 +444,33 @@ $$;
 REVOKE ALL ON FUNCTION stockkit.sync_my_qkit_sales() FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION stockkit.sync_my_qkit_sales() TO authenticated;
 
-CREATE FUNCTION stockkit.apply_all_qkit_sales()
-RETURNS integer
+-- What pg_cron calls. Each vendor is committed on its own, so a timeout keeps
+-- the vendors already done and no vendor's product locks outlast its turn.
+-- COMMIT is refused under SECURITY DEFINER or a SET clause, hence neither here
+-- and every name schema-qualified, and inside a block with an EXCEPTION clause,
+-- hence the COMMIT after that block.
+CREATE PROCEDURE stockkit.apply_all_qkit_sales()
 LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
 AS $$
 DECLARE
-  v_vendor uuid;
-  v_total  integer := 0;
+  v_vendors uuid[];
+  v_vendor  uuid;
 BEGIN
-  FOR v_vendor IN
-    SELECT s.vendor_id FROM stockkit.qkit_sales_settings s
-    WHERE s.enabled ORDER BY s.vendor_id
+  SELECT pg_catalog.array_agg(s.vendor_id ORDER BY s.vendor_id) INTO v_vendors
+    FROM stockkit.qkit_sales_settings s WHERE s.enabled;
+  FOREACH v_vendor IN ARRAY coalesce(v_vendors, '{}'::uuid[])
   LOOP
     BEGIN
-      v_total := v_total + stockkit.apply_qkit_sales(v_vendor);
+      PERFORM stockkit.apply_qkit_sales(v_vendor);
     EXCEPTION WHEN OTHERS THEN
       RAISE WARNING 'qkit sales for vendor % failed: %', v_vendor, SQLERRM;
     END;
+    COMMIT;
   END LOOP;
-  RETURN v_total;
 END;
 $$;
-REVOKE ALL ON FUNCTION stockkit.apply_all_qkit_sales() FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION stockkit.apply_all_qkit_sales() TO service_role;
+REVOKE ALL ON PROCEDURE stockkit.apply_all_qkit_sales()
+  FROM PUBLIC, anon, authenticated, service_role;
 
 -- Best effort: where pg_cron is unavailable or cannot be enabled, the daily
 -- route and the vendor's own pages still apply sales, so the migration must not
@@ -477,7 +485,7 @@ BEGIN
   PERFORM cron.schedule(
     'stockkit-apply-qkit-sales',
     '*/5 * * * *',
-    'SELECT stockkit.apply_all_qkit_sales()'
+    'CALL stockkit.apply_all_qkit_sales()'
   );
 EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'qkit sales were not scheduled: %', SQLERRM;

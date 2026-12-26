@@ -6,11 +6,9 @@ import { isQuietHours } from '@/lib/alerts/quiet-hours';
 import vercel from '../../../../../vercel.json';
 import { GET } from './route';
 
-const { sendMock, rpcMock } = vi.hoisted(() => ({ sendMock: vi.fn(), rpcMock: vi.fn() }));
+const { sendMock, applyMock } = vi.hoisted(() => ({ sendMock: vi.fn(), applyMock: vi.fn() }));
 vi.mock('@/lib/alerts/send', () => ({ sendStockAlerts: sendMock }));
-vi.mock('@/lib/supabase/server', () => ({
-  createServiceClient: () => Promise.resolve({ rpc: rpcMock }),
-}));
+vi.mock('@/lib/qkit-sales/apply', () => ({ applyAllQkitSales: applyMock }));
 
 const call = (authorization?: string) =>
   GET(
@@ -21,7 +19,7 @@ const call = (authorization?: string) =>
 
 beforeEach(() => {
   sendMock.mockReset().mockResolvedValue({ vendors: 2 });
-  rpcMock.mockReset().mockResolvedValue({ data: 0, error: null });
+  applyMock.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -33,7 +31,7 @@ describe('GET /api/cron/stock', () => {
     vi.stubEnv('CRON_SECRET', '');
     expect((await call('Bearer ')).status).toBe(401);
     expect(sendMock).not.toHaveBeenCalled();
-    expect(rpcMock).not.toHaveBeenCalled();
+    expect(applyMock).not.toHaveBeenCalled();
   });
 
   it.each([undefined, 'Bearer wrong', 'right'])('refuses %s', async (header) => {
@@ -52,23 +50,9 @@ describe('GET /api/cron/stock', () => {
   it('applies QKit sales before sending alerts', async () => {
     vi.stubEnv('CRON_SECRET', 'right');
     await call('Bearer right');
-    expect(rpcMock).toHaveBeenCalledWith('apply_all_qkit_sales');
-    expect(rpcMock.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(applyMock.mock.invocationCallOrder[0]).toBeLessThan(
       sendMock.mock.invocationCallOrder[0] ?? 0
     );
-  });
-
-  it.each([
-    ['returns an error', () => rpcMock.mockResolvedValue({ error: { message: 'boom' } })],
-    ['throws', () => rpcMock.mockRejectedValue(new Error('boom'))],
-  ])('still sends alerts when applying sales %s', async (_name, fail) => {
-    vi.stubEnv('CRON_SECRET', 'right');
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    fail();
-    expect((await call('Bearer right')).status).toBe(200);
-    expect(sendMock).toHaveBeenCalled();
-    expect(log).toHaveBeenCalled();
-    log.mockRestore();
   });
 });
 

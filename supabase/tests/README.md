@@ -119,4 +119,5 @@ rate-limits.test.sql covers the 0024 limiter: RLS on with no policies, execute g
 
 `qkit-sales-deduction.test.sql` checks the `0033` sales deduction against a
 stubbed `merqo.kit_events`: repeats, ordering, undo and redo, shortfalls, test
-and itemless orders, bad payloads, links, the switch, RLS, grants and report totals.
+and itemless orders, bad payloads, transient errors, late-visible events, links,
+the switch, RLS, grants, the schedule and report totals.

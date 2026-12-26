@@ -53,6 +53,8 @@ pgTAP both sides: duplicate, out-of-order, undo, redo, shortfall, link change be
 
 Where these differ from the text above, they win.
 
+- "Only events after that moment count" is per completion: an order moved back and completed again after enabling does count.
+- The `pg_cron` job calls a procedure that commits after each vendor. The daily route lists enabled vendors and applies them one by one within a time budget.
 - The event scan is an anti-join on `qkit_sale_events`, never a time cursor, bounded by `enabled_at`, a 30-day lookback and a batch of 200 per vendor. Runs are serialised per vendor by a transaction advisory lock (try variant, so a busy vendor is skipped).
 - `qkit_sale_events` also records `outcome` (`applied`, `stale`, `duplicate`, `test`, `no_items`, `failed`) and `error`. Data errors are recorded; transient errors leave the event unprocessed.
 - A completed order that already has an open sale or shortfall is `duplicate` and takes nothing.

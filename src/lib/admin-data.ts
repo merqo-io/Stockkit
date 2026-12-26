@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import type { Tier } from '@/lib/plan';
 import { readAllRows } from '@/lib/read-all-rows';
-import { productStatusFor, type ProductStatus } from '@/lib/stock';
+import { VENDOR_MOVEMENT_REASONS, productStatusFor, type ProductStatus } from '@/lib/stock';
 import { createServiceClient } from '@/lib/supabase/server';
 import type { Json } from '@/lib/types';
 import { readAllVendorTiers, readVendorTier } from '@/lib/vendor-entitlement';
@@ -141,7 +141,10 @@ export async function platformTotals(): Promise<PlatformTotals> {
         .limit(500);
       return after === null ? query : query.gt('id', after);
     }),
-    supabase.from('stock_movements').select('id', { count: 'exact', head: true }),
+    supabase
+      .from('stock_movements')
+      .select('id', { count: 'exact', head: true })
+      .in('reason', [...VENDOR_MOVEMENT_REASONS]),
     readAllVendorTiers(supabase),
   ]);
   if (tiersRes.error) throw new Error(`platformTotals: ${tiersRes.error}`);
@@ -466,26 +469,38 @@ async function vendorProducts(supabase: ServiceClient, id: string) {
   };
 }
 
-/** A vendor's ledger totals and latest movements, named by product. */
+/**
+ * A vendor's ledger totals and latest movements, named by product. The totals
+ * and `lastMovementAt` cover the vendor's own actions, as `buildVendorHealth`
+ * does; the list shows sales too.
+ */
 async function vendorLedger(supabase: ServiceClient, id: string) {
   const cutoff = new Date(Date.now() - 30 * DAY_MS).toISOString();
   const count = () =>
     supabase
       .from('stock_movements')
       .select('id', { count: 'exact', head: true })
-      .eq('vendor_id', id);
-  const [latest, total, recent, waste] = await Promise.all([
+      .eq('vendor_id', id)
+      .in('reason', [...VENDOR_MOVEMENT_REASONS]);
+  const [latest, lastOwn, total, recent, waste] = await Promise.all([
     supabase
       .from('stock_movements')
       .select('id, product_id, delta, reason, created_at')
       .eq('vendor_id', id)
       .order('created_at', { ascending: false })
       .limit(VENDOR_MOVEMENT_LIMIT),
+    supabase
+      .from('stock_movements')
+      .select('created_at')
+      .eq('vendor_id', id)
+      .in('reason', [...VENDOR_MOVEMENT_REASONS])
+      .order('created_at', { ascending: false })
+      .limit(1),
     count(),
     count().gte('created_at', cutoff),
     count().gte('created_at', cutoff).eq('reason', 'waste'),
   ]);
-  for (const res of [latest, total, recent, waste]) {
+  for (const res of [latest, lastOwn, total, recent, waste]) {
     if (res.error) throw new Error(`vendorLedger: ${res.error.message}`);
   }
 
@@ -505,6 +520,7 @@ async function vendorLedger(supabase: ServiceClient, id: string) {
     totalMovements: total.count ?? 0,
     movements30d: recent.count ?? 0,
     wasteMovements30d: waste.count ?? 0,
+    lastMovementAt: lastOwn.data?.[0]?.created_at ?? null,
     movements: (latest.data ?? []).map((m) => ({
       id: m.id,
       delta: m.delta,
@@ -546,7 +562,7 @@ export async function loadVendor(id: string): Promise<VendorDetail | undefined> 
     totalMovements: ledger.totalMovements,
     movements30d: ledger.movements30d,
     wasteMovements30d: ledger.wasteMovements30d,
-    lastMovementAt: ledger.movements[0]?.createdAt ?? null,
+    lastMovementAt: ledger.lastMovementAt,
   };
   const status = vendorStatus(signals, Date.now());
 
