@@ -19,7 +19,9 @@ holds a bot token.
   network error, 429 or 5xx is tried once more straight away; our own timeout
   is left to a later claim, because the message may still arrive.
 - `send.ts`: claim, send, finish. Without a vendor it drains the queue within a
-  time budget. Claims nothing without both merqo variables.
+  time budget. Claims nothing without both merqo variables. Its budget shares the
+  cron route's `maxDuration` with the QKit sales applied before it, which
+  `send.test.ts` checks.
 - `schedule.ts`: the `after()` hook the stock actions call for their own vendor,
   and the main way alerts go out. The daily cron (the most Vercel Hobby allows;
   more often needs Pro) sends what was held overnight or failed. It never throws.
