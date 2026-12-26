@@ -37,6 +37,7 @@ const vendors = (...ids: string[]) =>
       error: null,
     })
   );
+const inOrder = (ids: string[]) => ids;
 const applied = () => rpcMock.mock.calls.map(([, args]) => args.p_vendor);
 
 beforeEach(() => {
@@ -53,7 +54,7 @@ afterEach(() => {
 describe('applyAllQkitSales', () => {
   it('applies each enabled vendor once', async () => {
     vendors('a', 'b');
-    await applyAllQkitSales();
+    await applyAllQkitSales(inOrder);
     expect(rpcMock).toHaveBeenCalledWith('apply_qkit_sales', {
       p_vendor: 'a',
       p_limit: SALES_BATCH,
@@ -65,14 +66,14 @@ describe('applyAllQkitSales', () => {
   it('repeats a vendor while its batch comes back full', async () => {
     vendors('a', 'b');
     rpcMock.mockResolvedValueOnce({ data: SALES_BATCH, error: null });
-    await applyAllQkitSales();
+    await applyAllQkitSales(inOrder);
     expect(applied()).toEqual(['a', 'a', 'b']);
   });
 
   it('logs one vendor’s failure and carries on', async () => {
     vendors('a', 'b');
     rpcMock.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
-    await applyAllQkitSales();
+    await applyAllQkitSales(inOrder);
     expect(applied()).toEqual(['a', 'b']);
     expect(console.error).toHaveBeenCalledWith('qkit sales: apply failed', 'a', 'boom');
   });
@@ -84,8 +85,28 @@ describe('applyAllQkitSales', () => {
       vi.setSystemTime(Date.now() + SALES_BUDGET_MS);
       return Promise.resolve({ data: SALES_BATCH, error: null });
     });
-    await applyAllQkitSales();
+    await applyAllQkitSales(inOrder);
     expect(applied()).toEqual(['a']);
+  });
+
+  it('reaches the vendors one run missed when the next takes another order', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vendors('a', 'b');
+    rpcMock.mockImplementation(() => {
+      vi.setSystemTime(Date.now() + SALES_BUDGET_MS);
+      return Promise.resolve({ data: 0, error: null });
+    });
+    await applyAllQkitSales(inOrder);
+    expect(applied()).toEqual(['a']);
+    rpcMock.mockClear();
+    await applyAllQkitSales((ids) => [...ids].reverse());
+    expect(applied()).toEqual(['b']);
+  });
+
+  it('shuffles the vendors by default, leaving none out', async () => {
+    vendors('a', 'b', 'c');
+    await applyAllQkitSales();
+    expect(applied().sort()).toEqual(['a', 'b', 'c']);
   });
 
   it.each([
@@ -93,7 +114,7 @@ describe('applyAllQkitSales', () => {
     ['throws', () => Promise.reject(new Error('boom'))],
   ])('logs and applies nothing when the vendor list %s', async (_name, list) => {
     pages.mockImplementation(list);
-    await expect(applyAllQkitSales()).resolves.toBeUndefined();
+    await expect(applyAllQkitSales(inOrder)).resolves.toBeUndefined();
     expect(rpcMock).not.toHaveBeenCalled();
     expect(console.error).toHaveBeenCalled();
   });

@@ -14,6 +14,7 @@ vi.mock('@/lib/admin-data', () => ({
   listVendors: listVendorsMock,
   loadVendor: loadVendorMock,
   listAudit: listAuditMock,
+  VENDOR_MOVEMENT_LIMIT: 15,
 }));
 vi.mock('next/form', () => ({
   default: (props: React.FormHTMLAttributes<HTMLFormElement>) => <form {...props} />,
@@ -192,15 +193,16 @@ describe('vendor page', () => {
   });
 
   it.each([
-    [40, true],
-    [15, false],
+    // Three restocks among many sales: the total counts only the restocks.
+    [15, 3, true],
+    [14, 14, false],
   ])(
-    'states the movement cap only when %i movements exceed the 15 shown',
-    async (total, capped) => {
-      const movements = Array.from({ length: 15 }, (_, i) => ({
+    'states the movement cap when %i movements are listed and %i are counted',
+    async (listed, total, capped) => {
+      const movements = Array.from({ length: listed }, (_, i) => ({
         id: `m${i}`,
-        delta: 1,
-        reason: 'restock',
+        delta: -1,
+        reason: i < 3 ? 'restock' : 'sale',
         createdAt: '2026-12-01T00:00:00Z',
         productName: 'Beans',
       }));

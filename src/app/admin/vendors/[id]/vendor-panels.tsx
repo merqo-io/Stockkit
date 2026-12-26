@@ -1,4 +1,4 @@
-import type { VendorDetail } from '@/lib/admin-data';
+import { VENDOR_MOVEMENT_LIMIT, type VendorDetail } from '@/lib/admin-data';
 import { STOCK_STATUS_DOT_CLASS, STOCK_STATUS_LABEL, stockMovementReasonLabel } from '@/lib/stock';
 import { EmptyState, Timestamp } from '@merqo/ui';
 import { cn } from '@merqo/ui/primitives';
@@ -47,13 +47,7 @@ export function ProductsPanel({
   );
 }
 
-export function StockMovementsPanel({
-  movements,
-  total,
-}: {
-  movements: VendorDetail['movements'];
-  total: number;
-}) {
+export function StockMovementsPanel({ movements }: { movements: VendorDetail['movements'] }) {
   if (movements.length === 0) {
     return <EmptyState size="compact" title="No stock movements yet." />;
   }
@@ -89,7 +83,8 @@ export function StockMovementsPanel({
           </li>
         ))}
       </ul>
-      {total > movements.length && (
+      {/* The vendor's totals leave sales out, so they cannot tell whether this list is cut off. */}
+      {movements.length >= VENDOR_MOVEMENT_LIMIT && (
         <p className="text-muted-foreground text-sm">Latest {movements.length} movements.</p>
       )}
     </div>

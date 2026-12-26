@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 import { createServiceClient } from '@/lib/supabase/server';
 
 // sendStockAlerts() needs up to about 51 s of the route's 60: its own 35 s drain
@@ -26,6 +28,29 @@ async function enabledVendors(
   return data.map((row) => row.vendor_id);
 }
 
+// A new order each run, so that when the budget runs out it is not the same
+// vendors who miss out every day.
+function shuffle(ids: string[]): string[] {
+  const order = [...ids];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+async function allEnabledVendors(supabase: ServiceClient, budget: Budget): Promise<string[]> {
+  const ids: string[] = [];
+  let after: string | null = null;
+  while (Date.now() < budget.deadline) {
+    const page: string[] = await enabledVendors(supabase, after, budget);
+    if (page.length === 0) break;
+    ids.push(...page);
+    after = page[page.length - 1];
+  }
+  return ids;
+}
+
 /** One call, so one transaction, per batch. A full batch means more may wait. */
 async function applyVendor(supabase: ServiceClient, vendorId: string, budget: Budget) {
   let processed = SALES_BATCH;
@@ -43,9 +68,11 @@ async function applyVendor(supabase: ServiceClient, vendorId: string, budget: Bu
 
 /**
  * Applies completed QKit orders for every vendor with sales on, within
- * `SALES_BUDGET_MS`. What is left over is picked up by a later run. Never throws.
+ * `SALES_BUDGET_MS`, taking vendors in the order `reorder` gives. A vendor the
+ * budget does not reach is left to pg_cron, their next page load or a later
+ * run's order. Never throws.
  */
-export async function applyAllQkitSales(): Promise<void> {
+export async function applyAllQkitSales(reorder = shuffle): Promise<void> {
   const budget: Budget = {
     deadline: Date.now() + SALES_BUDGET_MS,
     // Also cuts off a call still waiting when the budget ends.
@@ -53,12 +80,8 @@ export async function applyAllQkitSales(): Promise<void> {
   };
   try {
     const supabase = await createServiceClient();
-    let after: string | null = null;
-    while (Date.now() < budget.deadline) {
-      const vendorIds: string[] = await enabledVendors(supabase, after, budget);
-      if (vendorIds.length === 0) return;
-      for (const vendorId of vendorIds) await applyVendor(supabase, vendorId, budget);
-      after = vendorIds[vendorIds.length - 1];
+    for (const vendorId of reorder(await allEnabledVendors(supabase, budget))) {
+      await applyVendor(supabase, vendorId, budget);
     }
   } catch (error) {
     console.error('qkit sales: apply failed', error);

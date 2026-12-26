@@ -12,7 +12,8 @@ never break a page or hold back stock alerts.
   overview and products pages before they read stock.
 - `apply.ts`: `applyAllQkitSales`, every vendor with sales on, run by
   `GET /api/cron/stock` before it sends alerts: one call per vendor, repeated
-  while a batch comes back full, within `SALES_BUDGET_MS`.
+  while a batch comes back full, within `SALES_BUDGET_MS`. The order is
+  shuffled each run, so a short budget does not starve the same vendors.
 
 ## Parent
 

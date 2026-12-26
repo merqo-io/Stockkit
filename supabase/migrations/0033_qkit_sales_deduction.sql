@@ -456,7 +456,9 @@ DECLARE
   v_vendors uuid[];
   v_vendor  uuid;
 BEGIN
-  SELECT pg_catalog.array_agg(s.vendor_id ORDER BY s.vendor_id) INTO v_vendors
+  -- Random, because a statement timeout ends the CALL: in a fixed order one
+  -- slow vendor would starve the same ones on every run.
+  SELECT pg_catalog.array_agg(s.vendor_id ORDER BY pg_catalog.random()) INTO v_vendors
     FROM stockkit.qkit_sales_settings s WHERE s.enabled;
   FOREACH v_vendor IN ARRAY coalesce(v_vendors, '{}'::uuid[])
   LOOP
