@@ -218,3 +218,29 @@ describe('buildVendorHealth', () => {
     expect(health.get('v1')?.status).toBe('healthy');
   });
 });
+
+describe('automatic sales in vendor health', () => {
+  it('count as neither activity nor part of the waste share', () => {
+    const at = (reason: 'waste' | 'sale' | 'sale_reversal', msAgo: number) => ({
+      vendor_id: 'v1',
+      reason,
+      created_at: iso(msAgo),
+    });
+    const health = buildVendorHealth(
+      [{ id: 'v1', created_at: iso(200 * DAY) }],
+      [{ id: 'p1', vendor_id: 'v1' }],
+      [
+        at('waste', 40 * DAY),
+        ...Array.from({ length: 10 }, () => at('sale', DAY)),
+        at('sale_reversal', DAY),
+      ],
+      NOW
+    ).get('v1');
+    expect(health).toMatchObject({
+      movements30d: 0,
+      wasteRatio30d: null,
+      lastMovementAt: iso(40 * DAY),
+      status: 'quiet',
+    });
+  });
+});

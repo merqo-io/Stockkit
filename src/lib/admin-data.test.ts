@@ -86,6 +86,22 @@ describe('platformTotals', () => {
     });
   });
 
+  it('counts only the movements vendors recorded themselves', async () => {
+    const from = fromByTable({ stock_movements: { count: 0, error: null } });
+    createServiceClientMock.mockResolvedValue({ from });
+
+    await platformTotals();
+
+    const movements =
+      from.mock.results[from.mock.calls.findIndex(([t]) => t === 'stock_movements')];
+    expect(movements?.value.in).toHaveBeenCalledWith('reason', [
+      'restock',
+      'waste',
+      'adjustment',
+      'initial',
+    ]);
+  });
+
   it('throws a labeled error when the vendors read fails', async () => {
     createServiceClientMock.mockResolvedValue({
       from: fromByTable({

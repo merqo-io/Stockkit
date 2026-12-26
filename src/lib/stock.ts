@@ -19,7 +19,19 @@ export const STOCK_MOVEMENT_REASON_LABEL: Record<StockMovementReason, string> = 
   waste: 'Waste',
   adjustment: 'Adjustment',
   initial: 'Initial balance',
+  sale: 'Sale',
+  sale_reversal: 'Sale undone',
 };
+
+/**
+ * The reasons a vendor's own actions produce. Sales arrive from QKit by
+ * themselves, so they must not count as activity or dilute the waste share.
+ */
+export const VENDOR_MOVEMENT_REASONS = ['restock', 'waste', 'adjustment', 'initial'] as const;
+
+export function isVendorMovement(movement: { reason: StockMovementReason }): boolean {
+  return (VENDOR_MOVEMENT_REASONS as readonly StockMovementReason[]).includes(movement.reason);
+}
 
 export function stockStatusFor(onHand: number, lowStockThreshold: number): StockStatus {
   if (onHand <= 0) return 'out';

@@ -12,7 +12,7 @@ In order, the first being the headline:
 - Low or out of stock: active products at or below their low-stock threshold,
   the same rule as the dashboard (`stockStatusFor`).
 - Stock movements (7 days): ledger rows since Singapore midnight six days ago,
-  opening balances included.
+  opening balances included, automatic QKit sales and their reversals excluded.
 
 Free caps movement history per product, so a Free vendor gets the first two
 only.

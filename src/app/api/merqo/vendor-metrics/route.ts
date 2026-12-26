@@ -9,6 +9,7 @@ import {
   showsMovementCount,
 } from '@/lib/merqo-vendor-metrics';
 import { readAllRows } from '@/lib/read-all-rows';
+import { VENDOR_MOVEMENT_REASONS } from '@/lib/stock';
 import { createServiceClient } from '@/lib/supabase/server';
 import { withLogging } from '@/lib/utils/with-logging';
 import { readVendorTier } from '@/lib/vendor-entitlement';
@@ -39,6 +40,7 @@ async function countMovementsSince(supabase: ServiceClient, vendorId: string, si
     .from('stock_movements')
     .select('id', { count: 'exact', head: true })
     .eq('vendor_id', vendorId)
+    .in('reason', [...VENDOR_MOVEMENT_REASONS])
     .gte('created_at', since);
   // A missing count is a failed read, not a quiet week.
   return { count, error: error?.message ?? (count === null ? 'count missing' : null) };

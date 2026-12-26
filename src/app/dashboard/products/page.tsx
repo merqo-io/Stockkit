@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { PRODUCT_COLUMNS } from '@/lib/columns';
 import { ENTITLEMENTS } from '@/lib/plan';
+import { syncMyQkitSales } from '@/lib/qkit-sales/sync';
 import { createServerClient } from '@/lib/supabase/server';
 import { readVendorTier } from '@/lib/vendor-entitlement';
 import { ProductsWorkspace } from './products-workspace';
@@ -25,6 +26,9 @@ export default async function ProductsPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+
+  // Before the read, so the counts on screen include orders just completed.
+  await syncMyQkitSales(supabase);
 
   const { product } = await searchParams;
   const tier = (await readVendorTier(supabase, user.id)) ?? 'free';

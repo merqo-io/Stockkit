@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { StockStatusIndicator } from '@/components/stock-status-indicator';
 import { PRODUCT_COLUMNS } from '@/lib/columns';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
+import { syncMyQkitSales } from '@/lib/qkit-sales/sync';
 import { stockStatusFor } from '@/lib/stock';
 import { createServerClient } from '@/lib/supabase/server';
 import { LEDGER_LG_CLASS } from '@/lib/utils';
@@ -40,6 +41,9 @@ export default async function DashboardOverviewPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+
+  // Before the read, so the counts on screen include orders just completed.
+  await syncMyQkitSales(supabase);
 
   const { data, error } = await readAllRows((after) => {
     const query = supabase
