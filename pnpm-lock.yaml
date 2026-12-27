@@ -604,7 +604,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/3a99300297c37344ab24357f848e24075b9b51af':
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/merqo-io/merqo-ui/tar.gz/3a99300297c37344ab24357f848e24075b9b51af}
+    resolution: {gitHosted: true, integrity: sha512-qAF9yOf4kGo8ZJjcgbKatd8ygc3sQLQAtVduaCvqVYLFDTKxFg1dGr11ibkla8U07icgfaMvVSHMxDs7PeYkFA==, tarball: https://codeload.github.com/merqo-io/merqo-ui/tar.gz/3a99300297c37344ab24357f848e24075b9b51af}
     version: 0.85.1
     engines: {node: '>=24'}
     peerDependencies:
