@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
+- Re-pinned `@merqo/ui` to commit `c5b7fb9` (temporary, until that change is released) for the `AdminOverview` template and wider admin pages. It carries 0.85.1: legal documents version 2026-12-27, so vendors re-accept on their next sign-in.
+
 ### Added
 
 - A Reports page: how the value of your stock moved, what waste and restocking cost, and, on Pro, a stock list as at any past date with a CSV. Free shows the last 30 days; Pro adds 90 days and 12 months. Apply migration `0032` after `0031`, before this ships.

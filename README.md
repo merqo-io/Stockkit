@@ -51,6 +51,8 @@ Every signed-in dashboard page and its loading skeleton use the shared `PageCont
 
 `/dashboard/reports` shows how the value of the vendor's stock moved, what waste and restocking cost, and, on Pro, a stock list as at a date with CSV. It needs migration `0032`.
 
+The staff `/admin` pages use the shared admin templates from `@merqo/ui`. The overview shows vendors needing a look with the reason, key numbers, recent stock movements and vendor counts by status.
+
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.

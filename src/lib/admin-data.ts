@@ -6,11 +6,11 @@ import {
   type AdminActivityState,
   type AdminAttentionItem,
   type AdminVendorListState,
-  type AdminVendorRow,
   type AuditLogEntry,
 } from '@merqo/ui';
 import { z } from 'zod';
 
+import { attentionFor, DAY_MS, vendorRows, type AdminVendorListRow } from '@/lib/admin-vendor-rows';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import type { Tier } from '@/lib/plan';
 import { readAllRows } from '@/lib/read-all-rows';
@@ -18,12 +18,7 @@ import { productStatusFor, type ProductStatus } from '@/lib/stock';
 import { createServiceClient } from '@/lib/supabase/server';
 import type { Json } from '@/lib/types';
 import { readAllVendorTiers, readVendorTier } from '@/lib/vendor-entitlement';
-import {
-  buildVendorHealth,
-  statusRank,
-  vendorStatus,
-  type VendorStatus,
-} from '@/lib/vendor-health';
+import { vendorStatus, type VendorStatus } from '@/lib/vendor-health';
 
 export type PlatformTotals = {
   vendors: number;
@@ -32,6 +27,7 @@ export type PlatformTotals = {
   products: number;
   activeProducts: number;
   stockMovements: number;
+  movements7d: number;
 };
 
 export type ActivityRow = {
@@ -39,15 +35,17 @@ export type ActivityRow = {
   delta: number;
   reason: string;
   created_at: string;
+  vendor_id: string;
   vendor_name: string | null;
   product_name: string | null;
 };
 
-export type AdminVendorListRow = AdminVendorRow & {
-  status: VendorStatus;
-  plan: Tier;
-  createdAt: string;
-  productCount: number;
+export type { AdminVendorListRow };
+
+export type VendorOverview = {
+  /** Every vendor with a reason to look, most urgent first. */
+  needsLook: AdminVendorListRow[];
+  statusCounts: Record<VendorStatus, number>;
 };
 
 export type VendorDetail = {
@@ -81,7 +79,6 @@ export type VendorDetail = {
 export const VENDOR_PRODUCT_LIMIT = 50;
 export const VENDOR_MOVEMENT_LIMIT = 15;
 const VENDOR_ACTIVITY_LIMIT = 10;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Actions a vendor takes on their own data, so the actor is also the vendor. */
 const VENDOR_ACTIONS = ['archive_product', 'delete_product'];
@@ -124,7 +121,8 @@ function formatDetail(detail: Json | null): string | null {
 /** Platform-wide totals for the overview stat tiles. */
 export async function platformTotals(): Promise<PlatformTotals> {
   const supabase = await createServiceClient();
-  const [vendorsRes, productsRes, movementsRes, tiersRes] = await Promise.all([
+  const weekAgo = new Date(Date.now() - 7 * DAY_MS).toISOString();
+  const [vendorsRes, productsRes, movementsRes, weekRes, tiersRes] = await Promise.all([
     readAllRows((after) => {
       const query = supabase
         .from('vendors')
@@ -142,12 +140,17 @@ export async function platformTotals(): Promise<PlatformTotals> {
       return after === null ? query : query.gt('id', after);
     }),
     supabase.from('stock_movements').select('id', { count: 'exact', head: true }),
+    supabase
+      .from('stock_movements')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', weekAgo),
     readAllVendorTiers(supabase),
   ]);
   if (tiersRes.error) throw new Error(`platformTotals: ${tiersRes.error}`);
   if (vendorsRes.error) throw new Error(`platformTotals: ${vendorsRes.error.message}`);
   if (productsRes.error) throw new Error(`platformTotals: ${productsRes.error.message}`);
   if (movementsRes.error) throw new Error(`platformTotals: ${movementsRes.error.message}`);
+  if (weekRes.error) throw new Error(`platformTotals: ${weekRes.error.message}`);
 
   const vendors = vendorsRes.data ?? [];
   const products = productsRes.data ?? [];
@@ -159,6 +162,7 @@ export async function platformTotals(): Promise<PlatformTotals> {
     products: products.length,
     activeProducts: products.filter((p) => p.is_active).length,
     stockMovements: movementsRes.count ?? 0,
+    movements7d: weekRes.count ?? 0,
   };
 }
 
@@ -194,79 +198,33 @@ export async function recentActivity(limit = 15): Promise<ActivityRow[]> {
     delta: m.delta,
     reason: m.reason,
     created_at: m.created_at,
+    vendor_id: m.vendor_id,
     vendor_name: nameByVendorId.get(m.vendor_id) ?? null,
     product_name: nameByProductId.get(m.product_id) ?? null,
   }));
 }
 
-/**
- * One page of vendors, most urgent first (ties keep the newest signup on top).
- * Status is derived from the whole ledger, so matching, ordering and paging
- * happen here over every vendor rather than in the query.
- */
+/** One page of vendors matching the search and status, most urgent first. */
 export async function listVendors({
   q,
   status,
   page,
 }: AdminVendorListState): Promise<{ rows: AdminVendorListRow[]; total: number }> {
-  const supabase = await createServiceClient();
-  const [vendorsRes, productsRes, movementsRes, tiersRes] = await Promise.all([
-    readAllRows((after) => {
-      const query = supabase
-        .from('vendors')
-        .select('id, name, created_at')
-        .order('id', { ascending: true })
-        .limit(500);
-      return after === null ? query : query.gt('id', after);
-    }),
-    readAllRows((after) => {
-      const query = supabase
-        .from('products')
-        .select('id, vendor_id')
-        .order('id', { ascending: true })
-        .limit(500);
-      return after === null ? query : query.gt('id', after);
-    }),
-    readAllRows((after) => {
-      const query = supabase
-        .from('stock_movements')
-        .select('id, vendor_id, reason, created_at')
-        .order('id', { ascending: true })
-        .limit(500);
-      return after === null ? query : query.gt('id', after);
-    }),
-    readAllVendorTiers(supabase),
-  ]);
-  if (tiersRes.error) throw new Error(`listVendors: ${tiersRes.error}`);
-  if (vendorsRes.error) throw new Error(`listVendors: ${vendorsRes.error.message}`);
-  if (productsRes.error) throw new Error(`listVendors: ${productsRes.error.message}`);
-  if (movementsRes.error) throw new Error(`listVendors: ${movementsRes.error.message}`);
-
-  const health = buildVendorHealth(
-    vendorsRes.data ?? [],
-    productsRes.data ?? [],
-    movementsRes.data ?? [],
-    Date.now()
-  );
   const needle = q.toLowerCase();
-
-  const rows = (vendorsRes.data ?? [])
-    .map((v) => ({
-      id: v.id,
-      name: v.name,
-      href: `${PAGE_ROUTES.ADMIN_VENDORS}/${v.id}`,
-      plan: tiersRes.tiers.get(v.id) ?? 'free',
-      createdAt: v.created_at,
-      productCount: health.get(v.id)!.productCount,
-      status: health.get(v.id)!.status,
-    }))
-    .filter((v) => v.name.toLowerCase().includes(needle) && (!status || v.status === status))
-    .sort(
-      (a, b) =>
-        statusRank(a.status) - statusRank(b.status) || b.createdAt.localeCompare(a.createdAt)
-    );
+  const rows = (await vendorRows('listVendors')).filter(
+    (v) => v.name.toLowerCase().includes(needle) && (!status || v.status === status)
+  );
 
   return sliceAdminPage(rows, page);
+}
+
+/** Who needs a look and how many vendors hold each status, for the overview. */
+export async function vendorOverview(): Promise<VendorOverview> {
+  const rows = await vendorRows('vendorOverview');
+  const statusCounts = { attention: 0, stuck: 0, quiet: 0, new: 0, healthy: 0 };
+  for (const row of rows) statusCounts[row.status] += 1;
+
+  return { needsLook: rows.filter((row) => row.attention.length > 0), statusCounts };
 }
 
 /**
@@ -394,45 +352,6 @@ async function vendorActivity(supabase: ServiceClient, id: string): Promise<Audi
     .limit(VENDOR_ACTIVITY_LIMIT);
   if (error) throw new Error(`vendorActivity: ${error.message}`);
   return toAuditEntries(supabase, data ?? [], id);
-}
-
-/** Why a vendor has this status, in plain words. */
-function attentionFor(signals: {
-  status: VendorStatus;
-  productCount: number;
-  movements30d: number;
-  waste30d: number;
-  lastMovementAt: string | null;
-}): AdminAttentionItem[] {
-  const { status, productCount, movements30d, waste30d, lastMovementAt } = signals;
-  if (status === 'attention') {
-    return [
-      {
-        id: 'waste',
-        title: `${waste30d} of ${movements30d} stock movements in the last 30 days were waste.`,
-      },
-    ];
-  }
-  if (status === 'stuck') {
-    return [
-      productCount === 0
-        ? { id: 'no-products', title: 'No products added since signing up.' }
-        : { id: 'no-movements', title: 'Has products but has never recorded a stock movement.' },
-    ];
-  }
-  if (status === 'quiet') {
-    const days = lastMovementAt
-      ? Math.floor((Date.now() - Date.parse(lastMovementAt)) / DAY_MS)
-      : null;
-    return [
-      {
-        id: 'quiet',
-        title:
-          days === null ? 'No stock movement recorded yet.' : `No stock movement for ${days} days.`,
-      },
-    ];
-  }
-  return [];
 }
 
 /** A vendor's product totals and the first page of the list, active ones first. */

@@ -10,13 +10,13 @@ import VendorsLoading from './vendors/loading';
 describe('Admin Loading', () => {
   it('announces itself as a status', () => {
     render(<Loading />);
-    expect(screen.getByRole('status').textContent).toContain('Loading…');
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('Loading');
   });
 
-  it('outlines tiles and rows with the shared skeletons', () => {
-    render(<Loading />);
-    expect(screen.getByTestId('loading-tiles').children).toHaveLength(6);
-    expect(screen.getByRole('status').querySelector('[data-slot="skeleton"]')).toBeTruthy();
+  it('outlines the overview with the shared skeleton', () => {
+    const { container } = render(<Loading />);
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeTruthy();
   });
 });
 

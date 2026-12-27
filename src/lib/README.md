@@ -33,11 +33,14 @@ mutating action worth reconstructing or disputing later: the admin actions
 the product identity and stock ledger; migration 0018 prevents parent deletion
 from cascading through existing movement rows. Client initialization and insert
 rejections are logged and contained along with returned database errors; `admin-data.ts` —
-`platformTotals()`/`recentActivity(limit)`/`listVendors(state)`/`loadVendor(id)`/`listAudit(state)`:
-reads for the admin console via the service-role client. `listVendors` rolls
-products and movements up through `vendor-health.ts`, then searches, filters
-and pages in memory. `loadVendor` reads one vendor's rows. `listAudit` pages
+`platformTotals()`/`recentActivity(limit)`/`vendorOverview()`/`listVendors(state)`/`loadVendor(id)`/`listAudit(state)`:
+reads for the admin console via the service-role client. `listVendors` and
+`vendorOverview` share one roll-up of products and movements through
+`vendor-health.ts`, with the reasons for each status; `listVendors` then
+searches, filters and pages in memory. `loadVendor` reads one vendor's rows. `listAudit` pages
 `admin_audit` in the database, for every vendor or one, and resolves actors and vendors;
+`admin-vendor-rows.ts`: that shared roll-up (`vendorRows`) and the plain-words
+reasons (`attentionFor`), also used by the vendor page;
 `admin-manifest.ts`: the staff portal manifest and the names of audit actions no
 capability covers; `load-failed.ts`: the admin pages' catch, which lets
 `notFound` and redirects through;
