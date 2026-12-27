@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Re-pinned `@merqo/ui` to v0.85.1 (commit `3a99300`): the shared legal documents move to version 2026-12-27 (the Privacy Policy discloses the daily encrypted database backup stored on GitHub, and brand casing is aligned), so signed-in vendors re-accept them on their next sign-in. From 0.84.0, a cached current legal acceptance under 24 hours old stands when merqo gives no definitive answer.
 - Bumped `@merqo/ui` to 0.81.0: SkeletonReveal, Input/Textarea `showCount`, skeleton `delayMs`, StatTile `animateValue`; TabsList sliding indicator, popovers scale from their trigger, DataTable long-token wrapping, 44px PricingLadder toggle.
 - Landing stock-screen mock-up text uses `text-xs` (12px) instead of 10px and 11px arbitrary sizes, and `.tour-example-label` is 0.75rem instead of 0.7rem, to meet the merqo-ui minimum text size.
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.
