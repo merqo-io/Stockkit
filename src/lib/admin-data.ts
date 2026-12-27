@@ -179,17 +179,22 @@ export async function recentActivity(limit = 15): Promise<ActivityRow[]> {
   const vendorIds = [...new Set((movements ?? []).map((m) => m.vendor_id))];
   const nameByVendorId = new Map<string, string>();
   if (vendorIds.length) {
-    const { data: vendors } = await supabase.from('vendors').select('id, name').in('id', vendorIds);
+    const { data: vendors, error: vendorsError } = await supabase
+      .from('vendors')
+      .select('id, name')
+      .in('id', vendorIds);
+    if (vendorsError) throw new Error(`recentActivity: ${vendorsError.message}`);
     for (const v of vendors ?? []) nameByVendorId.set(v.id, v.name);
   }
 
   const productIds = [...new Set((movements ?? []).map((m) => m.product_id))];
   const nameByProductId = new Map<string, string>();
   if (productIds.length) {
-    const { data: products } = await supabase
+    const { data: products, error: productsError } = await supabase
       .from('products')
       .select('id, name')
       .in('id', productIds);
+    if (productsError) throw new Error(`recentActivity: ${productsError.message}`);
     for (const p of products ?? []) nameByProductId.set(p.id, p.name);
   }
 

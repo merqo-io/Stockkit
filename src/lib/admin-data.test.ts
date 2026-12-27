@@ -180,6 +180,23 @@ describe('recentActivity', () => {
     expect(fromMock).toHaveBeenCalledWith('stock_movements');
   });
 
+  it.each(['vendors', 'products'])(
+    'throws rather than showing unknown names when the %s lookup fails',
+    async (table) => {
+      createServiceClientMock.mockResolvedValue({
+        from: fromByTable({
+          stock_movements: {
+            data: [{ id: 'm1', vendor_id: 'v1', product_id: 'p1' }],
+            error: null,
+          },
+          [table]: { data: null, error: { message: 'lookup down' } },
+        }),
+      });
+
+      await expect(recentActivity()).rejects.toThrow('recentActivity: lookup down');
+    }
+  );
+
   it('throws a labeled error when the movements read fails', async () => {
     createServiceClientMock.mockResolvedValue({
       from: fromByTable({
