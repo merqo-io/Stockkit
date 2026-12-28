@@ -19,6 +19,7 @@ const NAV_LINKS = [
   { href: PAGE_ROUTES.DASHBOARD, label: 'Overview' },
   { href: PAGE_ROUTES.PRODUCTS, label: 'Products' },
   { href: PAGE_ROUTES.REPORTS, label: 'Reports' },
+  { href: PAGE_ROUTES.QKIT, label: 'QKit' },
 ];
 
 function isActive(path: string, href: string): boolean {

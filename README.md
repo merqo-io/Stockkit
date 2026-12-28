@@ -51,6 +51,8 @@ Every signed-in dashboard page and its loading skeleton use the shared `PageCont
 
 `/dashboard/reports` shows how the value of the vendor's stock moved, what waste and restocking cost, and, on Pro, a stock list as at a date with CSV. It needs migration `0032`.
 
+`/dashboard/qkit` turns on stock deduction for completed QKit orders (off by default), links menu items to products and lists what needs attention. It needs migration `0033` and the `qkit` schema exposed in the hosted project's API settings. The local stack has no `qkit` schema, so there the booths section shows its error state.
+
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.
@@ -224,6 +226,7 @@ Set these in `.env.local` (find them in Supabase → Project Settings → API).
 | `MERQO_PROVISION_SECRET`                  | separate bearer secret gating `POST /api/merqo/vendor-provision` — a leaked metrics secret must not also unlock provisioning                                                              |
 | `MERQO_BASE_URL`, `MERQO_CUSTOMER_SECRET` | server-only; merqo calls. Low-stock alerts are not sent unless both are set                                                                                                               |
 | `CRON_SECRET`                             | server-only bearer for `GET /api/cron/stock` (the `vercel.json` cron: daily, the most Vercel Hobby allows; a more frequent schedule needs Pro; production only); unset refuses every call |
+| `STOCKKIT_SYNC_SECRET`                    | server-only bearer for `POST /api/qkit/sales-sync`, which QKit calls after an order completes; unset refuses every call                                                                   |
 
 ### Database
 
@@ -347,7 +350,7 @@ Tests that mock Supabase and call a server action import the action module stati
   paid moves the product's cost to the weighted average.
 - `qkit_item_links`, `qkit_sales_settings`, `qkit_sale_events`, `qkit_sale_shortfalls`: once a
   vendor turns it on, completed QKit orders add `sale` movements (and `sale_reversal` when a
-  completion is undone). Migration `0033`; no screen yet.
+  completion is undone). Migration `0033`; set up on `/dashboard/qkit`.
 
 Authorization is enforced in Postgres via RLS: a vendor only ever sees and mutates their own
 `vendors`/`products`/`stock_movements` rows. Every policy wraps `auth.uid()` in a scalar subquery
