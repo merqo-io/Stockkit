@@ -39,3 +39,6 @@ implementation — one file per feature, named `YYYY-MM-DD-<topic>-design.md`.
   through merqo: the rules, the queue tables and the sender.
 - `2026-12-24-stock-value-report-design.md` — the `/dashboard/reports` page:
   value over time, waste and restock cost, stock list as at a date.
+
+- `2026-12-24-qkit-sales-deduction-design.md` — completed QKit orders lowering
+  linked stock, and undone completions returning it.

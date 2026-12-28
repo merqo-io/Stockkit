@@ -278,3 +278,9 @@ The latest migration limits `is_admin(uuid)` to the signed-in user or trusted se
 0028_drop_prod_only_product_components.sql drops `product_components`, `stock_movements.linked_movement_id` and the `prevent_nested_components` / `record_linked_movement` functions that existed only on prod (SK-01). It raises if any `linked_movement_id` is set, and is a no-op on databases that never had them. drop-product-components.test.sql asserts they are gone. Apply by hand (staging, then prod).
 
 0029_realign_schema_drift.sql re-asserts the `vendor_avatars_vendor_*` storage policies, the four-value `stock_movements_reason_check` and a narrow `service_role` grant (SELECT, INSERT, REFERENCES, TRIGGER) on `stock_movements`, so every environment matches the migrations regardless of Postgres version.
+
+`0033_qkit_sales_deduction.sql` deducts completed QKit orders from linked
+products and returns them when a completion is undone: four `qkit_*` tables,
+`sale`/`sale_reversal` movements, the apply functions and a five-minute
+`pg_cron` job (a procedure that commits per vendor) where available. It needs `0030` to `0032`, does nothing without
+`merqo.kit_events`, and must be applied before the code that calls it is deployed.

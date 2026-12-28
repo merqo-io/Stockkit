@@ -10,3 +10,5 @@
 - `audits/`, `security/`, `superpowers/` — audit findings, security notes and per-feature specs and plans.
 - Living docs write kit names in PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand as lowercase merqo; identifiers, paths and history keep their original form.
 - `DATA-MODEL.md` also covers the stock value report numbers and plan limit (`0032`).
+
+`DATA-MODEL.md` includes the QKit sales tables and reasons added by migration `0033`.

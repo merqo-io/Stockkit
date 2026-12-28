@@ -257,6 +257,43 @@ describe('loadVendor', () => {
     expect((await loadVendor(KOPI))?.attention).toEqual([]);
   });
 
+  const stall = (movements: ReturnType<typeof movement>[]) => ({
+    vendors: [vendor(KOPI, 'Kopi', 90)],
+    products: [product('p1', KOPI, 'Beans')],
+    stock_movements: movements,
+  });
+
+  it('does not count a sale as the vendor acting', async () => {
+    use({
+      tables: stall([movement(1, { days: 40 }), movement(2, { days: 1, reason: 'sale' })]),
+    });
+
+    const detail = await loadVendor(KOPI);
+
+    expect(detail).toMatchObject({
+      status: 'quiet',
+      totalMovements: 1,
+      movements30d: 0,
+      lastMovementAt: ago(40),
+    });
+    expect(detail?.movements.map((m) => m.reason)).toEqual(['sale', 'restock']);
+  });
+
+  it('keeps the waste warning however many sales there are', async () => {
+    const own = [1, 2, 3, 4, 5, 6].map((n) =>
+      movement(n, { reason: n <= 4 ? 'waste' : 'restock' })
+    );
+    const sales = Array.from({ length: 100 }, (_, i) => movement(100 + i, { reason: 'sale' }));
+    use({ tables: stall([...own, ...sales]) });
+
+    const detail = await loadVendor(KOPI);
+
+    expect(detail?.status).toBe('attention');
+    expect(detail?.attention.map((a) => a.title)).toEqual([
+      '4 of 6 stock movements in the last 30 days were waste.',
+    ]);
+  });
+
   it('lists active products by name and the latest movements newest first', async () => {
     // Stored archived first and out of name and date order, so only the query can sort them.
     const names = Array.from(

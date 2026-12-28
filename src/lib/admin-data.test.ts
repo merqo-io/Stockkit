@@ -88,6 +88,25 @@ describe('platformTotals', () => {
     });
   });
 
+  it('counts only the movements vendors recorded themselves', async () => {
+    const from = fromByTable({ stock_movements: { count: 0, error: null } });
+    createServiceClientMock.mockResolvedValue({ from });
+
+    await platformTotals();
+
+    // Both counts, all time and last 7 days, carry the filter.
+    const reads = from.mock.results.filter((_, i) => from.mock.calls[i][0] === 'stock_movements');
+    expect(reads).toHaveLength(2);
+    for (const read of reads) {
+      expect(read.value.in).toHaveBeenCalledWith('reason', [
+        'restock',
+        'waste',
+        'adjustment',
+        'initial',
+      ]);
+    }
+  });
+
   it('throws a labeled error when the vendors read fails', async () => {
     createServiceClientMock.mockResolvedValue({
       from: fromByTable({
@@ -263,6 +282,28 @@ describe('vendorOverview', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].lastMovementAt).toBe(longAgo);
     expect(rows[0].attention[0].id).toBe('quiet');
+  });
+
+  it('gives sales no say in who needs a look or why', async () => {
+    const sales = (['quiet', 'wasteful'] as const).flatMap((vendor_id) =>
+      Array.from({ length: 20 }, (_, i) => ({
+        id: `${vendor_id}-sale-${i}`,
+        vendor_id,
+        reason: i % 2 ? 'sale' : 'sale_reversal',
+        created_at: now(),
+      }))
+    );
+    const withSales = tables();
+    withSales.stock_movements.data.push(...sales);
+    createServiceClientMock.mockResolvedValue({ from: fromByTable(withSales) });
+
+    const { needsLook } = await vendorOverview();
+
+    expect(needsLook.map((v) => [v.name, v.attention.map((a) => a.title)])).toEqual([
+      ['Waste Stall', ['2 of 5 stock movements in the last 30 days were waste.']],
+      ['Quiet Stall', [expect.stringMatching(/^No stock movement for \d+ days\.$/)]],
+    ]);
+    expect(needsLook[1].lastMovementAt).toBe(longAgo);
   });
 
   it('throws rather than reporting no vendors when a read fails', async () => {

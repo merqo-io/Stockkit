@@ -134,6 +134,23 @@ describe('AdminOverviewPage', () => {
     expect(container.querySelectorAll('time')).toHaveLength(2);
   });
 
+  it('names a QKit sale and its undo in plain words', async () => {
+    const sale = {
+      created_at: '2026-07-12T00:00:00Z',
+      vendor_id: 'v1',
+      vendor_name: 'Kopi Stall',
+      product_name: 'Kopi O',
+    };
+    recentActivityMock.mockResolvedValue([
+      { ...sale, id: 's1', delta: -1, reason: 'sale' },
+      { ...sale, id: 's2', delta: 1, reason: 'sale_reversal' },
+    ]);
+    render(await AdminOverviewPage());
+    const table = within(screen.getByRole('table', { name: 'Recent stock movements' }));
+    expect(table.getByText('Sale')).toBeInTheDocument();
+    expect(table.getByText('Sale undone')).toBeInTheDocument();
+  });
+
   it('counts vendors by status, each linking to the filtered list', async () => {
     render(await AdminOverviewPage());
     const shortcuts = within(section('Vendors by status'));

@@ -1,3 +1,4 @@
+import { isVendorMovement } from '@/lib/stock';
 import type { StockMovementReason, VendorPlan } from '@/lib/types';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -47,7 +48,8 @@ export type StockkitMetricsInput = {
  * — see each field's own comment below.
  */
 export function computeStockkitMetrics(input: StockkitMetricsInput): StockkitMetrics {
-  const { nowMs, vendors, products, movements } = input;
+  const { nowMs, vendors, products } = input;
+  const movements = input.movements.filter(isVendorMovement);
   const cutoff7d = nowMs - 7 * MS_PER_DAY;
   const cutoff14d = nowMs - 14 * MS_PER_DAY;
   const cutoff30d = nowMs - 30 * MS_PER_DAY;

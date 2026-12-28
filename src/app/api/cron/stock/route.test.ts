@@ -6,8 +6,9 @@ import { isQuietHours } from '@/lib/alerts/quiet-hours';
 import vercel from '../../../../../vercel.json';
 import { GET } from './route';
 
-const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
+const { sendMock, applyMock } = vi.hoisted(() => ({ sendMock: vi.fn(), applyMock: vi.fn() }));
 vi.mock('@/lib/alerts/send', () => ({ sendStockAlerts: sendMock }));
+vi.mock('@/lib/qkit-sales/apply', () => ({ applyAllQkitSales: applyMock }));
 
 const call = (authorization?: string) =>
   GET(
@@ -18,6 +19,7 @@ const call = (authorization?: string) =>
 
 beforeEach(() => {
   sendMock.mockReset().mockResolvedValue({ vendors: 2 });
+  applyMock.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -29,6 +31,7 @@ describe('GET /api/cron/stock', () => {
     vi.stubEnv('CRON_SECRET', '');
     expect((await call('Bearer ')).status).toBe(401);
     expect(sendMock).not.toHaveBeenCalled();
+    expect(applyMock).not.toHaveBeenCalled();
   });
 
   it.each([undefined, 'Bearer wrong', 'right'])('refuses %s', async (header) => {
@@ -42,6 +45,14 @@ describe('GET /api/cron/stock', () => {
     const res = await call('Bearer right');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ vendors: 2 });
+  });
+
+  it('applies QKit sales before sending alerts', async () => {
+    vi.stubEnv('CRON_SECRET', 'right');
+    await call('Bearer right');
+    expect(applyMock.mock.invocationCallOrder[0]).toBeLessThan(
+      sendMock.mock.invocationCallOrder[0] ?? 0
+    );
   });
 });
 

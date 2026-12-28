@@ -103,6 +103,8 @@ All `.dom.test.tsx` files rely on `test/setup.ts`'s global RTL `cleanup()`
 and no-op `ResizeObserver` stub (needed for the Radix `Switch`/`Select`
 primitives each form uses) instead of declaring their own.
 
+`page.tsx` applies completed QKit orders (`syncMyQkitSales`) before the product read; `page.test.tsx` covers the order and a failed sync. Movement history labels those rows "Sale" and "Sale undone".
+
 ## Parent
 
 [dashboard](../README.md)

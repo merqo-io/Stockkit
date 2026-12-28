@@ -7,9 +7,10 @@ const m = vi.hoisted(() => ({
   eq: vi.fn(),
   select: vi.fn(),
   from: vi.fn(),
+  rpc: vi.fn(),
 }));
 vi.mock('@/lib/supabase/server', () => ({
-  createServerClient: async () => ({ auth: { getUser: m.getUser }, from: m.from }),
+  createServerClient: async () => ({ auth: { getUser: m.getUser }, from: m.from, rpc: m.rpc }),
 }));
 vi.mock('next/navigation', () => ({
   redirect: (url: string) => {
@@ -18,6 +19,7 @@ vi.mock('next/navigation', () => ({
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  m.rpc.mockResolvedValue({ data: 0, error: null });
   m.getUser.mockResolvedValue({ data: { user: { id: 'v1' } } });
   m.order.mockResolvedValue({ data: null });
   m.eq.mockReturnValue({
@@ -36,6 +38,18 @@ describe('inventory overview', () => {
     m.getUser.mockResolvedValue({ data: { user: null } });
     await expect(Page()).rejects.toThrow('redirect:/login');
     expect(m.from).not.toHaveBeenCalled();
+  });
+  it('applies QKit sales before reading products', async () => {
+    await Page();
+    expect(m.rpc).toHaveBeenCalledWith('sync_my_qkit_sales');
+    expect(m.rpc.mock.invocationCallOrder[0]).toBeLessThan(m.from.mock.invocationCallOrder[0] ?? 0);
+  });
+  it('still renders when applying QKit sales fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    m.rpc.mockRejectedValue(new Error('boom'));
+    expect(renderToStaticMarkup(await Page())).toContain('Add your first product');
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
   it('guides vendors with no inventory to create a product', async () => {
     const html = renderToStaticMarkup(await Page());

@@ -56,6 +56,7 @@ function tableStub(table: TableName) {
       return query;
     },
     eq: (column: string, value: unknown) => add((row) => row[column] === value),
+    in: (column: string, values: unknown[]) => add((row) => values.includes(row[column])),
     gt: (column: string, value: string) => add((row) => String(row[column]) > value),
     gte: (column: string, value: string) =>
       add((row) => Date.parse(String(row[column])) >= Date.parse(value)),
@@ -95,7 +96,7 @@ function product(id: string, vendorId: string, onHand: number, isActive = true):
 }
 
 function movement(id: string, vendorId: string, createdAt: string): Row {
-  return { id, vendor_id: vendorId, created_at: createdAt };
+  return { id, vendor_id: vendorId, reason: 'restock', created_at: createdAt };
 }
 
 async function values() {
@@ -180,6 +181,15 @@ describe('GET /api/merqo/vendor-metrics (stockkit)', () => {
     tables.stock_movements = [
       movement('m1', 'u1', '2026-12-16T15:59:59.999Z'),
       movement('m2', 'u1', '2026-12-16T16:00:00.000Z'),
+    ];
+    expect((await values()).movements_7d).toBe('1');
+  });
+
+  it('leaves automatic sales out of the movement count', async () => {
+    tables.stock_movements = [
+      movement('m1', 'u1', NOW.toISOString()),
+      { ...movement('m2', 'u1', NOW.toISOString()), reason: 'sale' },
+      { ...movement('m3', 'u1', NOW.toISOString()), reason: 'sale_reversal' },
     ];
     expect((await values()).movements_7d).toBe('1');
   });

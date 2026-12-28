@@ -65,3 +65,14 @@ describe('productStatusFor', () => {
     expect(productStatusFor({ is_active: true, on_hand: 0, low_stock_threshold: 2 })).toBe('out');
   });
 });
+
+describe('automatic sale movements', () => {
+  it('are labelled, and are not vendor movements', async () => {
+    const { stockMovementReasonLabel, isVendorMovement } = await import('./stock');
+    expect(stockMovementReasonLabel('sale')).toBe('Sale');
+    expect(stockMovementReasonLabel('sale_reversal')).toBe('Sale undone');
+    expect(isVendorMovement({ reason: 'waste' })).toBe(true);
+    expect(isVendorMovement({ reason: 'sale' })).toBe(false);
+    expect(isVendorMovement({ reason: 'sale_reversal' })).toBe(false);
+  });
+});

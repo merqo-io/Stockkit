@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { maxDuration } from '@/app/api/cron/stock/route';
+import { SALES_BUDGET_MS } from '@/lib/qkit-sales/apply';
 import { NOTIFY_TIMEOUT_MS } from './notify';
 import { DRAIN_BUDGET_MS, sendStockAlerts } from './send';
 
@@ -98,7 +99,8 @@ describe('sendStockAlerts', () => {
   it('leaves room for the slowest last batch inside the cron maxDuration', () => {
     // Two timed-out attempts and the longest pause between them.
     const worstBatchMs = 2 * NOTIFY_TIMEOUT_MS + 750;
-    expect(DRAIN_BUDGET_MS + worstBatchMs).toBeLessThan(maxDuration * 1000);
+    // QKit sales are applied first, out of the same request.
+    expect(SALES_BUDGET_MS + DRAIN_BUDGET_MS + worstBatchMs).toBeLessThan(maxDuration * 1000);
   });
 
   it('returns rows for retry when merqo cannot be reached', async () => {
