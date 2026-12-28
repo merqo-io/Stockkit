@@ -67,6 +67,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const noAttention = {
   unlinked: [],
+  undos: [],
   problems: [],
   shortfalls: [],
   cut: { unlinked: false, problems: false, shortfalls: false },
@@ -192,6 +193,25 @@ describe('QkitPage', () => {
     expect(screen.queryByText('No QKit booth yet')).not.toBeInTheDocument();
   });
 
+  it('words unlinked sales neutrally when the booths cannot be read', async () => {
+    m.booths.mockResolvedValue({ ok: false });
+    m.attention.mockResolvedValue({
+      ...noAttention,
+      unlinked: [
+        {
+          event_id: 'e1',
+          order_id: 'o1',
+          emitted_at: '2026-12-20T00:00:00Z',
+          unlinked: [{ booth_id: 'b1', menu_item_id: 'i2', qty: 4 }],
+        },
+      ],
+    });
+    await show();
+    const row = screen.getByRole('listitem');
+    expect(row).toHaveTextContent(/^A menu item: 4 sold/);
+    expect(screen.queryByText(/Unknown booth|not on your menu/)).not.toBeInTheDocument();
+  });
+
   it('keeps links to a removed item or booth listed and removable', async () => {
     const user = userEvent.setup();
     m.tables.qkit_item_links = [
@@ -230,6 +250,7 @@ describe('QkitPage', () => {
           unlinked: [{ booth_id: 'b1', menu_item_id: 'i2', qty: 4 }],
         },
       ],
+      undos: [],
       problems: [
         {
           event_id: 'e2',
@@ -252,7 +273,7 @@ describe('QkitPage', () => {
     expect(screen.getByText('4')).toHaveClass('font-mono');
     expect(screen.getByText('1.5')).toHaveClass('font-mono');
     expect(screen.getByText(/An order could not be counted/)).toBeInTheDocument();
-    expect(screen.getByText(/newest 500 orders/)).toBeInTheDocument();
+    expect(screen.getByText(/Only the most recent orders/)).toBeInTheDocument();
     expect(screen.getAllByText('Only the newest 100 are shown.')).toHaveLength(2);
   });
 

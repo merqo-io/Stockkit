@@ -12,25 +12,25 @@ export const maxDuration = 30;
 const bodySchema = z.object({ vendor_id: z.uuid() });
 
 export const POST = withLogging(async (request) => {
-  const ip = clientIp(request.headers);
-  // Before auth, so unauthenticated floods are bounded. The limiter fails open:
-  // the bearer is the gate.
-  if (ip) {
-    const outcome = await checkLimits([
-      {
-        key: `qkit:sales-sync:ip:${digest(ip)}`,
-        limit: LIMITS.merqoIpPerMinute,
-        windowSeconds: 60,
-      },
-    ]);
+  if (!secretBearerOk(request, process.env.STOCKKIT_SYNC_SECRET)) {
+    // Only failed auth is counted: QKit calls from a few addresses, so a rush
+    // of real calls must never be limited. The limiter fails open.
+    const ip = clientIp(request.headers);
+    const outcome = ip
+      ? await checkLimits([
+          {
+            key: `qkit:sales-sync:ip:${digest(ip)}`,
+            limit: LIMITS.merqoIpPerMinute,
+            windowSeconds: 60,
+          },
+        ])
+      : 'allowed';
     if (outcome === 'limited') {
       return NextResponse.json(
         { error: RATE_LIMIT_MESSAGE },
         { status: 429, headers: { 'Retry-After': '60' } }
       );
     }
-  }
-  if (!secretBearerOk(request, process.env.STOCKKIT_SYNC_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));

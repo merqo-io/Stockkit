@@ -9,7 +9,9 @@ and low-stock alerts do not wait for the next scheduled run.
 
 - `Authorization: Bearer <STOCKKIT_SYNC_SECRET>`; 401 while it is unset.
 - Body `{"vendor_id": "<uuid>"}`; 400 otherwise.
-- 429 past the per-IP limit. The limiter fails open, as the bearer is the gate.
+- Calls that fail auth are counted per IP and get 429 past the limit. A valid
+  bearer is never limited: QKit calls from a few addresses, and a limited call
+  would hold back alerts.
 - 202 at once. QKit gives up after three seconds and ignores the body, so the
   sales are applied and the alerts sent after the response. A vendor with sales
   off costs one read.

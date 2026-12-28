@@ -55,7 +55,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       { q: 'What will it cost?', a: PRICING_LINE },
       {
         q: 'What information does StockKit keep?',
-        a: "Your name, email and business name, plus the products, costs, counts and notes you enter, and, if you turn on QKit orders, the stock each completed order used. It does not hold your customers' details. merqo does not check your counts against your real shelves.",
+        a: "Your name, email and business name, plus the products, costs, counts and notes you enter. With QKit, it also keeps your menu links, the stock each order used, and a record of each QKit order processed: its order ID and, for sales without a link, the booth, item and quantity. It does not hold your customers' details. merqo does not check your counts against your real shelves.",
       },
       {
         q: 'Does StockKit connect to QKit or my other kits?',

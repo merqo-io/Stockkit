@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@merqo/ui/primitives';
 import type { ReactNode } from 'react';
 
 import type { Attention } from '@/lib/qkit-sales/attention';
-import { LIST_LIMIT, UNLINKED_EVENT_LIMIT } from '@/lib/qkit-sales/attention';
+import { LIST_LIMIT } from '@/lib/qkit-sales/attention';
 
 const dateFormat = new Intl.DateTimeFormat('en-SG', {
   timeZone: 'Asia/Singapore',
@@ -25,7 +25,7 @@ function Group({ title, note, children }: { title: string; note?: string; childr
 function Lists({ attention }: { attention: Attention }) {
   const { unlinked, problems, shortfalls, cut } = attention;
   const unlinkedNote = cut.unlinked
-    ? `Only the newest ${UNLINKED_EVENT_LIMIT} orders with unlinked items were checked.`
+    ? 'Only the most recent orders with unlinked items were checked.'
     : undefined;
   if (!unlinked.length && !problems.length && !shortfalls.length && !cut.unlinked) {
     return <p className="text-muted-foreground text-sm">Nothing from the last 30 days.</p>;
@@ -37,8 +37,9 @@ function Lists({ attention }: { attention: Attention }) {
           <ul className="space-y-1 text-sm">
             {unlinked.map((row) => (
               <li key={row.key} className="break-words">
-                {row.itemName} ({row.boothName}): <span className="font-mono">{row.qty}</span> sold,
-                last on {when(row.lastSold)}
+                {row.itemName}
+                {row.boothName === null ? '' : ` (${row.boothName})`}:{' '}
+                <span className="font-mono">{row.qty}</span> sold, last on {when(row.lastSold)}
               </li>
             ))}
           </ul>

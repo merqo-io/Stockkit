@@ -73,19 +73,25 @@ describe('POST /api/qkit/sales-sync', () => {
     }
   );
 
-  it('limits callers by IP before checking the token', async () => {
+  it('limits failed auth by IP', async () => {
     m.limits.mockResolvedValue('limited');
-    const res = await call({ authorization: null });
+    const res = await call({ authorization: 'Bearer wrong' });
     expect(res.status).toBe(429);
     expect(res.headers.get('Retry-After')).toBe('60');
     expect(m.after).not.toHaveBeenCalled();
   });
 
-  it('carries on without an IP, and when the limiter fails', async () => {
-    expect((await call({ ip: null })).status).toBe(202);
+  it('never counts or limits a valid bearer, even with the bucket full', async () => {
+    m.limits.mockResolvedValue('limited');
+    expect((await call()).status).toBe(202);
+    expect(m.limits).not.toHaveBeenCalled();
+  });
+
+  it('still refuses without an IP, and when the limiter fails', async () => {
+    expect((await call({ authorization: null, ip: null })).status).toBe(401);
     expect(m.limits).not.toHaveBeenCalled();
     m.limits.mockResolvedValue('error');
-    expect((await call()).status).toBe(202);
+    expect((await call({ authorization: null })).status).toBe(401);
   });
 
   it('answers first, then applies the sales and sends the alerts', async () => {

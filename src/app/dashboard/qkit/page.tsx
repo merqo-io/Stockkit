@@ -125,7 +125,7 @@ export default async function QkitPage() {
       <NeedsAttention
         attention={
           attention &&
-          summariseAttention(attention, result.ok ? result.booths : [], links, products)
+          summariseAttention(attention, result.ok ? result.booths : null, links, products)
         }
       />
       <Menu result={result} links={links} products={products} />

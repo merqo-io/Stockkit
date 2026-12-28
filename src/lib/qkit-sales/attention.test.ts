@@ -6,6 +6,7 @@ import {
   LIST_LIMIT,
   readAttention,
   summariseAttention,
+  UNDO_LIMIT,
   UNLINKED_EVENT_LIMIT,
   type AttentionRows,
 } from './attention';
@@ -39,6 +40,7 @@ const soldEvent = (event_id: string, order_id: string | null, at: string, unlink
 });
 const rows = (part: Partial<AttentionRows>): AttentionRows => ({
   unlinked: [],
+  undos: [],
   problems: [],
   shortfalls: [],
   cut: { unlinked: false, problems: false, shortfalls: false },
@@ -58,15 +60,16 @@ describe('readAttention', () => {
       new Date('2026-12-31T00:00:00Z')
     );
     expect(result).toEqual(rows({}));
-    expect(requests).toHaveLength(3);
+    expect(requests).toHaveLength(4);
     for (const url of requests) {
       expect(url.searchParams.get('vendor_id')).toBe('eq.vendor-a');
       expect(url.searchParams.get('select')).not.toContain('error');
       expect(Number(url.searchParams.get('limit'))).toBeLessThan(1000);
     }
     expect(requests[0].searchParams.get('emitted_at')).toBe('gte.2026-12-01T00:00:00.000Z');
-    expect(requests[2].searchParams.get('reversed_at')).toBe('is.null');
-    expect(requests[2].searchParams.get('qkit_sale_events.emitted_at')).toBe(
+    expect(requests[1].searchParams.get('kind')).toBe('eq.uncompleted');
+    expect(requests[3].searchParams.get('reversed_at')).toBe('is.null');
+    expect(requests[3].searchParams.get('qkit_sale_events.emitted_at')).toBe(
       'gte.2026-12-01T00:00:00.000Z'
     );
   });
@@ -82,6 +85,27 @@ describe('readAttention', () => {
     expect(result?.problems).toHaveLength(LIST_LIMIT);
     expect(result?.cut).toEqual({ unlinked: false, problems: true, shortfalls: false });
     expect(UNLINKED_EVENT_LIMIT).toBeLessThan(1000);
+  });
+
+  it('counts a cut list of undos as cut, and leaves out sales it cannot check', async () => {
+    const undos = Array.from({ length: UNDO_LIMIT + 1 }, (_, n) => ({
+      order_id: `u${n}`,
+      emitted_at: '2026-12-20T00:00:00Z',
+    }));
+    const sales = [
+      soldEvent('new', 'o1', '2026-12-21T00:00:00Z', []),
+      soldEvent('old', 'o2', '2026-12-19T00:00:00Z', []),
+    ];
+    const result = await readAttention(
+      client((url) => {
+        if (url.searchParams.get('kind')) return Response.json(undos);
+        return Response.json(url.searchParams.get('unlinked') ? sales : []);
+      }),
+      'vendor-a'
+    );
+    expect(result?.undos).toHaveLength(UNDO_LIMIT);
+    expect(result?.unlinked.map((e) => e.event_id)).toEqual(['new']);
+    expect(result?.cut.unlinked).toBe(true);
   });
 
   it.each([
@@ -115,6 +139,36 @@ describe('summariseAttention', () => {
       { itemName: 'An item not on your menu now', boothName: 'Stall', qty: 1 },
       { itemName: 'An item not on your menu now', boothName: 'Unknown booth', qty: 1 },
     ]);
+  });
+
+  it('leaves out an undone order, and counts a redone one once', () => {
+    const lines = [line('i1', 2)];
+    const undone = (order_id: string | null, emitted_at: string) => ({ order_id, emitted_at });
+    const result = summariseAttention(
+      rows({
+        unlinked: [
+          soldEvent('redo', 'o2', '2026-12-22T00:00:00Z', lines),
+          soldEvent('first', 'o2', '2026-12-20T00:00:00Z', lines),
+          soldEvent('gone', 'o1', '2026-12-20T00:00:00Z', lines),
+        ],
+        undos: [
+          undone('o1', '2026-12-21T00:00:00Z'),
+          undone('o2', '2026-12-21T00:00:00Z'),
+          undone(null, '2026-12-23T00:00:00Z'),
+        ],
+      }),
+      booths,
+      [],
+      []
+    );
+    expect(result.unlinked).toMatchObject([{ itemName: 'Rice', qty: 2 }]);
+  });
+
+  it('says nothing about the menu when the booths could not be read', () => {
+    expect(summariseAttention(sold, null, [], []).unlinked[0]).toMatchObject({
+      itemName: 'A menu item',
+      boothName: null,
+    });
   });
 
   it('drops an item once it has a link', () => {

@@ -23,6 +23,10 @@ stock alerts. The rest shapes the `/dashboard/qkit` screen.
 - `attention.ts`: the last 30 days of unlinked sales, shortfalls and uncounted
   orders, bounded and worded for vendors.
 
+When two of a vendor's orders complete close together, the second apply may be
+skipped by `0033`'s vendor lock. The five-minute job then applies it, and its
+alert waits for the next call from QKit or the daily cron.
+
 ## Parent
 
 [lib](../README.md)
