@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Static, so loading the @merqo/ui barrel counts as collection rather than
 // against the first test's timeout.
-import { platformTotals, recentActivity } from './admin-data';
+import { listVendors, platformTotals, recentActivity, vendorOverview } from './admin-data';
 
 const { createServiceClientMock } = vi.hoisted(() => ({
   createServiceClientMock: vi.fn(),
@@ -33,6 +33,7 @@ function chain(result: ChainResult) {
     }),
     limit: vi.fn(() => obj),
     in: vi.fn(() => obj),
+    gte: vi.fn(() => obj),
     eq: vi.fn(() => obj),
     maybeSingle: vi.fn(() => Promise.resolve(result)),
     then: (resolve: (value: ChainResult) => void, reject: (reason: unknown) => void) =>
@@ -83,6 +84,7 @@ describe('platformTotals', () => {
       products: 3,
       activeProducts: 2,
       stockMovements: 42,
+      movements7d: 42,
     });
   });
 
@@ -149,6 +151,7 @@ describe('recentActivity', () => {
         delta: 5,
         reason: 'restock',
         created_at: '2026-08-01T00:00:00Z',
+        vendor_id: 'v1',
         vendor_name: 'Kopi Stall',
         product_name: 'Kopi O',
       },
@@ -157,6 +160,7 @@ describe('recentActivity', () => {
         delta: -2,
         reason: 'waste',
         created_at: '2026-08-02T00:00:00Z',
+        vendor_id: 'v2',
         vendor_name: 'Bakery',
         product_name: 'Bread',
       },
@@ -176,6 +180,23 @@ describe('recentActivity', () => {
     expect(fromMock).toHaveBeenCalledWith('stock_movements');
   });
 
+  it.each(['vendors', 'products'])(
+    'throws rather than showing unknown names when the %s lookup fails',
+    async (table) => {
+      createServiceClientMock.mockResolvedValue({
+        from: fromByTable({
+          stock_movements: {
+            data: [{ id: 'm1', vendor_id: 'v1', product_id: 'p1' }],
+            error: null,
+          },
+          [table]: { data: null, error: { message: 'lookup down' } },
+        }),
+      });
+
+      await expect(recentActivity()).rejects.toThrow('recentActivity: lookup down');
+    }
+  );
+
   it('throws a labeled error when the movements read fails', async () => {
     createServiceClientMock.mockResolvedValue({
       from: fromByTable({
@@ -184,5 +205,71 @@ describe('recentActivity', () => {
     });
 
     await expect(recentActivity()).rejects.toThrow('recentActivity: timeout');
+  });
+});
+
+describe('vendorOverview', () => {
+  const longAgo = '2026-01-01T00:00:00Z';
+  const now = () => new Date().toISOString();
+  const tables = () => ({
+    vendors: {
+      data: [
+        { id: 'quiet', name: 'Quiet Stall', created_at: longAgo },
+        { id: 'wasteful', name: 'Waste Stall', created_at: longAgo },
+        { id: 'fine', name: 'Fine Stall', created_at: longAgo },
+      ],
+      error: null,
+    },
+    products: {
+      data: [
+        { id: 'p1', vendor_id: 'quiet' },
+        { id: 'p2', vendor_id: 'wasteful' },
+        { id: 'p3', vendor_id: 'fine' },
+      ],
+      error: null,
+    },
+    stock_movements: {
+      data: [
+        { id: 'm0', vendor_id: 'quiet', reason: 'restock', created_at: longAgo },
+        { id: 'm1', vendor_id: 'wasteful', reason: 'waste', created_at: now() },
+        { id: 'm2', vendor_id: 'wasteful', reason: 'waste', created_at: now() },
+        { id: 'm3', vendor_id: 'wasteful', reason: 'restock', created_at: now() },
+        { id: 'm4', vendor_id: 'wasteful', reason: 'restock', created_at: now() },
+        { id: 'm5', vendor_id: 'wasteful', reason: 'restock', created_at: now() },
+        { id: 'm6', vendor_id: 'fine', reason: 'restock', created_at: now() },
+      ],
+      error: null,
+    },
+  });
+
+  it('lists the vendors needing a look, most urgent first, with the reason', async () => {
+    createServiceClientMock.mockResolvedValue({ from: fromByTable(tables()) });
+
+    const { needsLook, statusCounts } = await vendorOverview();
+
+    expect(needsLook.map((v) => [v.name, v.attention.map((a) => a.title)])).toEqual([
+      ['Waste Stall', ['2 of 5 stock movements in the last 30 days were waste.']],
+      ['Quiet Stall', [expect.stringMatching(/^No stock movement for \d+ days\.$/)]],
+    ]);
+    expect(needsLook[0].href).toBe('/admin/vendors/wasteful');
+    expect(statusCounts).toEqual({ attention: 1, stuck: 0, quiet: 1, new: 0, healthy: 1 });
+  });
+
+  it('gives the vendor list the same reasons and the last movement', async () => {
+    createServiceClientMock.mockResolvedValue({ from: fromByTable(tables()) });
+
+    const { rows } = await listVendors({ q: 'quiet', status: null, page: 1, filters: {} });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].lastMovementAt).toBe(longAgo);
+    expect(rows[0].attention[0].id).toBe('quiet');
+  });
+
+  it('throws rather than reporting no vendors when a read fails', async () => {
+    createServiceClientMock.mockResolvedValue({
+      from: fromByTable({ ...tables(), vendors: { data: null, error: { message: 'boom' } } }),
+    });
+
+    await expect(vendorOverview()).rejects.toThrow('boom');
   });
 });
