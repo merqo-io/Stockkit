@@ -38,3 +38,5 @@ UI primitives (badge, card, dialog, input, label, select, switch, textarea) and 
 `Nav` also takes `user` (a `NavUser` from `toNavUser`, built by `(public)/layout.tsx`; `null` signed out). Signed in, `end` shows `@merqo/ui`'s `LandingAccountNav` (Dashboard link plus the account menu, wired to StockKit's sign-out, feedback and `submitLandingSupportAction` server actions); signed out it is unchanged. A missing name falls back to "Account".
 
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
+
+The `Faq` sales answer says only opted-in QKit orders are counted automatically.

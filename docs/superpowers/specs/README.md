@@ -42,3 +42,5 @@ implementation — one file per feature, named `YYYY-MM-DD-<topic>-design.md`.
 
 - `2026-12-24-qkit-sales-deduction-design.md` — completed QKit orders lowering
   linked stock, and undone completions returning it.
+
+The build notes in `2026-12-24-qkit-sales-deduction-design.md` cover both the database slice and the screen and sync route.
