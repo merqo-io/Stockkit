@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ActivityRow } from '@/lib/admin-data';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { stockMovementReasonLabel } from '@/lib/stock';
-import { DataTable, EmptyState, Timestamp, type DataTableColumn } from '@merqo/ui';
+import { AdminLoadError, DataTable, EmptyState, Timestamp, type DataTableColumn } from '@merqo/ui';
 import { cn } from '@merqo/ui/primitives';
 
 const CARD = 'border-border bg-card rounded-xl border px-3 py-1';
@@ -59,13 +59,7 @@ const COLUMNS: DataTableColumn<ActivityRow>[] = [
 
 /** The overview's latest stock movements; `null` when they could not be read. */
 export function RecentMovements({ rows }: { rows: ActivityRow[] | null }) {
-  if (rows === null) {
-    return (
-      <p role="alert" className={cn(CARD, 'text-destructive py-4 text-sm font-medium')}>
-        Could not load recent activity.
-      </p>
-    );
-  }
+  if (rows === null) return <AdminLoadError what="recent activity" retryHref={PAGE_ROUTES.ADMIN} />;
   return (
     <div className={CARD}>
       <DataTable

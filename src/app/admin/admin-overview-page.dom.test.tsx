@@ -164,6 +164,11 @@ describe('AdminOverviewPage', () => {
     expect(screen.getByText('Could not load what needs attention.')).toBeInTheDocument();
     expect(screen.getByText('Could not load the key numbers.')).toBeInTheDocument();
     expect(screen.getByText('Could not load recent activity.')).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByText('Could not load recent activity.').closest('[role="alert"]')!
+      ).getByRole('link', { name: 'Try again' })
+    ).toHaveAttribute('href', '/admin');
     expect(screen.queryByText('Nothing needs attention.')).not.toBeInTheDocument();
     expect(screen.queryByText('No activity yet.')).not.toBeInTheDocument();
     expect(screen.queryByText('Vendors by status')).not.toBeInTheDocument();
