@@ -32,7 +32,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     rows: [
       {
         q: 'Does StockKit track sales automatically?',
-        a: 'No. You log stock in and out by hand, and StockKit works out your stock value.',
+        a: 'Only QKit orders, and only if you turn it on. Link your QKit menu items to your products, and completed orders take stock. You log everything else by hand, and StockKit works out your stock value.',
       },
       {
         q: 'What counts as a stock movement?',
@@ -55,11 +55,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
       { q: 'What will it cost?', a: PRICING_LINE },
       {
         q: 'What information does StockKit keep?',
-        a: "Your name, email and business name, plus the products, costs, counts and notes you enter. It does not hold your customers' details. merqo does not check your counts against your real shelves.",
+        a: "Your name, email and business name, plus the products, costs, counts and notes you enter. With QKit, it also keeps your menu links, the stock each order used, and a record of each QKit order processed: its order ID and, for sales without a link, the booth, item and quantity. It does not hold your customers' details. merqo does not check your counts against your real shelves.",
       },
       {
         q: 'Does StockKit connect to QKit or my other kits?',
-        a: 'No. You log stock yourself, and StockKit does not read orders or payments from the other kits.',
+        a: 'With QKit, yes. Turn it on from the QKit page and link your menu items to your products; orders completed after that take stock, and undoing a completion puts it back. Options and add-ons are not counted, and StockKit does not set sold-out limits in QKit. It does not connect to your other kits.',
       },
     ],
   },

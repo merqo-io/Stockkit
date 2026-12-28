@@ -31,7 +31,8 @@ holds a bot token.
   is shared by every merqo kit.
 - `test-message.ts`: the vendor's own test message: `sent`, `not_linked` or
   `failed`. Quiet hours do not apply.
-- `cron-auth.ts`: the `CRON_SECRET` bearer check for `/api/cron/stock`.
+- `cron-auth.ts`: the constant-time bearer check, used with `CRON_SECRET` by
+  `/api/cron/stock` and with `STOCKKIT_SYNC_SECRET` by `/api/qkit/sales-sync`.
 
 ## Connectivity
 

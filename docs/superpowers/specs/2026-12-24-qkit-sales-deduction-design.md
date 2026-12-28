@@ -59,3 +59,9 @@ Where these differ from the text above, they win.
 - `qkit_sale_events` also records `outcome` (`applied`, `stale`, `duplicate`, `test`, `no_items`, `failed`) and `error`. Data errors are recorded; transient errors leave the event unprocessed.
 - A completed order that already has an open sale or shortfall is `duplicate` and takes nothing.
 - Item links enforce product ownership with a composite foreign key. The sales switch changes only through `set_qkit_sales(boolean)`.
+
+## Build notes (slice 2: screen and sync route)
+
+- `qkit` is not added to the local `supabase/config.toml`: PostgREST cannot load its schema cache when an exposed schema does not exist, and neither CI nor a local stack has one. The hosted project must expose it.
+- `POST /api/qkit/sales-sync` takes `Authorization: Bearer $STOCKKIT_SYNC_SECRET` and `{"vendor_id"}`, answers 202 and then applies and sends.
+- "Sold without a link" counts each order once, skips orders since undone, and hides an item as soon as it has any link. Stock is not taken for those past sales.

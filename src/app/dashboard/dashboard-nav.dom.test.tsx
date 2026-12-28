@@ -99,6 +99,7 @@ describe('DashboardNav', () => {
       'href',
       '/dashboard/reports'
     );
+    expect(screen.getByRole('link', { name: 'QKit' })).toHaveAttribute('href', '/dashboard/qkit');
   });
 
   it('highlights Products as active when on a products route', () => {

@@ -7,3 +7,5 @@
 `PAGE_ROUTES.REPORTS` is the stock value report, linked from the dashboard nav and its own period links.
 
 `PAGE_ROUTES.PROFILE` is revalidated by the profile page's alert actions.
+
+`PAGE_ROUTES.QKIT` is the QKit sales screen, linked from the dashboard nav and revalidated by its actions.

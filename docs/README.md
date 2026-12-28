@@ -12,3 +12,5 @@
 - `DATA-MODEL.md` also covers the stock value report numbers and plan limit (`0032`).
 
 `DATA-MODEL.md` includes the QKit sales tables and reasons added by migration `0033`.
+
+`FILE-LAYOUT.md` includes the QKit sales screen, sync route and libraries.

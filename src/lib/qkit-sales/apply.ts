@@ -11,6 +11,14 @@ const VENDOR_PAGE = 500;
 type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
 type Budget = { deadline: number; signal: AbortSignal };
 
+function startBudget(): Budget {
+  return {
+    deadline: Date.now() + SALES_BUDGET_MS,
+    // Also cuts off a call still waiting when the budget ends.
+    signal: AbortSignal.timeout(SALES_BUDGET_MS),
+  };
+}
+
 async function enabledVendors(
   supabase: ServiceClient,
   after: string | null,
@@ -73,11 +81,7 @@ async function applyVendor(supabase: ServiceClient, vendorId: string, budget: Bu
  * run's order. Never throws.
  */
 export async function applyAllQkitSales(reorder = shuffle): Promise<void> {
-  const budget: Budget = {
-    deadline: Date.now() + SALES_BUDGET_MS,
-    // Also cuts off a call still waiting when the budget ends.
-    signal: AbortSignal.timeout(SALES_BUDGET_MS),
-  };
+  const budget = startBudget();
   try {
     const supabase = await createServiceClient();
     for (const vendorId of reorder(await allEnabledVendors(supabase, budget))) {
@@ -86,4 +90,28 @@ export async function applyAllQkitSales(reorder = shuffle): Promise<void> {
   } catch (error) {
     console.error('qkit sales: apply failed', error);
   }
+}
+
+/**
+ * Applies one vendor's completed orders. Returns false when the vendor has
+ * sales off, after the one read that says so. Throws only when that read
+ * fails; a failed apply is logged and left to a later run.
+ */
+export async function applyVendorQkitSales(vendorId: string): Promise<boolean> {
+  const budget = startBudget();
+  const supabase = await createServiceClient();
+  const { data, error } = await supabase
+    .from('qkit_sales_settings')
+    .select('enabled')
+    .eq('vendor_id', vendorId)
+    .abortSignal(budget.signal)
+    .maybeSingle();
+  if (error) throw new Error('sales setting read failed');
+  if (!data?.enabled) return false;
+  try {
+    await applyVendor(supabase, vendorId, budget);
+  } catch (applyError) {
+    console.error('qkit sales: apply failed', applyError);
+  }
+  return true;
 }

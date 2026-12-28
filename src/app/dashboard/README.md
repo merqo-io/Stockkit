@@ -16,7 +16,7 @@ source of truth `profile/page.tsx` reads, not the local `vendors.name`
 column) + avatar URL (read defensively off `user.user_metadata`) and
 renders `dashboard-nav.tsx`, a thin adapter over `@merqo/ui`'s composed
 `DashboardNav`+`AccountMenu`: burger far-left below `sm` opening the same
-Overview/Products links shown inline at `sm`+, avatar/account dropdown
+Overview/Products/Reports/QKit links shown inline at `sm`+, avatar/account dropdown
 far-right at every width, per
 `docs/business/2026-07-21-dashboard-nav-standard.md` — the account
 dropdown's avatar renders the vendor's uploaded profile icon when set,
@@ -55,6 +55,8 @@ Individual pages under it only ever add their own vertical padding
 anymore. This replaces the old `.max-w-site` utility (`max-w-[1184px]`,
 a StockKit-only third width value vs. the other kits), which has been
 removed from `src/app/globals.css` now that nothing references it.
+
+`qkit/` (own README) links the vendor's QKit menu to products.
 
 `profile-form.tsx`'s stall-name and avatar saves call `router.refresh()`
 on success — both are displayed by `dashboard-nav.tsx`, which is rendered

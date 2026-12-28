@@ -31,11 +31,10 @@ describe('FaqRoute', () => {
 
   it('uses the settled sales answer and drops the shared sign-in sentence', () => {
     const sales = ALL_ROWS.find((r) => r.q === 'Does StockKit track sales automatically?');
-    expect(sales?.a).toBe(
-      'No. You log stock in and out by hand, and StockKit works out your stock value.'
-    );
+    expect(sales?.a).toMatch(/^Only QKit orders, and only if you turn it on\./);
     const kits = ALL_ROWS.find((r) => r.q === 'Does StockKit connect to QKit or my other kits?');
     expect(kits?.a).not.toContain('sign-in');
+    expect(kits?.a).toContain('sold-out limits');
   });
 
   it('has no closing line', () => {
