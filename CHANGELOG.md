@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
+- Re-pinned `@merqo/ui` to v0.86.0 (commit `1c8240b`) for the `AdminOverview` template, the wider admin pages and the shared `AdminLoadError`.
+
 ### Added
 
 - Database and server half of QKit sales deducting stock: once a vendor turns it on, a completed QKit order lowers the linked products and undoing the completion puts them back. There is no screen for it yet. Apply migration `0033` after `0032`, before this ships.
@@ -33,6 +38,7 @@
 
 ### Changed
 
+- Re-pinned `@merqo/ui` to v0.85.1 (commit `3a99300`): the shared legal documents move to version 2026-12-27 (the Privacy Policy discloses the daily encrypted database backup stored on GitHub, and brand casing is aligned), so signed-in vendors re-accept them on their next sign-in. From 0.84.0, a cached current legal acceptance under 24 hours old stands when merqo gives no definitive answer.
 - Bumped `@merqo/ui` to 0.84.0: the festive components, plus shared admin fixes (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen).
 - A vendor whose terms acceptance was confirmed in the last 24 hours is no longer sent to the accept page when merqo gives no answer.
 - Bumped `@merqo/ui` to 0.82.0 for the admin page templates, manifest and checks.
