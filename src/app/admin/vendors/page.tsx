@@ -17,6 +17,16 @@ export const revalidate = 0;
 
 const COLUMNS: DataTableColumn<AdminVendorListRow>[] = [
   {
+    header: 'Why',
+    cell: (v) =>
+      v.attention.length > 0 ? (
+        v.attention.map((reason) => reason.title).join(' ')
+      ) : (
+        <span className="text-muted-foreground">Nothing to flag</span>
+      ),
+    className: 'min-w-52',
+  },
+  {
     header: 'Plan',
     cell: (v) => (v.plan === 'pro' ? <Badge>Pro</Badge> : <Badge variant="outline">Free</Badge>),
   },
@@ -24,6 +34,19 @@ const COLUMNS: DataTableColumn<AdminVendorListRow>[] = [
     header: 'Products',
     cell: (v) => <span className="font-mono">{v.productCount}</span>,
     align: 'end',
+  },
+  {
+    header: 'Last movement',
+    cell: (v) =>
+      v.lastMovementAt ? (
+        <Timestamp
+          value={v.lastMovementAt}
+          variant="date"
+          className="text-muted-foreground font-mono whitespace-nowrap"
+        />
+      ) : (
+        <span className="text-muted-foreground">None yet</span>
+      ),
   },
   {
     header: 'Joined',

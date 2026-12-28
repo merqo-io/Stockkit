@@ -78,6 +78,45 @@ describe('access', () => {
 });
 
 describe('vendors page', () => {
+  it('shows why a vendor needs a look and when it last moved stock', async () => {
+    listVendorsMock.mockResolvedValue({
+      rows: [
+        {
+          id: VENDOR_ID,
+          name: 'Kopi Corner',
+          href: `/admin/vendors/${VENDOR_ID}`,
+          status: 'stuck',
+          plan: 'free',
+          createdAt: '2026-11-01T00:00:00Z',
+          productCount: 2,
+          attention: detail.attention,
+          lastMovementAt: null,
+        },
+        {
+          id: 'v2',
+          name: 'Bakery',
+          href: '/admin/vendors/v2',
+          status: 'healthy',
+          plan: 'pro',
+          createdAt: '2026-11-01T00:00:00Z',
+          productCount: 3,
+          attention: [],
+          lastMovementAt: '2026-12-01T00:00:00Z',
+        },
+      ],
+      total: 2,
+    });
+    render(await AdminVendorsPage(search()));
+
+    expect(screen.getByRole('columnheader', { name: 'Why' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Last movement' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Has products but has never recorded a stock movement.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Nothing to flag')).toBeInTheDocument();
+    expect(screen.getByText('None yet')).toBeInTheDocument();
+  });
+
   it('reads the search, status and page from the URL', async () => {
     await AdminVendorsPage(search({ q: ' kopi ', status: 'quiet', page: '3' }));
     expect(listVendorsMock).toHaveBeenCalledWith({
@@ -99,6 +138,8 @@ describe('vendors page', () => {
           plan: 'pro',
           createdAt: '2026-11-01T00:00:00Z',
           productCount: 4,
+          attention: [],
+          lastMovementAt: null,
         },
       ],
       total: 1,
@@ -132,6 +173,8 @@ describe('vendors page', () => {
           plan: 'free',
           createdAt: '2026-11-01T00:00:00Z',
           productCount: 4,
+          attention: [],
+          lastMovementAt: null,
         },
       ],
       total: 1,

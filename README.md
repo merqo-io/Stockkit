@@ -53,6 +53,8 @@ Every signed-in dashboard page and its loading skeleton use the shared `PageCont
 
 `/dashboard/qkit` turns on stock deduction for completed QKit orders (off by default), links menu items to products and lists what needs attention. It needs migration `0033` and the `qkit` schema exposed in the hosted project's API settings. The local stack has no `qkit` schema, so there the booths section shows its error state.
 
+The staff `/admin` pages use the shared admin templates from `@merqo/ui`. The overview shows vendors needing a look with the reason, key numbers, recent stock movements and vendor counts by status.
+
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.
@@ -117,7 +119,7 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.84.0, whose festive components decorate the signed-in dashboard and the sign-in page during a festival run (see `src/app/dashboard/README.md`). The profile page's Alerts section connects
+`@merqo/ui` is pinned at v0.85.1, whose festive components decorate the signed-in dashboard and the sign-in page during a festival run (see `src/app/dashboard/README.md`). The profile page's Alerts section connects
 Telegram and switches low-stock alerts on and off. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
