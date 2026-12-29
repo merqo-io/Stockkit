@@ -14,3 +14,5 @@
 `DATA-MODEL.md` includes the QKit sales tables and reasons added by migration `0033`.
 
 `FILE-LAYOUT.md` includes the QKit sales screen, sync route and libraries.
+
+`DATA-MODEL.md` lists the stock write paths, RLS access by table and the service-role client uses.
