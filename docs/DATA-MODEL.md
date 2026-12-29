@@ -1,7 +1,7 @@
 # Data model
 
 Moved out of `AGENTS.md` to keep the always-loaded context small. The
-rule-like sentences (immutable ledger, single stock write path, RLS-only
+rule-like sentences (immutable ledger, stock write paths, RLS-only
 access, 5-year retention) are also summarised in `AGENTS.md`.
 
 - `vendors` (id = `auth.users.id`, stall name).
@@ -15,7 +15,7 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
   pending row per product; ok to low or out repeats of a level sent within 12
   hours are skipped, low to out never is. A retry waits 5 minutes. Recovery, archive, mute and switch-off skip the pending row.
 - `stock_movements` — append-only ledger (`restock` / `waste` / `adjustment` /
-  `initial`). No update/delete RLS policy — default-deny keeps it immutable,
+  `initial`, plus the QKit reasons below). No update/delete RLS policy — default-deny keeps it immutable,
   even for the row's own owner.
   Every movement written since `0030` stores `unit_cost_cents`: the price paid
   on a priced restock, otherwise the product's cost at that moment. Older rows
@@ -35,14 +35,38 @@ access, 5-year retention) are also summarised in `AGENTS.md`.
   `stock_value_series` and `stock_list_as_at` run as the caller under RLS, and
   call `my_plan_is_paid()` so the Free limit (30 days, no stock list) also holds
   for direct calls.
-- The only write path for a stock change is `stockkit.record_stock_movement`
-  (SECURITY DEFINER with an explicit `auth.uid()` ownership check, `0019`):
-  applies the delta to `on_hand`,
-  rejects a move that would take it below zero, and appends the ledger row,
-  atomically (one function body = one implicit transaction).
-- RLS: a vendor sees/edits only their own `vendors` row, `products`, and
-  `stock_movements`. No public read of anything — unlike QKit's booths, none
-  of this data ever needs to be public.
+- Stock changes are written by three `SECURITY DEFINER` functions. Each applies
+  the change to `on_hand` and appends the ledger row in one transaction.
+  `authenticated` has no `INSERT` on `stock_movements` and no `UPDATE` on
+  `on_hand` (`0019`). The service role still holds both (`0022`); no app code
+  uses them.
+  - `record_stock_movement` (`0030`): the vendor's own restock, waste or
+    adjustment; checks `auth.uid()` owns the product and rejects a move below
+    zero.
+  - `record_initial_stock_movement` (trigger on product insert, `0030`): the
+    `initial` row for a non-zero opening balance.
+  - `apply_qkit_sales` (`0033`, see below): sales and their reversals. Execute
+    is service role only; `sync_my_qkit_sales()` calls it for the signed-in
+    vendor and the `apply_all_qkit_sales` procedure for `pg_cron`.
+- RLS is on for every `stockkit` table. A vendor reads only their own rows.
+  - Vendor-writable, within column grants: `vendors`, `products`,
+    `qkit_item_links`; `feedback` is insert only.
+  - Vendor read-only: `stock_movements`, `product_cost_changes`,
+    `vendor_entitlements`, `vendor_alert_settings`, `stock_alerts`,
+    `qkit_sales_settings`, `qkit_sale_events`, `qkit_sale_shortfalls`.
+  - `admins` and `admin_audit` are admin-read only; `legal_check_state` and
+    `rate_limits` have no policy (service role only).
+  - No public read of any `stockkit` table (the vendor avatars storage bucket
+    is public).
+- Service-role client (`createServiceClient`) uses, which bypass RLS:
+  - the merqo server-to-server routes (`src/app/api/merqo/`), including vendor
+    provisioning and entitlement writes;
+  - QKit sales apply (sync route and daily cron) and alert claim and finish
+    (also run after a vendor's own stock or alert-setting change);
+  - admin reads (`src/lib/admin-data.ts`, `src/lib/admin-vendor-rows.ts`);
+  - `admin_audit` inserts, rate limits and the `legal_check_state` cache;
+  - the shared `merqo` stall name read and the Telegram unlink
+    (`merqo.vendor_telegram`, where vendors have no write grant).
 - `stockkit.sync_vendor_profile` (SECURITY DEFINER) forwards a vendor's stall
   name to the shared `merqo.patch_vendor_profile` RPC, preserving social links on signup — best-effort,
   never blocks or fails signup if it errors.

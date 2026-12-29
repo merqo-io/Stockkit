@@ -10,16 +10,16 @@
 
 ## What StockKit is
 
-Inventory tracking for small vendors — v1 / first cut. A vendor signs in, adds
-the products they stock, and logs stock in/out (restock, waste, adjustment)
-against a running on-hand count and per-unit cost. The dashboard surfaces
-total inventory value and low/out-of-stock alerts.
+Inventory tracking for small vendors. A vendor signs in, adds the products
+they stock, and logs stock in/out (restock, waste, adjustment) against a
+running on-hand count and per-unit cost. The dashboard surfaces total
+inventory value and low/out-of-stock alerts, optionally sent to Telegram
+(`src/lib/alerts/`), and `/dashboard/reports` shows stock value over time.
 
-This is standalone: manual stock in/out and costing only. Tying stock
-movement to QKit's sales automatically (the "ties stock movement to your
-sales" tagline in `merqo/src/lib/kits.ts`) is a real planned cross-kit
-feature but is **not built** — deliberately out of scope for this pass. Don't
-assume any QKit integration exists.
+Completed QKit orders can deduct stock (`/dashboard/qkit`, off by default,
+menu items linked to products). QKit nudges `POST /api/qkit/sales-sync`;
+a five-minute `pg_cron` job (where available), a daily cron and dashboard page
+loads catch up.
 
 ## Stack
 
@@ -35,21 +35,22 @@ This app uses Server Components and Server Actions. The unused scaffold dependen
 pnpm dev          # dev server — http://localhost:3000
 pnpm build        # production build
 pnpm test         # run test suite (vitest)
-pnpm test:e2e     # playwright public smoke + auth guard (no live database)
+pnpm test:e2e     # playwright smoke + stock flow (no live database)
+pnpm test:mutation # Stryker over src/lib — advisory, on demand
 pnpm typecheck    # tsc --noEmit
 pnpm lint         # eslint
 pnpm check        # prettier --check + eslint + tsc --noEmit + route-logging check
 pnpm format       # prettier --write
 ```
 
-Playwright covers a public smoke only (`e2e/`: landing, login and the
-signed-out auth guard); there is no e2e coverage of signed-in flows.
+Playwright (`e2e/`) covers the public pages, the signed-out auth guard and,
+against a stand-in Supabase, a signed-in render smoke and the stock flow.
 Component behavior (anything rendered with Testing Library +
 jsdom) is covered by `*.dom.test.tsx` files; plain logic/schema/lib tests
 use `*.test.ts`/`*.test.tsx` — same convention as QKit/LoopKit. Auth,
 dashboard, and products all have real coverage now; it's not yet
-comprehensive everywhere (mutation testing, `db` RLS-adjacent coverage,
-and a few older paths are still ahead of it).
+comprehensive everywhere (`db` RLS-adjacent coverage and a few older paths
+are still ahead of it).
 
 ## Git Workflow
 
@@ -74,11 +75,17 @@ Full schema notes: `docs/DATA-MODEL.md`. Rules that bind every change:
 - `stock_movements` is an append-only ledger (no update/delete RLS policy,
   immutable even to the row's owner). `admin_audit` is likewise never updated
   or deleted; the service-role client has no `update`/`delete` grant on
-  either table (`0015_audit_immutability.sql`).
-- The only write path for a stock change is `stockkit.record_stock_movement`
-  (SECURITY INVOKER, atomic, rejects a move below zero).
-- RLS: a vendor sees/edits only their own `vendors`, `products` and
-  `stock_movements` rows. No public read of anything.
+  either table (`0015_audit_immutability.sql`). Cost history
+  (`product_cost_changes`) is append-only too, written by a trigger.
+- Stock changes are written only by `SECURITY DEFINER` functions:
+  `record_stock_movement` (vendor; checks `auth.uid()` owns the product,
+  rejects a move below zero), the opening-balance trigger on product insert,
+  and `apply_qkit_sales` (service-role execute, or a vendor's own via
+  `sync_my_qkit_sales()`; stops at zero and records the shortfall). Never
+  write the ledger or an existing `on_hand` any other way.
+- RLS is on for every `stockkit` table: a vendor sees/edits only their own
+  rows, several tables are read-only or closed to them (policies and grants:
+  `docs/DATA-MODEL.md`). No public read of any `stockkit` table.
 - **Retention: keep `admin_audit` and `stock_movements` rows for 5 years**
   (IRAS norm for a small Singapore business); no purge job exists yet.
 
@@ -90,8 +97,9 @@ Full schema notes: `docs/DATA-MODEL.md`. Rules that bind every change:
   policy to "fix" a query — fix the query or the session instead.
 - Use the **service-role client** (`createServiceClient`) only in Server
   Actions / Route Handlers, never in client components, and only when a task
-  genuinely needs to bypass RLS — none of the current vendor-owned writes do;
-  they all go through the RLS-scoped `createServerClient()`.
+  genuinely needs to bypass RLS. Vendors' stock, product and link writes go
+  through the RLS-scoped `createServerClient()`; current service-role uses are
+  listed in `docs/DATA-MODEL.md`.
 - No secrets in `NEXT_PUBLIC_*`. `NEXT_PUBLIC_SUPABASE_*` are inlined at
   build time — rebuild after changing them.
 - `@supabase/ssr` and `@supabase/supabase-js` versions must stay compatible
@@ -141,8 +149,8 @@ CI (GitHub Actions): hard gate on changed-line coverage (`diff-cover`
 readme-freshness check, harness integrity, a `db` job (pgTAP RLS suite), and
 (via `security.yml`) a full-history gitleaks scan + the fail-closed deps gate `.claude/deps-gate.sh` (`pnpm audit` high/critical; expiring suppressions only in `.claude/dep-audit-allow.txt`) + a
 dormant self-skipping CodeQL job. An `e2e` job ("e2e (public smoke)") runs
-the Playwright specs in `e2e/`. No `mutation` job (no Stryker config), out of
-scope for this pass.
+the Playwright specs in `e2e/`. No `mutation` job: Stryker
+(`stryker.conf.json`) is advisory and run on demand.
 RLS isolation: `supabase/tests/rls.test.sql` via `supabase test db`.
 Project skills (directory form, `<name>/SKILL.md`): `.claude/skills/` (`next-verify`, `supabase-migrate`) |
 Manifest: `.claude/harness.json`

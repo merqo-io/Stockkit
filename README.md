@@ -318,7 +318,7 @@ pnpm dev        # dev server (Turbopack)
 pnpm build      # production build
 pnpm test       # vitest
 pnpm test:mutation # Stryker over src/lib, advisory (stryker.conf.json)
-pnpm test:e2e   # playwright public smoke + auth guard
+pnpm test:e2e   # playwright smoke + stock flow (no live database)
 pnpm typecheck  # tsc --noEmit
 pnpm lint       # eslint (shared `@merqo/ui/eslint` preset, see `eslint.config.mjs`)
 pnpm check      # prettier --check + eslint + tsc --noEmit + route-logging check
