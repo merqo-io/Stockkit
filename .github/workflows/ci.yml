@@ -95,8 +95,100 @@ jobs:
       # inline fixtures, so no seed or API keys are needed.
       - run: supabase start
       - run: supabase test db
+      # pgTAP runs inside a transaction, where the procedure's COMMIT is refused,
+      # so the scheduled entry point is CALLed here. apply_qkit_sales returns
+      # early without merqo.kit_events, hence the stub table (Merqo owns the real
+      # one). The procedure turns a vendor's error into a WARNING, hence the
+      # assertions on what it wrote. The cron job is dropped so that only this
+      # CALL can apply the events.
+      - name: CALL the scheduled QKit sales procedure
+        run: |
+          docker exec -i supabase_db_stockkit psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          select cron.unschedule('stockkit-apply-qkit-sales');
+          begin;
+          create schema merqo;
+          create table merqo.kit_events (
+            id         uuid primary key default gen_random_uuid(),
+            vendor_id  uuid not null,
+            kit_name   text not null,
+            event_type text not null,
+            event_data jsonb not null default '{}',
+            created_at timestamptz not null default now()
+          );
+          insert into auth.users (id, instance_id, aud, role, email) values
+            ('00000000-0000-4000-8000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'call-a@ci.local'),
+            ('00000000-0000-4000-8000-00000000000b', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'call-b@ci.local');
+          insert into stockkit.vendors (id, name) values
+            ('00000000-0000-4000-8000-00000000000a', 'Call A'),
+            ('00000000-0000-4000-8000-00000000000b', 'Call B');
+          insert into stockkit.products (id, vendor_id, name, unit_cost_cents, on_hand) values
+            ('10000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000a', 'Bun A', 50, 10),
+            ('10000000-0000-4000-8000-00000000000b', '00000000-0000-4000-8000-00000000000b', 'Bun B', 50, 10);
+          insert into stockkit.qkit_item_links (vendor_id, booth_id, menu_item_id, product_id, qty_per_sale)
+            select vendor_id, '20000000-0000-4000-8000-000000000000', 'burger', id, 1
+            from stockkit.products;
+          insert into stockkit.qkit_sales_settings (vendor_id, enabled, enabled_at)
+            select id, true, now() - interval '1 hour' from stockkit.vendors;
+          insert into merqo.kit_events (vendor_id, kit_name, event_type, event_data)
+            select id, 'qkit', 'order_completed', jsonb_build_object(
+              'order_id', gen_random_uuid(), 'booth_id', '20000000-0000-4000-8000-000000000000',
+              'is_test', false, 'emitted_at', now(),
+              'items', jsonb_build_array(jsonb_build_object('menu_item_id', 'burger', 'qty', 2)))
+            from stockkit.vendors;
+          commit;
+          CALL stockkit.apply_all_qkit_sales();
+          select v.name, e.outcome, p.on_hand
+            from stockkit.vendors v
+            join stockkit.products p on p.vendor_id = v.id
+            left join stockkit.qkit_sale_events e on e.vendor_id = v.id
+            order by v.name;
+          do $$
+          begin
+            if (select count(*) from stockkit.qkit_sale_events e
+                  join stockkit.products p on p.vendor_id = e.vendor_id
+                  where e.outcome = 'applied' and p.on_hand = 8) <> 2 then
+              raise exception 'apply_all_qkit_sales did not apply a sale for both vendors';
+            end if;
+          end
+          $$;
+          SQL
       - if: always()
         run: supabase stop
+
+  mutation:
+    name: mutation (changed lib)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # PRs only, scoped to the src/lib files the PR touches. Advisory: the
+    # Stryker config sets break=null, so a low score never fails the check.
+    # Skipped on staging promotes: each staging PR already ran it.
+    if: github.event_name == 'pull_request' && github.head_ref != 'staging'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.22.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mutation-test changed src/lib files
+        run: |
+          git fetch origin "$GITHUB_BASE_REF"
+          # Deleted paths would make Stryker exit 1 with no tests to run.
+          CHANGED=$(git diff --name-only --diff-filter=d "origin/$GITHUB_BASE_REF...HEAD")
+          FILES=$(printf '%s\n' "$CHANGED" | awk '
+            /^src\/lib\/.*\.ts$/ && !/\.test\.ts$|\/types\.ts$|^src\/lib\/supabase\// {
+              printf "%s%s", separator, $0
+              separator = ","
+            }')
+          if [ -z "$FILES" ]; then
+            echo "No surviving src/lib changes, skipping mutation."
+            exit 0
+          fi
+          echo "Mutating: $FILES"
+          pnpm exec stryker run --mutate "$FILES"
 
   changelog:
     if: github.event_name == 'pull_request'
