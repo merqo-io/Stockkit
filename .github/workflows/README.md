@@ -18,7 +18,12 @@ gate) and `security.yml` (gitleaks secret scan, dependency audit, CodeQL).
   since dynamic routes render at request time); `db` ("db (migrations +
   pgTAP RLS)" — `supabase start` applies every migration in
   `supabase/migrations/`, failing the job if one is malformed, then
-  `supabase test db` runs the pgTAP suite in `supabase/tests/rls.test.sql`);
+  `supabase test db` runs the pgTAP suite in `supabase/tests/`, then a step
+  `CALL`s `stockkit.apply_all_qkit_sales()` on CI-only fixtures, which pgTAP
+  cannot do from inside a transaction);
+  `mutation` ("mutation (changed lib)", PR-only and skipped on `staging`
+  promotes: Stryker over the `src/lib` files the PR changes, advisory, so a
+  low score does not fail it);
   `changelog` (PR-only — if `src/` changed, `CHANGELOG.md` must also be in
   the PR diff; skippable via the `skip-changelog` label); `readme-freshness`
   (PR-only — if a folder's files changed, that folder's `README.md` must

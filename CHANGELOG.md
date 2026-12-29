@@ -32,6 +32,7 @@
 
 ### Fixed
 
+- The QKit page has a gap between its description and the sales switch again, and its loading placeholder matches the page.
 - The sign-in page no longer nests one `<main>` in another, which made it scroll 40px on a screen it fits.
 - The signed-out landing header fits a 320px screen: below 360px the wordmark is smaller and the button reads "Join waitlist".
 - The signed-out landing header no longer overflows at 375px wide: "Sign in" is a compact text link with a 44px tap target instead of a padded ghost button.
