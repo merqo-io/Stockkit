@@ -317,7 +317,7 @@ Before merging a PR that adds a file under `supabase/migrations/`:
 pnpm dev        # dev server (Turbopack)
 pnpm build      # production build
 pnpm test       # vitest
-pnpm test:mutation # Stryker over src/lib, advisory (stryker.conf.json)
+pnpm test:mutation # Stryker, advisory; CI runs it on a PR's changed src/lib files
 pnpm test:e2e   # playwright smoke + stock flow (no live database)
 pnpm typecheck  # tsc --noEmit
 pnpm lint       # eslint (shared `@merqo/ui/eslint` preset, see `eslint.config.mjs`)
