@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
+- Re-pinned `@merqo/ui` to v0.86.0 (commit `1c8240b`) for the `AdminOverview` template, the wider admin pages and the shared `AdminLoadError`.
+
+### Added
+
+- A QKit page: turn on stock deduction for completed orders, link each menu item to the products it uses, see about how many more you have stock for, and check sales that had no link, ran past the count or could not be counted. `POST /api/qkit/sales-sync` lets QKit ask for the sales and low-stock alerts right after an order completes; set `STOCKKIT_SYNC_SECRET`. The FAQ no longer says StockKit does not connect to QKit.
+- Database and server half of QKit sales deducting stock: once a vendor turns it on, a completed QKit order lowers the linked products and undoing the completion puts them back. Apply migration `0033` after `0032`, before this ships.
+- A Reports page: how the value of your stock moved, what waste and restocking cost, and, on Pro, a stock list as at any past date with a CSV. Free shows the last 30 days; Pro adds 90 days and 12 months. Apply migration `0032` after `0031`, before this ships.
+- Profile has an Alerts section: connect or disconnect Telegram, turn low-stock alerts on or off, send a test message (5 per hour) and see when an alert was last sent. The product form can mute one product's alerts. Connecting and the status check need merqo's `vendor-connect-status` route.
+- On-demand mutation testing for `src/lib` (`pnpm test:mutation`, advisory), and tests for the signed-out, denied and failed-read paths that had none, including database policy checks for the admin tables and avatar storage.
+- Staff `/admin`: a vendor's page links to the full activity log for that vendor, and a vendor's name in the activity log links to their page.
+- Database and sending half of Telegram low-stock alerts: a product getting worse (ok to low or out, low to out) queues an alert, sent through merqo after the vendor's own stock change and by a daily `GET /api/cron/stock` at 08:00 Singapore time (a more frequent schedule needs Vercel Pro), held from 22:00 to 08:00 Singapore time. Off by default. Apply migration `0031` before this ships and set `CRON_SECRET`.
+- Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space below the content. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on admin pages, on customer-facing pages or in print.
+- Product cost is recorded over time and every new stock movement stores a cost. A restock with a price now updates the product's cost to the weighted average, and the restock form previews it. Migration `0030` must be applied before this ships.
+- Staff `/admin` on the shared portal standard: search, status filter and paging on the vendor list; a page for each vendor with key facts, what needs attention, products, recent stock movements and audit activity; action and date filters with paging on Activity; a link to merqo admin and the signed-in staff email in the header. The contract test and the access-check lint rule are on.
+
+- `GET /api/merqo/vendor-metrics?email=`, so merqo's vendor dashboard can show a vendor's own StockKit figures: active products, products low or out of stock and, on Pro, stock movements in the last 7 days.
+
 ### Security
 
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
@@ -12,6 +32,7 @@
 
 ### Fixed
 
+- The sign-in page no longer nests one `<main>` in another, which made it scroll 40px on a screen it fits.
 - The signed-out landing header fits a 320px screen: below 360px the wordmark is smaller and the button reads "Join waitlist".
 - The signed-out landing header no longer overflows at 375px wide: "Sign in" is a compact text link with a 44px tap target instead of a padded ghost button.
 - Product actions tests import `./actions` statically instead of inside each test. A cold import of the `@merqo/ui` barrel in the first test could outlast its timeout under a full-suite run, and the abandoned `saveProduct` call then consumed the next test's mocked insert result ("saveProduct insert failed").
@@ -19,6 +40,10 @@
 ### Changed
 
 - Re-pinned `@merqo/ui` to v0.85.1 (commit `3a99300`): the shared legal documents move to version 2026-12-27 (the Privacy Policy discloses the daily encrypted database backup stored on GitHub, and brand casing is aligned), so signed-in vendors re-accept them on their next sign-in. From 0.84.0, a cached current legal acceptance under 24 hours old stands when merqo gives no definitive answer.
+- Bumped `@merqo/ui` to 0.84.0: the festive components, plus shared admin fixes (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen).
+- A vendor whose terms acceptance was confirmed in the last 24 hours is no longer sent to the accept page when merqo gives no answer.
+- Bumped `@merqo/ui` to 0.82.0 for the admin page templates, manifest and checks.
+- Admin Activity shows staff by email, merqo provisioning as System and only vendor names in the Vendor column; the header link to the dashboard reads "Dashboard".
 - Bumped `@merqo/ui` to 0.81.0: SkeletonReveal, Input/Textarea `showCount`, skeleton `delayMs`, StatTile `animateValue`; TabsList sliding indicator, popovers scale from their trigger, DataTable long-token wrapping, 44px PricingLadder toggle.
 - Landing stock-screen mock-up text uses `text-xs` (12px) instead of 10px and 11px arbitrary sizes, and `.tour-example-label` is 0.75rem instead of 0.7rem, to meet the merqo-ui minimum text size.
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase "merqo" in all copy. Re-pinned `@merqo/ui` to v0.70.0, which PascalCases kit names in the shared footer, about page and switch-kit menu.

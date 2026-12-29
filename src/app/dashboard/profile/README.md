@@ -24,6 +24,15 @@ name/password), per
   plain text link — and deliberately without a `LinkComponent` override,
   since passing `next/link` in from a Server Component sends a function
   across the Server → Client boundary, which Next rejects at render.
+- `alerts-actions.ts`: `setStockAlerts(enabled)` (RPC
+  `set_stock_alerts`, then sends the summary after the response),
+  `sendTestAlert()` (5 per hour), `connectTelegram()` (10 per hour) and
+  `disconnectTelegram()`.
+- `alerts-section.tsx`: the Alerts section: Telegram connection, the on/off
+  switch (cannot be turned on until the link is confirmed), test message and
+  last sent time.
+- `alert-settings.ts`: `readAlertSettings`, the RLS reads of
+  `vendor_alert_settings` and `stock_alerts`.
 - `profile-form.tsx` — `ProfileForm({ vendorId, stallName, socialLinks,
 displayName, email, avatarUrl })`, client component, five independently
   saved `@merqo/ui` `Section`s laid out via `@merqo/ui`'s

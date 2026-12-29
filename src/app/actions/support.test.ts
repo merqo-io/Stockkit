@@ -91,3 +91,17 @@ describe('submitLandingSupportAction', () => {
     );
   });
 });
+
+describe('submitSupportMessageAction transport failure', () => {
+  it('keeps the cause out of the message shown to the vendor', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rpcMock.mockRejectedValue(new Error('fetch failed'));
+    const { submitSupportMessageAction } = await import('./support');
+    expect(await submitSupportMessageAction({ category: 'products', body: 'Help' })).toEqual({
+      success: false,
+      error: 'Could not send your message',
+    });
+    expect(log).toHaveBeenCalledWith('submitSupportMessageAction failed', 'fetch failed');
+    log.mockRestore();
+  });
+});

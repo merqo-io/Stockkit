@@ -13,7 +13,7 @@ only caller.
   (paginated, `src/lib/list-all-users.ts`), reads `vendors` for that user's
   row and the plan from the `vendor_entitlements` cache, and returns `{ active, plan }` via `resolveVendorStatus`
   (`src/lib/merqo-vendor-status.ts`).
-- `route.test.ts` — auth/validation/upstream-failure cases for the route above.
+- `route.test.ts` — auth, validation and upstream-failure cases for the route above, including an unreadable plan.
 
 ## Parent
 

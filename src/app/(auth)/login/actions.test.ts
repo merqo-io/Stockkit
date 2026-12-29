@@ -1,3 +1,4 @@
+import { createServerClient } from '@/lib/supabase/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { completeSignup } from './actions';
 const mocks = vi.hoisted(() => ({ upsert: vi.fn(), rpc: vi.fn(), limits: vi.fn() }));
@@ -49,4 +50,21 @@ it('does not mask a rejected primary vendor write', async () => {
   mocks.upsert.mockRejectedValue(new Error('offline'));
   await expect(completeSignup('Rice stall')).rejects.toThrow('offline');
   expect(mocks.rpc).not.toHaveBeenCalled();
+});
+
+it('rejects an empty business name before touching the account', async () => {
+  expect((await completeSignup('')).success).toBe(false);
+  expect(mocks.limits).not.toHaveBeenCalled();
+  expect(mocks.upsert).not.toHaveBeenCalled();
+});
+
+it('writes nothing without a session', async () => {
+  vi.mocked(createServerClient).mockResolvedValueOnce({
+    auth: { getUser: async () => ({ data: { user: null } }) },
+  } as never);
+  expect(await completeSignup('Rice stall')).toEqual({
+    success: false,
+    error: 'Not authenticated',
+  });
+  expect(mocks.upsert).not.toHaveBeenCalled();
 });

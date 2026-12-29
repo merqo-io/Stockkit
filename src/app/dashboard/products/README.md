@@ -21,7 +21,8 @@ product's movement history.
 - `product-row.tsx` — one row in the list (name, unit, on-hand, stock
   status dot via the shared `StockStatusIndicator`, `@/components`; `aria-pressed` marks the selected row; "Low at N unit" threshold line;
   inactive products show "Archived" instead of a stock status).
-- `product-form.tsx` — create/edit form. Starting quantity is only
+- `product-form.tsx` — create/edit form, with a switch that mutes this
+  product's low-stock alerts (`products.alerts_muted`). Starting quantity is only
   editable when creating a new product; an existing product's `on_hand`
   only ever moves through `StockLogForm`. The unit field is a
   `UnitPicker`, `Command` plus `Popover` combobox, both from `@merqo/ui/primitives` (free text plus
@@ -36,11 +37,12 @@ product's movement history.
   generic toast instead of failing silently. Tested in
   `product-form.dom.test.tsx`.
 - `stock-log-form.tsx` — records a stock movement (restock/waste/
-  adjustment) for one product. Same `MoneyInput` unit-cost field and
-  `try/catch` handling as `product-form.tsx`; the restock cost's
-  `InfoTooltip` notes it is stored on the ledger row only and does not
-  change the product's unit cost. Tested in
-  `stock-log-form.dom.test.tsx`.
+  adjustment) for one product. Same `MoneyInput` and `try/catch` handling
+  as `product-form.tsx`. A restock's "Price paid per unit" is averaged into
+  the product's cost by `record_stock_movement`; the form previews the result
+  with `averageCostCents` (`@/lib/stock-cost`) and sends a blank price as no
+  price, never 0. A successful save resets the price to the product's new cost.
+  Tested in `stock-log-form.dom.test.tsx`.
 - `movement-history.tsx` — read-only ledger view for a product. Tested in
   `movement-history.dom.test.tsx` (loading/empty/error/populated states,
   refetch on `refreshKey` change).
@@ -54,6 +56,9 @@ product's movement history.
   server results only. `getProductMovements` also returns the plan's
   `limit`, so Free history shows a "Full history is not available yet" notice; stock status via the shared
   `StockStatusIndicator`, same as `product-row.tsx`.
+- A saved product edit and a recorded movement call `scheduleStockAlerts`
+  (`@/lib/alerts`), which sends after the response and cannot fail the action;
+  `actions.alerts.test.ts` covers that.
 - `actions.ts` provides `saveProduct`, `archiveProduct`,
   `recordStockMovement`, `getProductMovements` and `exportProductMovementsCsv`.
   Archiving marks a product inactive, retains its stock history and records an
@@ -97,6 +102,8 @@ product's movement history.
 All `.dom.test.tsx` files rely on `test/setup.ts`'s global RTL `cleanup()`
 and no-op `ResizeObserver` stub (needed for the Radix `Switch`/`Select`
 primitives each form uses) instead of declaring their own.
+
+`page.tsx` applies completed QKit orders (`syncMyQkitSales`) before the product read; `page.test.tsx` covers the order and a failed sync. Movement history labels those rows "Sale" and "Sale undone".
 
 ## Parent
 

@@ -14,6 +14,8 @@ import { createClient } from '@/lib/supabase/client';
 import {
   authErrorMessage,
   AuthShell,
+  FestiveLoginDecoration,
+  FestiveMotif,
   FORM_LABEL_CLASS,
   LoginForm as SharedLoginForm,
   type LoginCredentials,
@@ -111,66 +113,73 @@ export function LoginForm() {
     });
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-5">
-      <AuthShell
-        wordmark={
+    <AuthShell
+      // The card column is only as wide as its form, not the shell's full max-w-md.
+      className="[&>div:last-child]:w-fit"
+      wordmark={
+        <span className="relative inline-block">
           <Link
             href={PAGE_ROUTES.HOME}
             className="font-display text-3xl font-semibold tracking-tight"
           >
             <BrandText />
           </Link>
+          <FestiveMotif />
+        </span>
+      }
+      // No `now`: the device clock alone decides here, so there is nothing to
+      // hydrate differently.
+      signature={<FestiveMotif placement="corner" />}
+      decoration={<FestiveLoginDecoration />}
+      tagline="Track stock in and out, and know your costs."
+      title={isSignin ? 'Welcome back' : 'Create your account'}
+      subtitle={
+        isSignin
+          ? 'Sign in to your vendor dashboard.'
+          : 'Create an account to start tracking stock.'
+      }
+    >
+      <SharedLoginForm
+        defaultMode={mode}
+        onModeChange={setMode}
+        onPasswordSignIn={signIn}
+        onPasswordSignUp={signUp}
+        onGoogleSignIn={google}
+        onForgotPassword={forgotPassword}
+        mapError={(raw) => raw}
+        mapErrorObject={(error, context) => authErrorMessage(error, context)}
+        initialError={searchParams.get('error') === 'link' ? LINK_ERROR : undefined}
+        emailPlaceholder="you@business.sg"
+        modeTogglePrompt={{ signin: 'New to StockKit?', signup: 'Already have an account?' }}
+        confirmEmailBody={(email) => (
+          <>
+            We sent a confirmation link to{' '}
+            <span className="text-foreground font-medium">{email}</span>. Click it to activate your
+            account, then sign in.
+          </>
+        )}
+        passwordLabelSlot={(m) => (m === 'signup' ? <PasswordRequirementsTip /> : null)}
+        signUpFields={
+          <div className="space-y-2">
+            <Label htmlFor="businessName" className={FORM_LABEL_CLASS}>
+              Business name
+            </Label>
+            <Input
+              id="businessName"
+              name="businessName"
+              value={businessName}
+              onChange={(e) => {
+                setBusinessName(e.target.value);
+                setNameInvalid(false);
+              }}
+              aria-invalid={nameInvalid || undefined}
+              aria-describedby={nameInvalid ? 'login-form-error' : undefined}
+              placeholder="Mama's Kitchen"
+              className="h-11 rounded-xl"
+            />
+          </div>
         }
-        tagline="Track stock in and out, and know your costs."
-        title={isSignin ? 'Welcome back' : 'Create your account'}
-        subtitle={
-          isSignin
-            ? 'Sign in to your vendor dashboard.'
-            : 'Create an account to start tracking stock.'
-        }
-      >
-        <SharedLoginForm
-          defaultMode={mode}
-          onModeChange={setMode}
-          onPasswordSignIn={signIn}
-          onPasswordSignUp={signUp}
-          onGoogleSignIn={google}
-          onForgotPassword={forgotPassword}
-          mapError={(raw) => raw}
-          mapErrorObject={(error, context) => authErrorMessage(error, context)}
-          initialError={searchParams.get('error') === 'link' ? LINK_ERROR : undefined}
-          emailPlaceholder="you@business.sg"
-          modeTogglePrompt={{ signin: 'New to StockKit?', signup: 'Already have an account?' }}
-          confirmEmailBody={(email) => (
-            <>
-              We sent a confirmation link to{' '}
-              <span className="text-foreground font-medium">{email}</span>. Click it to activate
-              your account, then sign in.
-            </>
-          )}
-          passwordLabelSlot={(m) => (m === 'signup' ? <PasswordRequirementsTip /> : null)}
-          signUpFields={
-            <div className="space-y-2">
-              <Label htmlFor="businessName" className={FORM_LABEL_CLASS}>
-                Business name
-              </Label>
-              <Input
-                id="businessName"
-                name="businessName"
-                value={businessName}
-                onChange={(e) => {
-                  setBusinessName(e.target.value);
-                  setNameInvalid(false);
-                }}
-                aria-invalid={nameInvalid || undefined}
-                aria-describedby={nameInvalid ? 'login-form-error' : undefined}
-                placeholder="Mama's Kitchen"
-                className="h-11 rounded-xl"
-              />
-            </div>
-          }
-        />
-      </AuthShell>
-    </main>
+      />
+    </AuthShell>
   );
 }

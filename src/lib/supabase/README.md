@@ -17,6 +17,7 @@ middleware helper that `src/proxy.ts` calls on every request.
   domain with merqo and LoopKit. Unset keeps host-only cookies. The
   service-role client never touches cookies.
 - `env.ts` — fail-fast validation of `NEXT_PUBLIC_SUPABASE_*` env vars.
+  `env.test.ts` checks that a missing value fails at import and is named.
 - `middleware.ts` — `updateSession()`: refreshes the Supabase session cookie
   and redirects unauthenticated requests. `isProtectedPath()` matches both
   `/dashboard` and `/admin` gate on a session, while every other path

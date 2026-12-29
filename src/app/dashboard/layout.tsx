@@ -1,4 +1,4 @@
-import { accountLabel } from '@merqo/ui';
+import { accountLabel, FestiveBackdrop, FestiveStrip } from '@merqo/ui';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
@@ -51,6 +51,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const rawAvatarUrl = user.user_metadata?.avatar_url;
   const avatarUrl = typeof rawAvatarUrl === 'string' ? rawAvatarUrl : null;
 
+  // One instant for every decoration, so the server HTML already holds them.
+  const now = new Date().toISOString();
+
   return (
     <div className="flex min-h-screen flex-col">
       {/* @merqo/ui's DashboardNav renders its own sticky <header> internally
@@ -58,9 +61,18 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           element here would give the nested header no room in its containing
           block to shift, breaking `position: sticky`). */}
       <div className="contents print:hidden">
-        <DashboardNav accountLabel={accountLabel(user, vendorName)} avatarUrl={avatarUrl} />
+        <DashboardNav
+          accountLabel={accountLabel(user, vendorName)}
+          avatarUrl={avatarUrl}
+          now={now}
+        />
       </div>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-7">{children}</main>
+      <FestiveStrip now={now} />
+      {/* A flex column so the festive pattern can fill the room under a short page. */}
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-7 print:block">
+        {children}
+        <FestiveBackdrop now={now} />
+      </main>
       <SiteFooter />
       <DashboardTour seen={!!vendor?.tour_seen_at} exampleIndicator={renderTourExample()} />
     </div>

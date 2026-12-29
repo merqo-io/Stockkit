@@ -64,3 +64,16 @@ describe('computeVendorActivity', () => {
     expect(activity.lastActivityAt).toBeNull();
   });
 });
+
+describe('automatic sales in vendor activity', () => {
+  it('are not reported as the vendor’s own activity', () => {
+    const activity = computeVendorActivity(
+      { id: 'v1', plan: 'pro', created_at: iso(200 * DAY) },
+      [{ id: 'p1', vendor_id: 'v1' }],
+      [{ vendor_id: 'v1', reason: 'sale', created_at: iso(DAY) }],
+      NOW
+    );
+    expect(activity.lastActivityAt).toBeNull();
+    expect(activity.metrics[1]).toEqual({ label: 'Stock movements (30d)', value: '0' });
+  });
+});

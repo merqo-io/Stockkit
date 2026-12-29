@@ -6,8 +6,9 @@ vi.mock('@/lib/supabase/server', () => ({
   createServiceClient: vi.fn(async () => ({ from: fromMock })),
 }));
 
+const { tiersMock } = vi.hoisted(() => ({ tiersMock: vi.fn() }));
 vi.mock('@/lib/vendor-entitlement', () => ({
-  readAllVendorTiers: vi.fn(async () => ({ tiers: new Map([['v1', 'pro']]), error: null })),
+  readAllVendorTiers: tiersMock,
 }));
 
 import { GET } from '@/app/api/merqo/metrics/route';
@@ -40,6 +41,7 @@ describe('GET /api/merqo/metrics (stockkit)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.MERQO_METRICS_SECRET = 'test-secret';
+    tiersMock.mockResolvedValue({ tiers: new Map([['v1', 'pro']]), error: null });
     mockTables({});
   });
 
@@ -110,5 +112,13 @@ describe('GET /api/merqo/metrics (stockkit)', () => {
     mockTables({ stock_movements: { data: null, error: { message: 'boom' } } });
     const res = await GET(req('Bearer test-secret'));
     expect(res.status).toBe(503);
+  });
+
+  it('503 when the plan read fails, rather than counting every vendor as free', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    tiersMock.mockResolvedValue({ tiers: new Map(), error: 'boom' });
+    const res = await GET(req('Bearer test-secret'));
+    expect(res.status).toBe(503);
+    log.mockRestore();
   });
 });

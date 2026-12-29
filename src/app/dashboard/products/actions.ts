@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
+import { scheduleStockAlerts } from '@/lib/alerts/schedule';
 import { recordAudit } from '@/lib/audit';
 import { STOCK_MOVEMENT_COLUMNS } from '@/lib/columns';
 import { ENTITLEMENTS, type Entitlement } from '@/lib/plan';
@@ -87,6 +88,7 @@ export async function saveProduct(input: ProductFormInput): Promise<SaveProductR
     unit_cost_cents: data.unit_cost_cents,
     low_stock_threshold: data.low_stock_threshold,
     is_active: data.is_active,
+    ...(data.alerts_muted === undefined ? {} : { alerts_muted: data.alerts_muted }),
   };
 
   const entitlement = await vendorEntitlement(supabase, vendorId);
@@ -114,6 +116,8 @@ export async function saveProduct(input: ProductFormInput): Promise<SaveProductR
       .select('id')
       .maybeSingle();
     if (error || !updated) return { success: false, error: 'Could not save product' };
+
+    scheduleStockAlerts(vendorId);
 
     revalidatePath('/dashboard', 'layout');
     return { success: true, productId: updated.id };
@@ -210,6 +214,7 @@ export async function recordStockMovement(
   }
   if (!product) return { success: false, error: 'Could not record stock movement' };
 
+  scheduleStockAlerts(user.id);
   revalidatePath('/dashboard', 'layout');
   return { success: true, product };
 }

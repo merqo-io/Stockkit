@@ -24,6 +24,7 @@ it('does not submit another product draft or restock cost after switching select
     on_hand: 10,
     low_stock_threshold: 2,
     is_active: true,
+    alerts_muted: false,
     created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
   };
@@ -39,14 +40,14 @@ it('does not submit another product draft or restock cost after switching select
   const firstRows = screen.getAllByRole('button', { name: /Rice/i });
   fireEvent.click(firstRows[firstRows.length - 1]);
   const user = userEvent.setup();
-  fireEvent.change(screen.getByLabelText('Unit cost this restock ($)'), {
+  fireEvent.change(screen.getByLabelText('Price paid per unit ($)'), {
     target: { value: '88' },
   });
   await user.click(screen.getByRole('tab', { name: 'Edit' }));
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Unsaved rice draft' } });
   const secondRows = screen.getAllByRole('button', { name: /Beans/i });
   fireEvent.click(secondRows[secondRows.length - 1]);
-  expect(screen.getByLabelText('Unit cost this restock ($)')).toHaveValue('9.00');
+  expect(screen.getByLabelText('Price paid per unit ($)')).toHaveValue('9.00');
   await user.click(screen.getByRole('tab', { name: 'Edit' }));
   expect(screen.getByLabelText('Name')).toHaveValue('Beans');
   expect(screen.getByLabelText('Unit cost ($)')).toHaveValue('9.00');

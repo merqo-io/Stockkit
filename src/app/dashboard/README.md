@@ -16,7 +16,7 @@ source of truth `profile/page.tsx` reads, not the local `vendors.name`
 column) + avatar URL (read defensively off `user.user_metadata`) and
 renders `dashboard-nav.tsx`, a thin adapter over `@merqo/ui`'s composed
 `DashboardNav`+`AccountMenu`: burger far-left below `sm` opening the same
-Overview/Products links shown inline at `sm`+, avatar/account dropdown
+Overview/Products/Reports/QKit links shown inline at `sm`+, avatar/account dropdown
 far-right at every width, per
 `docs/business/2026-07-21-dashboard-nav-standard.md` — the account
 dropdown's avatar renders the vendor's uploaded profile icon when set,
@@ -55,6 +55,8 @@ Individual pages under it only ever add their own vertical padding
 anymore. This replaces the old `.max-w-site` utility (`max-w-[1184px]`,
 a StockKit-only third width value vs. the other kits), which has been
 removed from `src/app/globals.css` now that nothing references it.
+
+`qkit/` (own README) links the vendor's QKit menu to products.
 
 `profile-form.tsx`'s stall-name and avatar saves call `router.refresh()`
 on success — both are displayed by `dashboard-nav.tsx`, which is rendered
@@ -127,14 +129,25 @@ log-not-throw on failure. `dashboard-nav.dom.test.tsx`'s account-menu-order
 test now expects a "Theme · System" entry, matching `@merqo/ui` v0.19.0's
 collapsed theme submenu.
 
+`layout.test.tsx` also covers the signed-out redirect and ignores an avatar URL
+that is not a string.
+
 ## Boundary and coverage
 
 Dashboard tests assert session and preference ownership in addition to navigation rendering. The tour stamp is cosmetic and best-effort: read or write failures must not block dashboard navigation. Product writes remain session-scoped server actions and constrained database functions.
 
 The layout renders `DashboardTour` with `renderTourExample()` markup (trusted constant example markup using the stock indicator tokens) as `exampleIndicator`. The client tour retains lazy step construction and seen-state persistence.
 
-The layout owns the page's vertical padding (`px-5 py-7`); pages add none of their own. Page titles come from the root `%s | StockKit` template. The nav shows only two links and no vendor subtitle.
+The layout owns the page's vertical padding (`px-5 py-7`); pages add none of their own. Page titles come from the root `%s | StockKit` template. The nav shows Overview, Products and Reports, and no vendor subtitle.
 
 `dashboard-nav.tsx` takes a required `accountLabel` (shown as the account menu trigger label), `signOutAction` (server action, redirects to `/login`), `getHelp` and `onFeedbackSubmit` from `@/components/account-menu-wiring`, shared with the landing account menu.
 
 The dashboard account menu passes `textSizeKey="stockkit:scale:dashboard"`, which adds the shared "Text size · 100%" submenu under a "Preferences" label (preset radio list, 75-200%) and applies the saved root font scale. The landing menu does not get it.
+
+## Festive decorations
+
+During a festival run (Singapore dates, picked by `@merqo/ui`) `layout.tsx` shows `FestiveStrip` under the nav and `FestiveBackdrop` below the page content, and `dashboard-nav.tsx` hangs `FestiveMotif` beside the wordmark and turns on the account menu's `festiveSwitch`. The layout passes one `now` to all of them so they are in the server HTML. Outside a run they render nothing. Admin and customer-facing pages do not use this layout, so they stay plain.
+
+`main` is a flex column so the backdrop can take the room left over, and goes back to a block in print. A page that returns a root centred with `mx-auto` also needs `w-full` (`PageContainer` has it).
+
+`layout.dom.test.tsx` renders the layout to cover the decorations; it and `dashboard-nav.dom.test.tsx` pin the clock in season and out.

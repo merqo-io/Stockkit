@@ -1,3 +1,4 @@
+import { isVendorMovement } from '@/lib/stock';
 import type { StockMovementReason, VendorPlan } from '@/lib/types';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -47,7 +48,8 @@ export type StockkitMetricsInput = {
  * — see each field's own comment below.
  */
 export function computeStockkitMetrics(input: StockkitMetricsInput): StockkitMetrics {
-  const { nowMs, vendors, products, movements } = input;
+  const { nowMs, vendors, products } = input;
+  const movements = input.movements.filter(isVendorMovement);
   const cutoff7d = nowMs - 7 * MS_PER_DAY;
   const cutoff14d = nowMs - 14 * MS_PER_DAY;
   const cutoff30d = nowMs - 30 * MS_PER_DAY;
@@ -59,8 +61,9 @@ export function computeStockkitMetrics(input: StockkitMetricsInput): StockkitMet
 
   const restocks = movements.filter((m) => m.reason === 'restock');
   // "Revenue" has no literal equivalent here — the closest revenue-like flow
-  // is money a vendor actually spent restocking, i.e. the unit_cost_cents
-  // recorded against each 'restock' movement.
+  // is money a vendor spent restocking: the unit_cost_cents recorded against
+  // each 'restock' movement, which is the price paid, or the product's cost at
+  // that moment when no price was given.
   const revenue_cents_30d = restocks
     .filter((m) => inWindow(m.created_at, cutoff30d))
     .reduce((s, m) => s + (m.unit_cost_cents ?? 0), 0);

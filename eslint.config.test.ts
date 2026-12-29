@@ -22,3 +22,15 @@ describe('eslint config', () => {
     expect(Array.isArray(setting) ? setting[0] : setting).toBe(ERROR);
   });
 });
+
+describe('admin access rule', () => {
+  it('rejects an admin page that reads before the access check', async () => {
+    const [result] = await new ESLint().lintText(
+      'export default async function Page() {\n  await load();\n  await requireAdmin();\n  return null;\n}\n',
+      { filePath: 'src/app/admin/probe/page.tsx' }
+    );
+    expect(result.messages).toContainEqual(
+      expect.objectContaining({ ruleId: 'merqo-admin/access-check', severity: ERROR })
+    );
+  }, 60_000);
+});

@@ -6,6 +6,7 @@ import {
   FormError,
   InfoTooltip,
   MoneyInput,
+  ToggleRow,
   undoToast,
 } from '@merqo/ui';
 import { Archive, ArchiveRestore, Check, ChevronsUpDown } from 'lucide-react';
@@ -141,6 +142,7 @@ function savedProduct(existing: Product | undefined, input: ProductFormInput, id
     on_hand: existing ? existing.on_hand : input.on_hand,
     low_stock_threshold: input.low_stock_threshold,
     is_active: input.is_active,
+    alerts_muted: input.alerts_muted ?? existing?.alerts_muted ?? false,
     created_at: existing?.created_at ?? now,
     updated_at: now,
   };
@@ -162,6 +164,7 @@ function initialDraft(product: Product | undefined) {
     unitCostCents: product?.unit_cost_cents ?? 0,
     onHand: String(product?.on_hand ?? 0),
     lowStockThreshold: String(product?.low_stock_threshold ?? 0),
+    alertsMuted: product?.alerts_muted ?? false,
   };
 }
 
@@ -176,6 +179,7 @@ export function ProductForm({ product, onSaved, onArchiveRolledBack, onCancel }:
   const [unitCostCents, setUnitCostCents] = useState<number | undefined>(initial.unitCostCents);
   const [onHand, setOnHand] = useState(initial.onHand);
   const [lowStockThreshold, setLowStockThreshold] = useState(initial.lowStockThreshold);
+  const [alertsMuted, setAlertsMuted] = useState(initial.alertsMuted);
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const { pending: saving, run: runSave } = useAsyncAction();
 
@@ -195,6 +199,7 @@ export function ProductForm({ product, onSaved, onArchiveRolledBack, onCancel }:
       on_hand: Number(onHand),
       low_stock_threshold: Number(lowStockThreshold),
       is_active: isActive,
+      alerts_muted: alertsMuted,
     };
     const parsed = productFormSchema.safeParse(candidate);
     if (!parsed.success) {
@@ -354,6 +359,15 @@ export function ProductForm({ product, onSaved, onArchiveRolledBack, onCancel }:
           <FormError id="product-threshold-error" message={errors.low_stock_threshold} />
         </div>
       </div>
+
+      <ToggleRow
+        id="product-alerts-muted"
+        label="Mute low-stock alerts"
+        description="No Telegram alert for this product. It still shows as low on your dashboard."
+        checked={alertsMuted}
+        onCheckedChange={setAlertsMuted}
+        disabled={saving}
+      />
 
       <div className="flex items-center gap-3">
         <AsyncSubmitButton pending={saving} pendingChildren="Saving…" className="flex-1">

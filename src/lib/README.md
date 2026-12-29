@@ -6,6 +6,9 @@ and server actions. Read-only money display comes from `@merqo/ui`'s
 `@merqo/ui`'s `MoneyInput`, which owns the dollars-to-cents parsing, so
 this file keeps no input-side money helpers. `unit_cost_cents` fields are
 capped at `MAX_MONEY_CENTS` ($10k), matching QKit's fat-finger guard rail;
+`stock-cost.ts`, `averageCostCents`: the restock form's preview of the
+weighted-average cost, matching `record_stock_movement` (`0030`) with integer
+arithmetic;
 `types.ts` — hand-maintained DB types mirroring
 `supabase/migrations/` (now including `vendors.tour_seen_at` added by
 `0008_vendor_tour_seen.sql` for the dashboard onboarding tour, the `vendor_entitlements`
@@ -30,20 +33,17 @@ mutating action worth reconstructing or disputing later: the admin actions
 the product identity and stock ledger; migration 0018 prevents parent deletion
 from cascading through existing movement rows. Client initialization and insert
 rejections are logged and contained along with returned database errors; `admin-data.ts` —
-`platformTotals()`/`recentActivity(limit)`/`listVendors()`/`auditLog(limit)`:
-cross-vendor reads for the admin console via the service-role client
-(RLS-exempt on purpose), aggregated in TS over flat
-`vendors`/`products`/`stock_movements`/`admin_audit` reads, with plans from the
-`vendor_entitlements` cache; `auditLog(limit)` reads `admin_audit` most-recent-first, resolving
-each row's `admin_id` to a vendor name the same way `recentActivity`
-resolves `vendor_id` (batched `vendors` lookup, falling back to the raw id
-when the actor isn't a vendor — e.g. an admin with no vendor row of their
-own) and flattening the `detail` jsonb column into a readable
-`"key: value"` line for `src/app/admin/activity/page.tsx`'s
-`@merqo/ui` `AuditLogTable`; `listVendors()` also rolls every vendor's
-products/movements through `vendor-health.ts`'s `buildVendorHealth()` to
-attach a triage `status`, then sorts most-urgent first via `statusRank()`
-(ties keep the newest signup on top);
+`platformTotals()`/`recentActivity(limit)`/`vendorOverview()`/`listVendors(state)`/`loadVendor(id)`/`listAudit(state)`:
+reads for the admin console via the service-role client. `listVendors` and
+`vendorOverview` share one roll-up of products and movements through
+`vendor-health.ts`, with the reasons for each status; `listVendors` then
+searches, filters and pages in memory. `loadVendor` reads one vendor's rows. `listAudit` pages
+`admin_audit` in the database, for every vendor or one, and resolves actors and vendors;
+`admin-vendor-rows.ts`: that shared roll-up (`vendorRows`) and the plain-words
+reasons (`attentionFor`), also used by the vendor page;
+`admin-manifest.ts`: the staff portal manifest and the names of audit actions no
+capability covers; `load-failed.ts`: the admin pages' catch, which lets
+`notFound` and redirects through;
 `vendor-health.ts` — per-vendor triage status
 (`attention`/`stuck`/`quiet`/`new`/`healthy`, `VendorStatus`), StockKit's
 adaptation of QKit's `admin-vendor-health.ts` pattern to inventory-management
@@ -94,7 +94,8 @@ vendor past the first page; also ported verbatim from PayKit;
 `GET /api/merqo/metrics`, mapping StockKit's inventory domain (vendors/
 products/stock_movements) onto merqo's fixed `metricsPayloadSchema` — see
 its own header comment for the field-by-field mapping (`revenue_cents_*` is
-money spent on `restock` movements, `gmv_cents_30d` is a live
+money spent on `restock` movements, using the product's cost at that moment
+when no price was given; `gmv_cents_30d` is a live
 on-hand-inventory-value snapshot, `pending_upgrade_requests` is always `0`);
 `merqo-vendor-status.ts` — `resolveVendorStatus`: the two-step
 email-to-`{active, plan}` resolver behind `GET /api/merqo/vendor-status`,
@@ -102,7 +103,10 @@ mirroring QKit and PayKit's own resolver exactly; `merqo-vendor-activity.ts` —
 `computeVendorActivity`: pure aggregation behind
 `GET /api/merqo/vendor-activity`, reusing `vendor-health.ts`'s
 `buildVendorHealth` for the per-vendor triage `status` instead of
-duplicating its logic (an empty 30-day waste ratio reads "None", not a dash); `supabase/` — browser/server/service
+duplicating its logic (an empty 30-day waste ratio reads "None", not a dash);
+`merqo-vendor-metrics.ts`: the figures behind `GET /api/merqo/vendor-metrics`,
+the Singapore 7-day window and the rule that hides the movement count on a plan
+with capped history; `supabase/` — browser/server/service
 clients, plus `middleware.ts`'s `updateSession`: session refresh/redirect
 for both `/dashboard` and `/admin` (see `middleware.test.ts`) — everything
 else (landing page, login) is public and skips the auth round-trip.
@@ -139,9 +143,10 @@ the legal-acceptance gate. StockKit owns no acceptance record — merqo does —
 so currency is a bearer-authed `GET /api/merqo/legal-status` call (checked
 against `@merqo/ui`'s `LEGAL_VERSIONS` via `isLegalCurrent`), cached in the
 new `legal_check_state` table (migration `0016`) for a 5-minute TTL,
-mirroring merqo's own `vendor_sync_state` throttle. Fails closed: a missing
-`MERQO_CUSTOMER_SECRET`, an unreachable merqo, or a non-2xx response all
-resolve to "not current". `requireCurrentLegalAcceptance` is the
+mirroring merqo's own `vendor_sync_state` throttle. When merqo is unreachable
+or answers non-2xx, a cached acceptance under 24 hours old keeps the vendor in.
+Otherwise it fails closed: with no such row, or no `MERQO_CUSTOMER_SECRET`,
+the answer is "not current". `requireCurrentLegalAcceptance` is the
 `redirect('/legal/accept')` companion, called from
 `src/app/dashboard/layout.tsx` right after its own `/login` check — StockKit
 has no shared `requireVendor`-style gate helper (unlike QKit, LoopKit, PayKit),
@@ -162,6 +167,13 @@ vendor whose stall name only lives in the shared table (set from another
 merqo kit, or via Google OAuth sign-in, which never creates a local
 `vendors` row) doesn't see a stale/fallback name in the nav.
 
+`pnpm test:mutation` runs Stryker over `src/lib` (`stryker.conf.json`). It is
+advisory: no score fails it. Scope a run with `--mutate "src/lib/stock.ts"`.
+Only the tests beside `src/lib` run (`vitest.stryker.config.ts`), and
+module-level (static) mutants are skipped.
+`legal-gate.test.ts` covers the cached and fetched answers and the redirect
+to `/legal/accept`.
+
 ## Replaced-avatar cleanup
 
 `image-upload-adapter.ts` also exports `removeReplacedAvatar(url)`, a best-effort delete of an avatar image that is no longer referenced. `ImageUploader` writes every upload under a fresh random name, so without it each avatar change left the previous image in storage forever. It checks every public avatar bucket (`booth-images`, `vendor-images`, `vendor-avatars`), because all five merqo apps share one signed-in user and so one `avatar_url`, which may have been set from any of them. It uses `@merqo/ui`'s `storagePathFromPublicUrl`, so an OAuth provider picture (a Google profile photo) is never treated as ours to delete, and it never throws. Each bucket's owner-folder DELETE policy still bounds what a vendor can remove.
@@ -181,7 +193,9 @@ retain failure reporting; cleanup failure cannot reverse completed work.
 
 `nonce-prefixes.ts` lists the routes that get a CSP nonce (the shared `createProxy` in `proxy.ts` builds the policy); `columns.ts` lists the columns each table read selects; `admin.ts` also requires `aal2` in `requireAdmin()`.
 
-`rate-limit.ts` — `clientIp` (trusted headers only, never the first `x-forwarded-for` hop), `checkLimits` (calls `stockkit.check_rate_limit`, migration 0024; returns allowed, limited or error so callers pick fail-open or fail-closed) and `userAndIpSpecs`. `merqo-auth.ts` also exports `guardMerqoRoute` (rate limit then bearer, with 401 logging).
+`rate-limit.ts` (limits include the Telegram test message and connect link) — `clientIp` (trusted headers only, never the first `x-forwarded-for` hop), `checkLimits` (calls `stockkit.check_rate_limit`, migration 0024; returns allowed, limited or error so callers pick fail-open or fail-closed) and `userAndIpSpecs`. `merqo-auth.ts` also exports `guardMerqoRoute` (rate limit then bearer, with 401 logging).
+
+`alerts/` — sends low-stock Telegram alerts through merqo (own README).
 
 `ensure-vendor-row.ts` — `ensureVendorRow(supabase, knownUser?)`: upserts the
 local `vendors` row (`ignoreDuplicates`) for the signed-in user; shared by
@@ -195,3 +209,7 @@ Auth error copy and the password policy hint come from `@merqo/ui` (`authErrorMe
 `schemas.ts` is UTF-8 and its user-facing messages must keep real characters (em dash, ellipsis); `schemas.test.ts` fails on double-encoded text.
 
 The unused `loginSchema` and `LoginInput` are removed; Supabase enforces the sign-in password rules.
+
+`reports/` — periods, figures and the stock list CSV behind `/dashboard/reports` (own README). `qkit-booths.ts` — the vendor's own `qkit.booths` and their menu items, with a failed read told apart from no booths. `plan.ts` entitlements carry `reportDays`, and `types.ts` mirrors the `0032` functions.
+
+`qkit-sales/` calls the `0033` functions that apply completed QKit orders (own README). `stock.ts` `isVendorMovement` keeps those automatic sales out of health, metrics and activity figures.

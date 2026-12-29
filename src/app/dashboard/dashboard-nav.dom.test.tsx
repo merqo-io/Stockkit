@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ActionResult } from '@merqo/ui/kit-api';
 import { DashboardNav } from './dashboard-nav';
@@ -43,6 +43,20 @@ vi.mock('next/navigation', () => ({
   usePathname: () => pathnameMock(),
 }));
 
+// Decorations follow the calendar, so the clock is pinned: ORDINARY_DAY by
+// default, CHRISTMAS_DAY where a run is wanted.
+const ORDINARY_DAY = new Date('2027-04-15T04:00:00Z');
+const CHRISTMAS_DAY = new Date('2026-12-10T04:00:00Z');
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(ORDINARY_DAY);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 afterEach(() => {
   signOutMock.mockReset();
   signOutMock.mockResolvedValue(undefined);
@@ -81,6 +95,11 @@ describe('DashboardNav', () => {
       'href',
       '/dashboard/products'
     );
+    expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute(
+      'href',
+      '/dashboard/reports'
+    );
+    expect(screen.getByRole('link', { name: 'QKit' })).toHaveAttribute('href', '/dashboard/qkit');
   });
 
   it('highlights Products as active when on a products route', () => {
@@ -240,5 +259,33 @@ describe('DashboardNav', () => {
     await user.click(screen.getByRole('button', { name: /mobile navigation menu/i }));
     const links = screen.getAllByRole('link', { name: 'Products' });
     expect(links).toHaveLength(2);
+  });
+});
+
+describe('DashboardNav festive switch', () => {
+  beforeEach(() => {
+    vi.setSystemTime(CHRISTMAS_DAY);
+  });
+
+  const openMenu = async () => {
+    const user = userEvent.setup();
+    render(<DashboardNav accountLabel="Ah Huat" />);
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByRole('button', { name: /account menu/i }),
+    });
+  };
+  const row = () => screen.queryByRole('menuitem', { name: /Festive decorations/ });
+
+  it('offers the decorations choice in the account menu during a run', async () => {
+    await openMenu();
+    expect(row()).toHaveTextContent('Subtle');
+  });
+
+  it('offers no choice outside a run', async () => {
+    vi.setSystemTime(ORDINARY_DAY);
+    await openMenu();
+    expect(screen.getByRole('menuitem', { name: /Theme/ })).toBeInTheDocument();
+    expect(row()).toBeNull();
   });
 });

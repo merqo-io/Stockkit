@@ -31,10 +31,12 @@ Every `.dom.test.tsx` file here relies on `test/setup.ts`'s global RTL
 
 `BackToTop` comes from `@merqo/ui` and is rendered beside `SiteFooter` in the public layout.
 
-`landing-copy.dom.test.tsx` renders the real `Nav`, `Hero`, `HowItWorks`, `Faq` and `Closing` together and guards the public copy: no `$` outside the phone mock-ups, no em dash or banned words, the "In build" badge, the exact pilot pricing line, and every signup CTA pointing at `WAITLIST_URL`. Signed-out CTAs read "Join the waitlist"; `/login` and `/dashboard` stay reachable by direct URL and the nav "Sign in" link. `Hero` shows an "In build" badge with "Built, not yet tried with vendors."; the low-stock step says the overview lists what is running low and that it sends no alerts.
+`landing-copy.dom.test.tsx` renders the real `Nav`, `Hero`, `HowItWorks`, `Faq` and `Closing` together and guards the public copy: no `$` outside the phone mock-ups, no em dash or banned words, the "In build" badge, the exact pilot pricing line, and every signup CTA pointing at `WAITLIST_URL`. Signed-out CTAs read "Join the waitlist"; `/login` and `/dashboard` stay reachable by direct URL and the nav "Sign in" link. `Hero` shows an "In build" badge with "Built, not yet tried with vendors."; the low-stock step says the overview lists what is running low and that Telegram alerts can be turned on.
 
 UI primitives (badge, card, dialog, input, label, select, switch, textarea) and `cn` used here come from `@merqo/ui/primitives`, not local copies.
 
 `Nav` also takes `user` (a `NavUser` from `toNavUser`, built by `(public)/layout.tsx`; `null` signed out). Signed in, `end` shows `@merqo/ui`'s `LandingAccountNav` (Dashboard link plus the account menu, wired to StockKit's sign-out, feedback and `submitLandingSupportAction` server actions); signed out it is unchanged. A missing name falls back to "Account".
 
 Buttons here come from `@merqo/ui/primitives` (the shared `Button`), not a local copy.
+
+The `Faq` sales answer says only opted-in QKit orders are counted automatically.

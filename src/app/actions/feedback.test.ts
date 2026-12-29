@@ -75,4 +75,16 @@ describe('submitFeedbackAction', () => {
       error: 'Could not send feedback',
     });
   });
+
+  it('keeps a transport failure out of the message shown to the vendor', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rpcMock.mockRejectedValue(new Error('fetch failed'));
+    const { submitFeedbackAction } = await import('./feedback');
+    expect(await submitFeedbackAction({ nps: 5 })).toEqual({
+      success: false,
+      error: 'Could not send feedback',
+    });
+    expect(log).toHaveBeenCalledWith('submitFeedbackAction failed', 'fetch failed');
+    log.mockRestore();
+  });
 });

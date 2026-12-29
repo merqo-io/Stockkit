@@ -1,6 +1,6 @@
 import { LEGAL_VERSIONS } from '@merqo/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkLegalAcceptance } from './legal-gate';
+import { checkLegalAcceptance, requireCurrentLegalAcceptance } from './legal-gate';
 
 vi.mock('@/lib/supabase/server', () => ({ createServiceClient: vi.fn() }));
 
@@ -130,6 +130,21 @@ describe('checkLegalAcceptance', () => {
     expect(await checkLegalAcceptance('vendor@example.com')).toBe(false);
   });
 
+  it.each([
+    ['under', 23, true],
+    ['over', 25, false],
+  ])(
+    'with no answer from merqo, a cached acceptance %s 24 hours old (%i h) gives %s',
+    async (_age, hours, expected) => {
+      const checkedAt = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+      const { client } = clientWith({ cached: { checked_at: checkedAt, is_current: true } });
+      vi.mocked(createServiceClient).mockResolvedValue(client as never);
+      global.fetch = vi.fn().mockRejectedValue(new Error('network')) as never;
+
+      expect(await checkLegalAcceptance('vendor@example.com')).toBe(expected);
+    }
+  );
+
   it('fails closed (returns false) when MERQO_CUSTOMER_SECRET is unset', async () => {
     delete process.env.MERQO_CUSTOMER_SECRET;
     const { client } = clientWith({ cached: null });
@@ -167,3 +182,29 @@ it.each(['returned', 'rejected'])(
     await expect(checkLegalAcceptance('vendor@example.com')).resolves.toBe(true);
   }
 );
+
+describe('requireCurrentLegalAcceptance', () => {
+  function cached(isCurrent: boolean) {
+    const { client } = clientWith({
+      cached: { checked_at: new Date().toISOString(), is_current: isCurrent },
+    });
+    vi.mocked(createServiceClient).mockResolvedValue(client as never);
+  }
+
+  it('redirects a stale acceptance to the interstitial', async () => {
+    cached(false);
+    await expect(requireCurrentLegalAcceptance('vendor@example.com')).rejects.toMatchObject({
+      digest: expect.stringContaining('/legal/accept'),
+    });
+  });
+
+  it('lets a current acceptance through', async () => {
+    cached(true);
+    await expect(requireCurrentLegalAcceptance('vendor@example.com')).resolves.toBeUndefined();
+  });
+
+  it.each([undefined, null, ''])('leaves the no-session case (%j) to the caller', async (email) => {
+    await expect(requireCurrentLegalAcceptance(email)).resolves.toBeUndefined();
+    expect(createServiceClient).not.toHaveBeenCalled();
+  });
+});

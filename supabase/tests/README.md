@@ -83,11 +83,15 @@ what the app _asks_ the database for, never what the database _permits_.
   Keep `select plan(N)` in step with the number of assertions; pgTAP fails
   the run on a count mismatch.
 
+- `cost-history.test.sql` checks the `0030` cost history: the baseline backfill (run from the statement the CLI recorded for the migration), `created`/`edit`/`restock` rows, the weighted-average table shared with `src/lib/stock-cost.test.ts`, a cost on every new movement, legacy NULL costs left alone, vendor isolation and append-only access.
+- `low-stock-alerts.test.sql` checks the `0031` alerts: each level transition, nothing on insert or while off, skips on recovery, archive, mute and switch-off, the first summary and what it leaves out, claim exclusivity and reclaim, retries and their reset, the cooldown, RLS and grants.
+- `stock-value-report.test.sql` checks the `0032` report: replay through restock, waste, cost edits, an archived product and missing opening movements, Singapore day edges, estimated points, the range cap, Free and lapsed limits, vendor isolation and anon refusal.
 - `ledger-retention.test.sql` checks restricted ancestor deletion, transactional opening balances and duplicate prevention.
 - `stock-write-boundary.test.sql` checks metadata-only vendor grants, validated stock RPC writes and rollback on ledger failure.
 - `core-table-grants.test.sql` checks the net table and column grants on `vendors`, `products` and `stock_movements` for `service_role` and `authenticated`, and that the service role can read all three.
 - `profile-sync-scope.test.sql` checks scoped entitlement/admin helpers and name-only shared profile synchronization. Two shared-schema cases skip when merqo is absent from a standalone local database.
 - `db-hygiene.test.sql` checks the `0023` foreign key indexes and that every StockKit table has RLS on.
+- `rls-gaps.test.sql` checks the access the other suites leave out: admin table reads and writes, cross-vendor entitlement, vendor-row and product-delete attempts, the write-only feedback table, private cap helpers and the `vendor-avatars` storage policies.
 
 ## Connectivity
 
@@ -112,3 +116,8 @@ cross-owner/anonymous RPC denial, validation and rollback on ledger failure.
 These SQL regressions have not been executed in this audit environment.
 
 rate-limits.test.sql covers the 0024 limiter: RLS on with no policies, execute granted to service_role only, window counting and parameter validation. Not executed in this environment.
+
+`qkit-sales-deduction.test.sql` checks the `0033` sales deduction against a
+stubbed `merqo.kit_events`: repeats, ordering, undo and redo, shortfalls, test
+and itemless orders, bad payloads, transient errors, late-visible events, links,
+the switch, RLS, grants, the schedule and report totals.

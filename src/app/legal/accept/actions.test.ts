@@ -190,4 +190,27 @@ describe('acceptLegalTerms', () => {
 
     expect(redirectMock).toHaveBeenCalledWith('/dashboard/plan');
   });
+
+  it('records "unknown" when the request carries no address or user agent', async () => {
+    getUserMock.mockResolvedValue({ data: { user: { id: 'u1', email: 'v@business.sg' } } });
+    headersMock.mockResolvedValue(new Headers());
+    const fetchSpy = okFetch();
+    global.fetch = fetchSpy as never;
+
+    await acceptLegalTerms(formData());
+
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toMatchObject({
+      ip: 'unknown',
+      user_agent: 'unknown',
+    });
+  });
+
+  it('does not record acceptance when merqo cannot be reached', async () => {
+    getUserMock.mockResolvedValue({ data: { user: { id: 'u1', email: 'v@business.sg' } } });
+    global.fetch = vi.fn().mockRejectedValue(new Error('offline')) as never;
+
+    await expect(acceptLegalTerms(formData())).rejects.toThrow('legal-accept (terms) failed');
+    expect(upsertMock).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
 });

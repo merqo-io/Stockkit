@@ -1,9 +1,8 @@
 # Future: Vendor Telegram Alerts — Design Notes
 
 **Date:** 2026-08-17
-**Status:** Draft — deferred, no go-ahead. Not a scoped spec, a placeholder
-capturing the idea and what's already reusable, so a future discussion
-doesn't start from zero.
+**Status:** Superseded by `2026-12-24-low-stock-alerts-design.md`. Kept as the
+record of the earlier idea.
 
 ## Why stockkit doesn't have this yet
 

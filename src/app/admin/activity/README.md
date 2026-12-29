@@ -2,25 +2,17 @@
 
 ## Purpose
 
-Admin audit-trail viewer — the most recent `admin_audit` rows across every
-vendor, rendered with `@merqo/ui`'s shared `AuditLogTable`.
+The staff view of `admin_audit`: admin, vendor and merqo actions.
 
 ## Contents
 
-- `page.tsx` — `AdminActivityPage`: a Server Component that `requireAdmin()`-gates,
-  fetches `auditLog(100)` from `@/lib/admin-data`, and passes the mapped
-  `AuditLogEntry[]` to `AdminActivityLog`.
-- `activity-log.tsx` — `AdminActivityLog` (`'use client'`): renders `entries`
-  through `@merqo/ui`'s `AuditLogTable`, supplying the `formatAction`
-  callback (a function prop can't cross the RSC boundary from `page.tsx`).
-  Owns the `ACTION_LABEL` map covering the action strings this repo actually
-  writes today (`archive_product`), plus `delete_product` rows and the
-  retired `set_vendor_plan` and `set_pricing` actions, kept only so
-  historical rows still render, and
-  falls back to the raw action string for anything not yet in the map.
+- `page.tsx`: `AdminActivityPage` with action, vendor and Singapore-day filters and server-side paging, all in the URL. Actions no capability covers are named in `LEGACY_ACTIONS` (`src/lib/admin-manifest.ts`).
+- `loading.tsx`: the shared activity skeleton.
+
+`listAudit` (`src/lib/admin-data.ts`) names the actor (System for merqo, a staff email, or the vendor) and puts only a vendor's name in the Vendor column, linked to that vendor's page.
+
+`?vendor=<id>` is set by the link on a vendor's page and shows the same history as that page: the vendor's own product actions and actions aimed at them. The value must be an existing vendor's UUID; anything else shows no rows.
 
 ## Parent
 
 [admin](../README.md)
-
-The page header now uses the `@merqo/ui` `PageHeader` (eyebrow, display-font title, muted line) with the same page padding as the other admin screens.

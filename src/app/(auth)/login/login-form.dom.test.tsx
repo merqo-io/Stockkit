@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { routerPush, routerRefresh, searchParamsValue, completeSignupMock, authMock } = vi.hoisted(
   () => ({
@@ -38,6 +39,20 @@ vi.mock('sonner', () => ({
 import { toast } from 'sonner';
 
 import { LoginForm } from './login-form';
+
+// Decorations follow the calendar, so the clock is pinned: ORDINARY_DAY by
+// default, CHRISTMAS_DAY where a run is wanted.
+const ORDINARY_DAY = new Date('2027-04-15T04:00:00Z');
+const CHRISTMAS_DAY = new Date('2026-12-10T04:00:00Z');
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(ORDINARY_DAY);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('LoginForm', () => {
   beforeEach(() => {
@@ -341,5 +356,68 @@ describe('LoginForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Back to sign in' }));
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy();
+  });
+});
+
+describe('LoginForm festive decorations', () => {
+  beforeEach(() => {
+    searchParamsValue.current = '';
+    vi.setSystemTime(CHRISTMAS_DAY);
+    // jsdom has no matchMedia, which the festive components read.
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('decorates the page, the card corner and the wordmark during a run', () => {
+    const { container } = render(<LoginForm />);
+
+    expect(container.querySelector('[data-festive="login"]')).toBeInTheDocument();
+    const motif = container.querySelector('.festive-beside')!;
+    expect(motif).not.toBeNull();
+    expect(motif.closest('a')).toBeNull();
+    expect(
+      container.querySelector('h1')!.previousElementSibling!.querySelector('svg')
+    ).not.toBeNull();
+  });
+
+  it('renders nothing festive outside a run', () => {
+    vi.setSystemTime(ORDINARY_DAY);
+    const { container } = render(<LoginForm />);
+
+    expect(container.querySelector('[data-festive], .festive-beside')).toBeNull();
+  });
+
+  it('has a single main, so the pattern can fill the whole page', () => {
+    const { container } = render(<LoginForm />);
+
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+    expect(container.firstElementChild!.tagName).toBe('MAIN');
+  });
+
+  // The width class targets AuthShell's own markup, so a change there must show up here.
+  it('narrows the card column, the last child of main, to its form', () => {
+    const { container } = render(<LoginForm />);
+
+    expect(container.querySelector('main')).toHaveClass('[&>div:last-child]:w-fit');
+    expect(container.querySelector('main > div:last-child')).toContainElement(
+      container.querySelector('h1')
+    );
+  });
+
+  it('keeps the server HTML plain during a run, so the route stays static', () => {
+    const html = renderToString(<LoginForm />);
+
+    expect(html).toContain('Welcome back');
+    expect(html).not.toContain('data-festive');
+    expect(html).not.toContain('festive-beside');
+    // The corner ornament carries neither marker, so compare with a plain day.
+    vi.setSystemTime(ORDINARY_DAY);
+    expect(html).toBe(renderToString(<LoginForm />));
   });
 });

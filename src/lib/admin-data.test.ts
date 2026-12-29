@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Static, so loading the @merqo/ui barrel counts as collection rather than
+// against the first test's timeout.
+import { listVendors, platformTotals, recentActivity, vendorOverview } from './admin-data';
+
 const { createServiceClientMock } = vi.hoisted(() => ({
   createServiceClientMock: vi.fn(),
 }));
@@ -29,6 +33,7 @@ function chain(result: ChainResult) {
     }),
     limit: vi.fn(() => obj),
     in: vi.fn(() => obj),
+    gte: vi.fn(() => obj),
     eq: vi.fn(() => obj),
     maybeSingle: vi.fn(() => Promise.resolve(result)),
     then: (resolve: (value: ChainResult) => void, reject: (reason: unknown) => void) =>
@@ -70,7 +75,6 @@ describe('platformTotals', () => {
       }),
     });
 
-    const { platformTotals } = await import('./admin-data');
     const totals = await platformTotals();
 
     expect(totals).toEqual({
@@ -80,7 +84,27 @@ describe('platformTotals', () => {
       products: 3,
       activeProducts: 2,
       stockMovements: 42,
+      movements7d: 42,
     });
+  });
+
+  it('counts only the movements vendors recorded themselves', async () => {
+    const from = fromByTable({ stock_movements: { count: 0, error: null } });
+    createServiceClientMock.mockResolvedValue({ from });
+
+    await platformTotals();
+
+    // Both counts, all time and last 7 days, carry the filter.
+    const reads = from.mock.results.filter((_, i) => from.mock.calls[i][0] === 'stock_movements');
+    expect(reads).toHaveLength(2);
+    for (const read of reads) {
+      expect(read.value.in).toHaveBeenCalledWith('reason', [
+        'restock',
+        'waste',
+        'adjustment',
+        'initial',
+      ]);
+    }
   });
 
   it('throws a labeled error when the vendors read fails', async () => {
@@ -92,7 +116,6 @@ describe('platformTotals', () => {
       }),
     });
 
-    const { platformTotals } = await import('./admin-data');
     await expect(platformTotals()).rejects.toThrow('platformTotals: connection reset');
   });
 });
@@ -139,7 +162,6 @@ describe('recentActivity', () => {
       }),
     });
 
-    const { recentActivity } = await import('./admin-data');
     const activity = await recentActivity(15);
 
     expect(activity).toEqual([
@@ -148,6 +170,7 @@ describe('recentActivity', () => {
         delta: 5,
         reason: 'restock',
         created_at: '2026-08-01T00:00:00Z',
+        vendor_id: 'v1',
         vendor_name: 'Kopi Stall',
         product_name: 'Kopi O',
       },
@@ -156,6 +179,7 @@ describe('recentActivity', () => {
         delta: -2,
         reason: 'waste',
         created_at: '2026-08-02T00:00:00Z',
+        vendor_id: 'v2',
         vendor_name: 'Bakery',
         product_name: 'Bread',
       },
@@ -168,13 +192,29 @@ describe('recentActivity', () => {
     });
     createServiceClientMock.mockResolvedValue({ from: fromMock });
 
-    const { recentActivity } = await import('./admin-data');
     const activity = await recentActivity();
 
     expect(activity).toEqual([]);
     expect(fromMock).toHaveBeenCalledTimes(1);
     expect(fromMock).toHaveBeenCalledWith('stock_movements');
   });
+
+  it.each(['vendors', 'products'])(
+    'throws rather than showing unknown names when the %s lookup fails',
+    async (table) => {
+      createServiceClientMock.mockResolvedValue({
+        from: fromByTable({
+          stock_movements: {
+            data: [{ id: 'm1', vendor_id: 'v1', product_id: 'p1' }],
+            error: null,
+          },
+          [table]: { data: null, error: { message: 'lookup down' } },
+        }),
+      });
+
+      await expect(recentActivity()).rejects.toThrow('recentActivity: lookup down');
+    }
+  );
 
   it('throws a labeled error when the movements read fails', async () => {
     createServiceClientMock.mockResolvedValue({
@@ -183,229 +223,94 @@ describe('recentActivity', () => {
       }),
     });
 
-    const { recentActivity } = await import('./admin-data');
     await expect(recentActivity()).rejects.toThrow('recentActivity: timeout');
   });
 });
 
-describe('listVendors', () => {
-  it('counts each vendor’s products and sorts by triage urgency, newest-signup-first on ties', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: {
-          data: [
-            { id: 'v2', name: 'Zebra Stall', created_at: '2026-07-01T00:00:00Z' },
-            { id: 'v1', name: 'Ant Stall', created_at: '2026-06-01T00:00:00Z' },
-          ],
-          error: null,
-        },
-        vendor_entitlements: {
-          data: [{ id: 'v1', tier: 'paid', valid_until: null }],
-          error: null,
-        },
-        products: {
-          data: [
-            { id: 'p1', vendor_id: 'v1' },
-            { id: 'p2', vendor_id: 'v1' },
-            { id: 'p3', vendor_id: 'v2' },
-          ],
-          error: null,
-        },
-        stock_movements: { data: [], error: null },
-      }),
-    });
+describe('vendorOverview', () => {
+  const longAgo = '2026-01-01T00:00:00Z';
+  const now = () => new Date().toISOString();
+  const tables = () => ({
+    vendors: {
+      data: [
+        { id: 'quiet', name: 'Quiet Stall', created_at: longAgo },
+        { id: 'wasteful', name: 'Waste Stall', created_at: longAgo },
+        { id: 'fine', name: 'Fine Stall', created_at: longAgo },
+      ],
+      error: null,
+    },
+    products: {
+      data: [
+        { id: 'p1', vendor_id: 'quiet' },
+        { id: 'p2', vendor_id: 'wasteful' },
+        { id: 'p3', vendor_id: 'fine' },
+      ],
+      error: null,
+    },
+    stock_movements: {
+      data: [
+        { id: 'm0', vendor_id: 'quiet', reason: 'restock', created_at: longAgo },
+        { id: 'm1', vendor_id: 'wasteful', reason: 'waste', created_at: now() },
+        { id: 'm2', vendor_id: 'wasteful', reason: 'waste', created_at: now() },
+        { id: 'm3', vendor_id: 'wasteful', reason: 'restock', created_at: now() },
+        { id: 'm4', vendor_id: 'wasteful', reason: 'restock', created_at: now() },
+        { id: 'm5', vendor_id: 'wasteful', reason: 'restock', created_at: now() },
+        { id: 'm6', vendor_id: 'fine', reason: 'restock', created_at: now() },
+      ],
+      error: null,
+    },
+  });
 
-    const { listVendors } = await import('./admin-data');
-    const vendors = await listVendors();
+  it('lists the vendors needing a look, most urgent first, with the reason', async () => {
+    createServiceClientMock.mockResolvedValue({ from: fromByTable(tables()) });
 
-    // Both vendors have products but no movements ever -> both 'stuck', so the
-    // tie-break (newest signup first) decides the order: v2 joined later.
-    expect(vendors).toEqual([
-      {
-        id: 'v2',
-        name: 'Zebra Stall',
-        plan: 'free',
-        created_at: '2026-07-01T00:00:00Z',
-        product_count: 1,
-        status: 'stuck',
-      },
-      {
-        id: 'v1',
-        name: 'Ant Stall',
-        plan: 'pro',
-        created_at: '2026-06-01T00:00:00Z',
-        product_count: 2,
-        status: 'stuck',
-      },
+    const { needsLook, statusCounts } = await vendorOverview();
+
+    expect(needsLook.map((v) => [v.name, v.attention.map((a) => a.title)])).toEqual([
+      ['Waste Stall', ['2 of 5 stock movements in the last 30 days were waste.']],
+      ['Quiet Stall', [expect.stringMatching(/^No stock movement for \d+ days\.$/)]],
     ]);
+    expect(needsLook[0].href).toBe('/admin/vendors/wasteful');
+    expect(statusCounts).toEqual({ attention: 1, stuck: 0, quiet: 1, new: 0, healthy: 1 });
   });
 
-  it('defaults an unbought vendor to a zero product count', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: {
-          data: [{ id: 'v1', name: 'Solo Stall', created_at: '2026-06-01T00:00:00Z' }],
-          error: null,
-        },
-        products: { data: [], error: null },
-        stock_movements: { data: [], error: null },
-      }),
-    });
+  it('gives the vendor list the same reasons and the last movement', async () => {
+    createServiceClientMock.mockResolvedValue({ from: fromByTable(tables()) });
 
-    const { listVendors } = await import('./admin-data');
-    const vendors = await listVendors();
+    const { rows } = await listVendors({ q: 'quiet', status: null, page: 1, filters: {} });
 
-    expect(vendors).toEqual([
-      {
-        id: 'v1',
-        name: 'Solo Stall',
-        plan: 'free',
-        created_at: '2026-06-01T00:00:00Z',
-        product_count: 0,
-        status: 'stuck',
-      },
+    expect(rows).toHaveLength(1);
+    expect(rows[0].lastMovementAt).toBe(longAgo);
+    expect(rows[0].attention[0].id).toBe('quiet');
+  });
+
+  it('gives sales no say in who needs a look or why', async () => {
+    const sales = (['quiet', 'wasteful'] as const).flatMap((vendor_id) =>
+      Array.from({ length: 20 }, (_, i) => ({
+        id: `${vendor_id}-sale-${i}`,
+        vendor_id,
+        reason: i % 2 ? 'sale' : 'sale_reversal',
+        created_at: now(),
+      }))
+    );
+    const withSales = tables();
+    withSales.stock_movements.data.push(...sales);
+    createServiceClientMock.mockResolvedValue({ from: fromByTable(withSales) });
+
+    const { needsLook } = await vendorOverview();
+
+    expect(needsLook.map((v) => [v.name, v.attention.map((a) => a.title)])).toEqual([
+      ['Waste Stall', ['2 of 5 stock movements in the last 30 days were waste.']],
+      ['Quiet Stall', [expect.stringMatching(/^No stock movement for \d+ days\.$/)]],
     ]);
+    expect(needsLook[1].lastMovementAt).toBe(longAgo);
   });
 
-  it('throws a labeled error when the products read fails', async () => {
+  it('throws rather than reporting no vendors when a read fails', async () => {
     createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: { data: [], error: null },
-        products: { data: null, error: { message: 'boom' } },
-        stock_movements: { data: [], error: null },
-      }),
+      from: fromByTable({ ...tables(), vendors: { data: null, error: { message: 'boom' } } }),
     });
 
-    const { listVendors } = await import('./admin-data');
-    await expect(listVendors()).rejects.toThrow('listVendors: boom');
-  });
-
-  it('throws a labeled error when the stock_movements read fails', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        vendors: { data: [], error: null },
-        products: { data: [], error: null },
-        stock_movements: { data: null, error: { message: 'timeout' } },
-      }),
-    });
-
-    const { listVendors } = await import('./admin-data');
-    await expect(listVendors()).rejects.toThrow('listVendors: timeout');
-  });
-});
-
-describe('auditLog', () => {
-  it('resolves the actor to a vendor name when the actor is a vendor', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        admin_audit: {
-          data: [
-            {
-              id: 'a1',
-              admin_id: 'v1',
-              action: 'delete_product',
-              target_id: 'p1',
-              detail: { name: 'Kopi O' },
-              created_at: '2026-08-02T00:00:00Z',
-            },
-            {
-              id: 'a2',
-              admin_id: 'admin-1',
-              action: 'set_pricing',
-              target_id: null,
-              detail: { monthly_cents: 1999 },
-              created_at: '2026-08-01T00:00:00Z',
-            },
-          ],
-          error: null,
-        },
-        vendors: {
-          data: [{ id: 'v1', name: 'Kopi Stall' }],
-          error: null,
-        },
-      }),
-    });
-
-    const { auditLog } = await import('./admin-data');
-    const rows = await auditLog(100);
-
-    expect(rows).toEqual([
-      {
-        id: 'a1',
-        actor: 'Kopi Stall',
-        action: 'delete_product',
-        target: 'p1',
-        detail: 'name: Kopi O',
-        created_at: '2026-08-02T00:00:00Z',
-      },
-      {
-        id: 'a2',
-        actor: 'admin-1',
-        action: 'set_pricing',
-        target: null,
-        detail: 'monthly_cents: 1999',
-        created_at: '2026-08-01T00:00:00Z',
-      },
-    ]);
-  });
-
-  it('renders a null detail when the row has no detail object', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        admin_audit: {
-          data: [
-            {
-              id: 'a1',
-              admin_id: 'admin-1',
-              action: 'set_vendor_plan',
-              target_id: 'v1',
-              detail: null,
-              created_at: '2026-08-01T00:00:00Z',
-            },
-          ],
-          error: null,
-        },
-        vendors: { data: [], error: null },
-      }),
-    });
-
-    const { auditLog } = await import('./admin-data');
-    const rows = await auditLog();
-
-    expect(rows).toEqual([
-      {
-        id: 'a1',
-        actor: 'admin-1',
-        action: 'set_vendor_plan',
-        target: 'v1',
-        detail: null,
-        created_at: '2026-08-01T00:00:00Z',
-      },
-    ]);
-  });
-
-  it('returns an empty list without querying vendors when there are no rows', async () => {
-    const fromMock = fromByTable({
-      admin_audit: { data: [], error: null },
-    });
-    createServiceClientMock.mockResolvedValue({ from: fromMock });
-
-    const { auditLog } = await import('./admin-data');
-    const rows = await auditLog();
-
-    expect(rows).toEqual([]);
-    expect(fromMock).toHaveBeenCalledTimes(1);
-    expect(fromMock).toHaveBeenCalledWith('admin_audit');
-  });
-
-  it('throws a labeled error when the admin_audit read fails', async () => {
-    createServiceClientMock.mockResolvedValue({
-      from: fromByTable({
-        admin_audit: { data: null, error: { message: 'timeout' } },
-      }),
-    });
-
-    const { auditLog } = await import('./admin-data');
-    await expect(auditLog()).rejects.toThrow('auditLog: timeout');
+    await expect(vendorOverview()).rejects.toThrow('boom');
   });
 });

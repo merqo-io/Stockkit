@@ -6,7 +6,7 @@ export const PRICING_LINE =
 export const FAQ = [
   {
     q: 'Does StockKit track sales automatically?',
-    a: "No. You log stock in and out by hand. The overview adds up each product's unit cost times what you hold.",
+    a: "Only QKit orders, if you turn it on and link your menu to your products. You log everything else by hand. The overview adds up each product's unit cost times what you hold.",
   },
   {
     q: 'What counts as a stock movement?',

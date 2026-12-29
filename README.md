@@ -47,7 +47,13 @@ small standalone controls. Reduced-motion users get no pulse, spin or dialog
 animations, and `/dashboard`, `/admin` and `/mfa` show a page-shaped loading skeleton instead of a
 spinner.
 
-Every signed-in dashboard page and its loading skeleton use the shared `PageContainer` from `@merqo/ui`: full width for Overview and Products, form width for Plan and Profile.
+Every signed-in dashboard page and its loading skeleton use the shared `PageContainer` from `@merqo/ui`: full width for Overview and Products, form width for Plan and Profile. Reports is full width.
+
+`/dashboard/reports` shows how the value of the vendor's stock moved, what waste and restocking cost, and, on Pro, a stock list as at a date with CSV. It needs migration `0032`.
+
+`/dashboard/qkit` turns on stock deduction for completed QKit orders (off by default), links menu items to products and lists what needs attention. It needs migration `0033` and the `qkit` schema exposed in the hosted project's API settings. The local stack has no `qkit` schema, so there the booths section shows its error state.
+
+The staff `/admin` pages use the shared admin templates from `@merqo/ui`. The overview shows vendors needing a look with the reason, key numbers, recent stock movements and vendor counts by status.
 
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
@@ -82,12 +88,9 @@ matching QKit's migration — see `CHANGELOG.md` for what moved. As of
 v0.24.0, `TermsAcceptanceCheckbox` no longer collects a typed legal name
 — just the agree checkbox — since a plain ToS/Privacy clickwrap doesn't
 need a signatory name for evidentiary strength beyond the existing
-acceptance record (see `/legal/accept`'s own README). The two
-`@merqo/ui`-rendered admin tables (`/admin/vendors`, `/admin/activity`) keep
-that render in a small colocated `'use client'` wrapper so the pages stay
-Server Components — passing a function prop (a `DataTable` cell renderer,
-`formatAction`) straight from a Server Component into `@merqo/ui`'s
-all-`'use client'` bundle throws at request time. The account
+acceptance record (see `/legal/accept`'s own README).
+The staff `/admin` pages are Server Components that render `@merqo/ui`'s admin
+templates. The account
 menu's `DashboardNav` wrapper (`src/app/dashboard/dashboard-nav.tsx`) also
 passes `@merqo/ui`'s `getSwitchKits('stockkit')` helper (its centralized
 `KIT_FAMILY` registry, minus StockKit itself, resolved to each sibling
@@ -116,7 +119,8 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.85.1. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.85.1, whose festive components decorate the signed-in dashboard and the sign-in page during a festival run (see `src/app/dashboard/README.md`). The profile page's Alerts section connects
+Telegram and switches low-stock alerts on and off. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
@@ -193,12 +197,13 @@ Sign-in, sign-up, reset-password and MFA screens use plain sentence-case copy ("
 | `/dashboard/products` | vendor (auth)             | product list with filter and search; log stock, edit products, view movement history; the empty list has an "Add your first product" button |
 | `/dashboard/plan`     | vendor (auth)             | current plan and what it includes                                                                                                           |
 | `/admin`              | merqo admin               | platform totals (vendors/products/plan mix), recent cross-vendor stock activity                                                             |
-| `/admin/vendors`      | merqo admin               | every vendor with a health-triage status and plan badge, sorted most-urgent first                                                           |
-| `/admin/activity`     | merqo admin               | `admin_audit` viewer — the most recent admin/vendor actions worth reconstructing later                                                      |
+| `/admin/vendors`      | merqo admin               | search, status filter and paging over every vendor, most urgent first                                                                       |
+| `/admin/vendors/[id]` | merqo admin               | one vendor: key facts, what needs attention, products, recent stock movements and recent activity, with a link to the full log              |
+| `/admin/activity`     | merqo admin               | `admin_audit` viewer with action, vendor and date filters and paging                                                                        |
 | `/legal/*`            | anyone / vendor (auth)    | Terms of Service, Privacy Policy, and the accept interstitial for a stale vendor — own README (`src/app/legal/`)                            |
 | `/about`              | anyone                    | "Why merqo" page, `@merqo/ui`'s shared `AboutMerqo` component (`v0.25.0`) — own README (`src/app/(public)/about/`)                          |
 | `/faq`                | anyone                    | standalone FAQ, `@merqo/ui`'s shared `FaqPage` (`v0.50.1`; the footer's FAQ link is `v0.51.0`) — own README (`src/app/(public)/faq/`)       |
-| `/api/merqo/*`        | merqo hub (bearer-secret) | metrics poll, vendor status/activity lookup, vendor provisioning — own README (`src/app/api/merqo/`)                                        |
+| `/api/merqo/*`        | merqo hub (bearer-secret) | metrics poll, vendor status/activity/stats lookup, vendor provisioning — own README (`src/app/api/merqo/`)                                  |
 
 ## Getting started
 
@@ -213,14 +218,17 @@ pnpm dev                     # http://localhost:3000
 Set these in `.env.local` (find them in Supabase → Project Settings → API).
 `NEXT_PUBLIC_*` values are inlined at build time — **rebuild after changing them**.
 
-| Var                                    | Notes                                                                                                                                                |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | project URL                                                                                                                                          |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (client-safe, respects RLS)                                                                                                          |
-| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`       | shared auth-cookie domain: `.merqo.io` in staging/prod so sign-in is shared with merqo and LoopKit, blank locally (host-only cookies); build-inlined |
-| `SUPABASE_SECRET_KEY`                  | server-only; bypasses RLS — used by the `/admin` console's cross-vendor reads/writes (`src/lib/admin-data.ts`, `src/app/admin/actions.ts`)           |
-| `MERQO_METRICS_SECRET`                 | bearer secret gating `GET /api/merqo/{metrics,vendor-status,vendor-activity}` — merqo hub is the only caller                                         |
-| `MERQO_PROVISION_SECRET`               | separate bearer secret gating `POST /api/merqo/vendor-provision` — a leaked metrics secret must not also unlock provisioning                         |
+| Var                                       | Notes                                                                                                                                                                                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                | project URL                                                                                                                                                                               |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`    | publishable key (client-safe, respects RLS)                                                                                                                                               |
+| `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`          | shared auth-cookie domain: `.merqo.io` in staging/prod so sign-in is shared with merqo and LoopKit, blank locally (host-only cookies); build-inlined                                      |
+| `SUPABASE_SECRET_KEY`                     | server-only; bypasses RLS — used by the `/admin` console's cross-vendor reads/writes (`src/lib/admin-data.ts`)                                                                            |
+| `MERQO_METRICS_SECRET`                    | bearer secret gating `GET /api/merqo/{metrics,vendor-status,vendor-activity,vendor-metrics}` — merqo hub is the only caller                                                               |
+| `MERQO_PROVISION_SECRET`                  | separate bearer secret gating `POST /api/merqo/vendor-provision` — a leaked metrics secret must not also unlock provisioning                                                              |
+| `MERQO_BASE_URL`, `MERQO_CUSTOMER_SECRET` | server-only; merqo calls. Low-stock alerts are not sent unless both are set                                                                                                               |
+| `CRON_SECRET`                             | server-only bearer for `GET /api/cron/stock` (the `vercel.json` cron: daily, the most Vercel Hobby allows; a more frequent schedule needs Pro; production only); unset refuses every call |
+| `STOCKKIT_SYNC_SECRET`                    | server-only bearer for `POST /api/qkit/sales-sync`, which QKit calls after an order completes; unset refuses every call                                                                   |
 
 ### Database
 
@@ -309,6 +317,7 @@ Before merging a PR that adds a file under `supabase/migrations/`:
 pnpm dev        # dev server (Turbopack)
 pnpm build      # production build
 pnpm test       # vitest
+pnpm test:mutation # Stryker over src/lib, advisory (stryker.conf.json)
 pnpm test:e2e   # playwright public smoke + auth guard
 pnpm typecheck  # tsc --noEmit
 pnpm lint       # eslint (shared `@merqo/ui/eslint` preset, see `eslint.config.mjs`)
@@ -336,7 +345,14 @@ Tests that mock Supabase and call a server action import the action module stati
   stats.
 - `stock_movements` — an append-only ledger (no update/delete RLS policy) of every quantity
   change: `restock`, `waste`, `adjustment`, or the `initial` opening balance recorded when a
-  product is first created with a nonzero starting count.
+  product is first created with a nonzero starting count. Each movement stores a unit cost.
+- `vendor_alert_settings`, `stock_alerts`: the low-stock Telegram switch (off by default) and the
+  queue of alerts to send.
+- `product_cost_changes`: append-only history of each product's unit cost. A restock with a price
+  paid moves the product's cost to the weighted average.
+- `qkit_item_links`, `qkit_sales_settings`, `qkit_sale_events`, `qkit_sale_shortfalls`: once a
+  vendor turns it on, completed QKit orders add `sale` movements (and `sale_reversal` when a
+  completion is undone). Migration `0033`; set up on `/dashboard/qkit`.
 
 Authorization is enforced in Postgres via RLS: a vendor only ever sees and mutates their own
 `vendors`/`products`/`stock_movements` rows. Every policy wraps `auth.uid()` in a scalar subquery
@@ -359,9 +375,9 @@ transaction). See `AGENTS.md` for full conventions.
 - `src/app/auth/callback/` — the `GET` Route Handler both Google OAuth and password-recovery links redirect through; on a successful exchange also self-heals a local `vendors` row for the signed-in user (`ensureVendorRow` from `src/lib/ensure-vendor-row.ts`, upsert + `ignoreDuplicates`; `dashboard/layout.tsx` runs the same self-heal when a vendor arrives via the shared `*.merqo.io` cookie without a row), since Google OAuth sign-in has no `completeSignup`-equivalent step to create one — without it, `markTourSeen`'s update silently no-ops and the onboarding tour re-runs on every dashboard visit.
 - `src/app/(public)/` — the public landing page (composed from `src/components/landing/`) + its layout.
 - `src/app/api/health/` — the scaffold health-check route (logging-wrapped, used by the Dockerfile healthcheck); untouched.
-- `src/app/api/merqo/` — the merqo cutover: `metrics/`, `vendor-status/`, `vendor-provision/`, and `vendor-activity/`, bearer-secret Route Handlers merqo's hub calls into (own README, and one per route folder).
+- `src/app/api/merqo/` — the merqo cutover: `metrics/`, `vendor-status/`, `vendor-provision/`, `vendor-activity/` and `vendor-metrics/`, bearer-secret Route Handlers merqo's hub calls into (own README, and one per route folder).
 - `src/app/dashboard/` — the authenticated vendor dashboard: `layout.tsx` (resolves the session + stall name — via `@/lib/vendor-name`'s `resolveVendorName`, reading the shared `merqo.vendor_profile`, not the local `vendors.name` column — + avatar URL, renders `dashboard-nav.tsx` — a thin adapter over `@merqo/ui`'s composed `DashboardNav`+`AccountMenu`, its header now width-constrained by an inner `max-w-7xl` container (as of `@merqo/ui` v0.9.0 — was full-bleed/edge-to-edge and misaligned against the page content below it) — the shared component's own header layout, with inline Overview/Products links and the account dropdown — and `@/components/dashboard-tour`'s onboarding tour), `loading.tsx` (centered spinner shown while this segment or any nested page loads), `(overview)/page.tsx` (stock-value/low/out-of-stock stats, shared `StatTile`), and `products/` (the products workspace — own README).
-- `src/app/admin/`, the merqo-team admin console (ported from LoopKit's admin-console pattern): `requireAdmin()`-gated layout + nav, an overview page (vendor/product/plan totals + recent cross-vendor stock activity), `vendors/` (every vendor with its plan badge), and `activity/` (an `admin_audit` viewer via `@merqo/ui`'s shared `AuditLogTable`), own READMEs. Backed by `src/lib/admin.ts`/`admin-data.ts` and migration `0013_stockkit_admin.sql`.
+- `src/app/admin/`, the merqo-team admin console (ported from LoopKit's admin-console pattern): on the shared `@merqo/ui` portal standard: `requireAdmin()`-gated layout and tabs, an overview page (vendor/product/plan totals and recent stock activity), `vendors/` (searchable, filtered, paged list and a page per vendor) and `activity/` (the filtered, paged audit log), own READMEs. Backed by `src/lib/admin.ts`/`admin-data.ts` and migration `0013_stockkit_admin.sql`.
 - `src/components/dashboard-tour.tsx` + `tour-steps.ts` — thin adapter over `@merqo/ui`'s `DashboardTour`, which owns the `driver.js` overlay lifecycle (auto-runs once on first login, tracked server-side via `vendors.tour_seen_at`, stamped as soon as the tour starts rather than when it finishes, so a mid-tour refresh can't re-trigger it), replay button, and popover theming (generated at runtime from this app's own CSS custom properties — no local `tour.css`); StockKit supplies step content and routing.
 - `src/app/actions/` — server actions shared across routes rather than colocated with a single page (vendor NPS feedback, Get-help support messages) — own README.
 - `src/components/ui/` — the shadcn primitives with no shared equivalent (`tabs`, `command`); button, badge, card, dialog, input, label, popover, select, switch and textarea come from `@merqo/ui/primitives` — own README.

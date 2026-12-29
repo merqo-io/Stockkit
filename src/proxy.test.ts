@@ -183,3 +183,20 @@ describe('proxy matcher', () => {
     }
   });
 });
+
+describe('proxy and the QKit sync route', () => {
+  it('lets a signed-out server call through', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:54321');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+    const real = await vi.importActual<typeof import('@/lib/supabase/middleware')>(
+      '@/lib/supabase/middleware'
+    );
+    updateSession.mockImplementation(real.updateSession);
+    const response = await proxy(
+      new NextRequest('https://stockkit.merqo.io/api/qkit/sales-sync', { method: 'POST' })
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('location')).toBeNull();
+  });
+});

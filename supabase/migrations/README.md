@@ -220,6 +220,12 @@ is ever edited after landing — a later migration corrects an earlier one.
 
 - **`0018_ledger_retention_and_opening_balance.sql`** changes ledger ancestry to restricted deletion, creates opening movements transactionally and prevents duplicate initial rows. Archive products instead of deleting their audit history.
 
+- **`0030_cost_history.sql`** adds `product_cost_changes` (append-only cost history, filled by a `products` trigger, one `baseline` row per existing product), makes `record_stock_movement` and the opening-balance trigger store a cost on every new movement, and averages the product cost on a priced restock. Additive; existing movements keep their cost, including NULL. Its header carries the rollback steps. Apply by hand (staging, then prod) before deploying the form that previews the average. `cost-history.test.sql` covers it.
+
+- **`0031_low_stock_alerts.sql`** adds `products.alerts_muted`, `vendor_alert_settings`, `stock_alerts`, the `products` trigger that queues an alert when a level gets worse, `set_stock_alerts` (authenticated), and `claim_stock_alerts` / `finish_stock_alert` (service role). The 12-hour cooldown, 5-minute retry delay, 10-minute reclaim and 5-attempt limit live in these functions, and its header states the lock order they keep. Additive and off by default. Paste the whole file at once, staging then prod, before deploying the code. Its header carries the rollback steps. `low-stock-alerts.test.sql` covers it.
+
+- **`0032_stock_value_report.sql`** adds the report functions `stock_value_series(from, to)` and `stock_list_as_at(day)` (SECURITY INVOKER, range capped at 400 days), `my_plan_is_paid()` (SECURITY DEFINER, answers for `auth.uid()` only) and an index on `stock_movements (vendor_id, created_at)`. A Free caller gets the last 30 days and no stock list. Read-only; its header carries the rollback steps. Apply by hand after `0031` (staging, then prod) before the code ships. `stock-value-report.test.sql` covers it.
+
 ## Connectivity
 
 Applied via the Supabase CLI (`supabase db push`/`db reset`) against the
@@ -272,3 +278,9 @@ The latest migration limits `is_admin(uuid)` to the signed-in user or trusted se
 0028_drop_prod_only_product_components.sql drops `product_components`, `stock_movements.linked_movement_id` and the `prevent_nested_components` / `record_linked_movement` functions that existed only on prod (SK-01). It raises if any `linked_movement_id` is set, and is a no-op on databases that never had them. drop-product-components.test.sql asserts they are gone. Apply by hand (staging, then prod).
 
 0029_realign_schema_drift.sql re-asserts the `vendor_avatars_vendor_*` storage policies, the four-value `stock_movements_reason_check` and a narrow `service_role` grant (SELECT, INSERT, REFERENCES, TRIGGER) on `stock_movements`, so every environment matches the migrations regardless of Postgres version.
+
+`0033_qkit_sales_deduction.sql` deducts completed QKit orders from linked
+products and returns them when a completion is undone: four `qkit_*` tables,
+`sale`/`sale_reversal` movements, the apply functions and a five-minute
+`pg_cron` job (a procedure that commits per vendor) where available. It needs `0030` to `0032`, does nothing without
+`merqo.kit_events`, and must be applied before the code that calls it is deployed.

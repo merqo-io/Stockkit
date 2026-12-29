@@ -102,3 +102,21 @@ it('queries only the resolved vendor ID', async () => {
   expect(await result.json()).toEqual({ active: true, plan: 'pro' });
   expect(eq).toHaveBeenCalledWith('id', 'u-last');
 });
+
+it('503 when the plan cannot be read, rather than reporting a guessed plan', async () => {
+  tierMock.mockResolvedValue(null);
+  process.env.MERQO_METRICS_SECRET = 'test-secret';
+  listUsersMock.mockResolvedValue({
+    data: { users: [{ id: 'u1', email: 'vendor@business.sg' }] },
+    error: null,
+  });
+  fromMock.mockReturnValue({
+    select: () => ({
+      eq: () => ({ maybeSingle: async () => ({ data: { id: 'u1' }, error: null }) }),
+    }),
+  });
+  const res = await GET(
+    req('http://localhost/api/merqo/vendor-status?email=vendor@business.sg', 'Bearer test-secret')
+  );
+  expect(res.status).toBe(503);
+});

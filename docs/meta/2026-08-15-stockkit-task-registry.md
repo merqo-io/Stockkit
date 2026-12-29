@@ -42,18 +42,19 @@ qkit's own `docs/DEPLOY.md` — is real, unstarted work, not a quick fix.
 
 ### T2. Test coverage gaps: mutation testing, RLS-adjacent coverage, older paths
 
-`AGENTS.md`'s own Commands section states coverage "is not yet
-comprehensive everywhere (mutation testing, `db` RLS-adjacent coverage,
-and a few older paths are still ahead of it)." Confirmed against the
-harness section of the same file: no `mutation` CI job exists (no Stryker
-config — unlike qkit/paykit, which both run Stryker on `src/lib`,
-advisory) and no `e2e` job exists (no Playwright suite) — both explicitly
-"out of scope for this pass." CI's only coverage gate is changed-line
-coverage via `diff-cover` (≥80%), which only checks lines touched by a
-given PR, not the pre-existing gaps this note flags. No specific file is
-called out here beyond what `AGENTS.md` already names generically —
-closing this is a scoping exercise (decide what "RLS-adjacent" and
-"older paths" mean concretely) before it's actionable work.
+Status: done except the CI job.
+
+- **Mutation testing:** `pnpm test:mutation` runs Stryker over `src/lib`
+  (`stryker.conf.json`, advisory). It loads only the tests beside `src/lib`
+  (`vitest.stryker.config.ts`) and skips static mutants.
+- **RLS:** every table, policy and callable function through migration `0030`
+  has a pgTAP assertion; `supabase/tests/rls-gaps.test.sql` holds the ones the
+  topic suites leave out.
+- **Older paths:** the signed-out, denied and failed-read branches of the auth,
+  support, admin, merqo API, legal and dashboard code have tests.
+- **Left:** a `mutation` job in `.github/workflows/ci.yml`, which needs the
+  owner's approval. `AGENTS.md` still lists mutation testing as missing, and
+  editing it needs approval too.
 
 ## P3 — cosmetic / low urgency
 

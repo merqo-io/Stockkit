@@ -8,6 +8,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 import { GET as metrics } from '@/app/api/merqo/metrics/route';
 import { GET as activity } from '@/app/api/merqo/vendor-activity/route';
+import { GET as vendorMetrics } from '@/app/api/merqo/vendor-metrics/route';
 import { POST as provision } from '@/app/api/merqo/vendor-provision/route';
 import { GET as status } from '@/app/api/merqo/vendor-status/route';
 
@@ -24,6 +25,7 @@ function req(path: string, method = 'GET', auth?: string) {
 const routes = [
   ['metrics', () => metrics(req('metrics'))],
   ['vendor-activity', () => activity(req('vendor-activity'))],
+  ['vendor-metrics', () => vendorMetrics(req('vendor-metrics'))],
   ['vendor-status', () => status(req('vendor-status'))],
   ['vendor-provision', () => provision(req('vendor-provision', 'POST'))],
 ] as const;

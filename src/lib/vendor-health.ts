@@ -1,3 +1,4 @@
+import { isVendorMovement } from '@/lib/stock';
 import type { StockMovementReason } from '@/lib/types';
 
 /**
@@ -113,7 +114,7 @@ function rollUpMovements(movements: StockMovementLite[], cutoff30d: number) {
   const wasteMovements30d = new Map<string, number>();
   const lastMovementAt = new Map<string, string>();
 
-  for (const m of movements) {
+  for (const m of movements.filter(isVendorMovement)) {
     bump(totalMovements, m.vendor_id);
     const cur = lastMovementAt.get(m.vendor_id);
     if (!cur || m.created_at > cur) lastMovementAt.set(m.vendor_id, m.created_at);
@@ -126,8 +127,8 @@ function rollUpMovements(movements: StockMovementLite[], cutoff30d: number) {
 
 /**
  * Roll raw admin-overview rows into a per-vendor health map. Pure: no DB, no
- * clock. A product's stock movements cascade-delete with it (migration
- * 0001), so a vendor with zero products always has zero movements too.
+ * clock. A product with movements cannot be deleted (migration
+ * 0018), so a vendor with zero products always has zero movements too.
  * O(products + movements + vendors).
  */
 export function buildVendorHealth(

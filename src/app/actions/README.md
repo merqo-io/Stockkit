@@ -7,10 +7,10 @@ Server actions shared across routes rather than colocated with a single page —
 ## Contents
 
 - `feedback.ts` — `submitFeedbackAction(input: FeedbackInput): Promise<ActionResult>`. Validates with `feedbackSchema`, requires a signed-in vendor, then inserts via `submitVendorFeedback` (`@/lib/merqo-vendor-feedback`) which calls the shared `merqo.submit_vendor_feedback` SECURITY DEFINER RPC — the RPC derives `vendor_id` from `auth.uid()` itself, never a passed-in value.
-- `feedback.test.ts` — covers the signed-in RPC-call path, schema rejection, the "please sign in" path, and RPC-failure handling.
+- `feedback.test.ts` — covers the signed-in RPC-call path, schema rejection, the "please sign in" path, and RPC failure, returned or thrown, with the cause kept out of the message.
 - `support.ts` — `submitSupportMessageAction(input: unknown): Promise<ActionResult>`. Validates with `supportMessageSchema`, requires a signed-in vendor, then files the message via `submitSupportMessage` (`@/lib/merqo-support`) into the shared `merqo.support_messages` inbox through `merqo.submit_support_message` (SECURITY DEFINER). Inline session check, not a shared vendor-auth guard — backs `@merqo/ui`'s `AccountMenu`-embedded `HelpSheet`, not a full page.
 - `support.ts` also exports `submitLandingSupportAction({category, message})`, an adapter that renames `message` to `body` for `LandingAccountNav`.
-- `support.test.ts` — covers the signed-in RPC-call path, schema rejection, the "please sign in" path, and RPC-failure handling.
+- `support.test.ts` — covers the signed-in RPC-call path, schema rejection, the "please sign in" path, and RPC failure, returned or thrown, with the cause kept out of the message.
 
 ## Connectivity
 
