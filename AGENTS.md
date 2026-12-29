@@ -149,8 +149,10 @@ CI (GitHub Actions): hard gate on changed-line coverage (`diff-cover`
 readme-freshness check, harness integrity, a `db` job (pgTAP RLS suite), and
 (via `security.yml`) a full-history gitleaks scan + the fail-closed deps gate `.claude/deps-gate.sh` (`pnpm audit` high/critical; expiring suppressions only in `.claude/dep-audit-allow.txt`) + a
 dormant self-skipping CodeQL job. An `e2e` job ("e2e (public smoke)") runs
-the Playwright specs in `e2e/`. No `mutation` job: Stryker
-(`stryker.conf.json`) is advisory and run on demand.
+the Playwright specs in `e2e/`. The advisory
+"mutation (changed lib)" job runs Stryker (`stryker.conf.json`) on the
+`src/lib` files a PR changes (none on `staging` -> `main` promotes; a low
+score never fails it); `pnpm test:mutation` runs it on demand.
 RLS isolation: `supabase/tests/rls.test.sql` via `supabase test db`.
 Project skills (directory form, `<name>/SKILL.md`): `.claude/skills/` (`next-verify`, `supabase-migrate`) |
 Manifest: `.claude/harness.json`
