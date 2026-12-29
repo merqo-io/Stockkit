@@ -117,18 +117,21 @@ export default async function QkitPage() {
   ]);
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer>
       <PageHeader eyebrow="Inventory" title="QKit" className="mb-0">
         Link your QKit menu to your products, so completed orders take stock.
       </PageHeader>
-      <SalesSwitch enabled={enabled} />
-      <NeedsAttention
-        attention={
-          attention &&
-          summariseAttention(attention, result.ok ? result.booths : null, links, products)
-        }
-      />
-      <Menu result={result} links={links} products={products} />
+      {/* The header's mb-0 would cancel a parent space-y gap, so the sections sit in their own box. */}
+      <div className="mt-8 space-y-6">
+        <SalesSwitch enabled={enabled} />
+        <NeedsAttention
+          attention={
+            attention &&
+            summariseAttention(attention, result.ok ? result.booths : null, links, products)
+          }
+        />
+        <Menu result={result} links={links} products={products} />
+      </div>
     </PageContainer>
   );
 }
