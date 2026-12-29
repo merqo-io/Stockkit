@@ -292,6 +292,15 @@ describe('QkitPage', () => {
     }
   );
 
+  // The header's mb-0 cancels a parent space-y gap, so the sections carry the offset.
+  it('keeps the gap under the header, on the page and while loading', async () => {
+    const page = await show();
+    expect(screen.getByRole('switch').closest('.mt-8')).toHaveClass('space-y-6');
+    page.unmount();
+    render(<Loading />);
+    expect(screen.getByText('Loading…').closest('.mt-8')).toHaveClass('space-y-6');
+  });
+
   it('has a loading state', () => {
     render(<Loading />);
     expect(screen.getByText('Loading…')).toBeInTheDocument();

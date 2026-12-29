@@ -438,7 +438,7 @@ Signup, feedback, profile saves and `/api/merqo/*` are rate limited through `sto
 
 ## Dashboard layout
 
-The dashboard layout owns page padding and the root layout sets a `%s | StockKit` title template; the overview links its attention rows to Products.
+The dashboard layout owns page padding and the root layout sets a `%s | StockKit` title template; the overview links its attention rows to Products. The header is `mb-0`, so the content after it sets the gap with a top margin; a `space-y-*` on the page container does not.
 
 `@merqo/ui` is pinned to v0.74.1 (commit `f8fe4f8`). It supplies `PageHeader`, `StatCard` and `ConfirmDialog`, so StockKit no longer keeps local copies of them.
 
