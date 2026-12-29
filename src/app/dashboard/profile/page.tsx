@@ -59,8 +59,8 @@ export default async function ProfilePage() {
         displayName={displayName}
         email={user.email ?? ''}
         avatarUrl={avatarUrl}
+        alerts={<AlertsSection linkStatus={linkStatus} settings={alertSettings} />}
       />
-      <AlertsSection linkStatus={linkStatus} settings={alertSettings} />
     </PageContainer>
   );
 }

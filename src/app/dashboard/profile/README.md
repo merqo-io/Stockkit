@@ -28,20 +28,23 @@ name/password), per
   `set_stock_alerts`, then sends the summary after the response),
   `sendTestAlert()` (5 per hour), `connectTelegram()` (10 per hour) and
   `disconnectTelegram()`.
-- `alerts-section.tsx`: the Alerts section: Telegram connection, the on/off
-  switch (cannot be turned on until the link is confirmed), test message and
-  last sent time.
+- `alerts-section.tsx`: one `@merqo/ui` `VendorTelegramSection` card holding
+  the Telegram connection and, below its divider, the on/off switch (cannot be
+  turned on until the link is confirmed), last sent time, quiet hours and test
+  message. Not connected with alerts off shows the connection only; the test
+  message is offered only when connected.
 - `alert-settings.ts`: `readAlertSettings`, the RLS reads of
   `vendor_alert_settings` and `stock_alerts`.
 - `profile-form.tsx` — `ProfileForm({ vendorId, stallName, socialLinks,
-displayName, email, avatarUrl })`, client component, five independently
+displayName, email, avatarUrl, alerts })`, client component, five independently
   saved `@merqo/ui` `Section`s laid out via `@merqo/ui`'s
   `TwoColumnSections` (two independent `flex flex-col` stacks, never a CSS
   grid — see the standard's §2.3). Column 1: business name, profile icon
   (`@merqo/ui`'s `ImageUploader`, backed by `@/lib/image-upload-adapter.ts`'s
   `uploadVendorAvatar`), change password. Column 2: display name, social
   links (`@merqo/ui`'s `SocialLinksFields` — real brand icons per
-  field, not plain unlabeled inputs). Column order and layout mechanism
+  field, not plain unlabeled inputs), then the `alerts` slot (`page.tsx` passes
+  `AlertsSection`). Column order and layout mechanism
   match the standard exactly. The business-name and avatar saves call
   `router.refresh()` on success so `dashboard-nav.tsx` — which renders
   both, once, in the persistent dashboard layout — picks up the change

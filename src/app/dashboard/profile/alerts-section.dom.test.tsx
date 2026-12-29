@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { startTransition } from 'react';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -31,20 +32,29 @@ describe('AlertsSection connection', () => {
     const user = userEvent.setup();
     render(<AlertsSection linkStatus="linked" settings={off} />);
 
-    expect(screen.getByText('Telegram connected')).toBeInTheDocument();
+    expect(screen.getByText('Connected')).toBeInTheDocument();
     expect(theSwitch()).toBeEnabled();
+    expect(testButton()).toBeInTheDocument();
+    expect(screen.getByText(/22:00 to 08:00/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /disconnect/i }));
     expect(screen.getByText(/all your merqo kits/i)).toBeInTheDocument();
   });
 
-  it('offers to connect and blocks the switch when not linked', () => {
+  it('offers only to connect when not linked and alerts are off', () => {
     render(<AlertsSection linkStatus="unlinked" settings={off} />);
 
     expect(screen.getByRole('button', { name: /connect telegram/i })).toBeInTheDocument();
-    expect(screen.queryByText('Telegram connected')).not.toBeInTheDocument();
-    expect(theSwitch()).toBeDisabled();
-    expect(screen.getByText('Connect Telegram before you turn alerts on.')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /test message/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/22:00/)).not.toBeInTheDocument();
+  });
+
+  it('offers only to connect when not linked and settings could not be read', () => {
+    render(<AlertsSection linkStatus="unlinked" settings={null} />);
+
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByText(/could not load your alert settings/i)).not.toBeInTheDocument();
   });
 
   it('says it could not check, without claiming either state', async () => {
@@ -52,16 +62,49 @@ describe('AlertsSection connection', () => {
     render(<AlertsSection linkStatus="unknown" settings={off} />);
 
     expect(screen.getByText(/could not check whether telegram is connected/i)).toBeInTheDocument();
-    expect(screen.queryByText('Telegram connected')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /disconnect/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /connect telegram/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /test message/i })).not.toBeInTheDocument();
     expect(theSwitch()).toBeDisabled();
     expect(
       screen.getByText('The Telegram connection could not be checked. Try again.')
     ).toBeInTheDocument();
     expect(screen.queryByText(/connect telegram before/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /check connection again/i }));
+    await user.click(screen.getByRole('button', { name: /check again/i }));
     expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it('checks the connection after a link is made and keeps the link open', async () => {
+    mocks.connectTelegram.mockResolvedValue({
+      success: true,
+      deepLink: 'https://t.me/bot?start=x',
+      qrSvgMarkup: '<svg></svg>',
+    });
+    const user = userEvent.setup();
+    render(<AlertsSection linkStatus="unlinked" settings={off} />);
+
+    await user.click(screen.getByRole('button', { name: /connect telegram/i }));
+    await user.click(screen.getByRole('button', { name: /check connection/i }));
+
+    expect(mocks.refresh).toHaveBeenCalled();
+    expect(await screen.findByText(/not connected yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /open telegram/i })).toBeInTheDocument();
+  });
+
+  it('shows the check as pending while the refresh transition runs', async () => {
+    let finish: () => void = () => {};
+    mocks.refresh.mockImplementation(() => {
+      startTransition(() => new Promise<void>((resolve) => (finish = resolve)));
+    });
+    const user = userEvent.setup();
+    render(<AlertsSection linkStatus="unknown" settings={off} />);
+
+    await user.click(screen.getByRole('button', { name: /check again/i }));
+    expect(screen.getByRole('button', { name: /checking/i })).toBeDisabled();
+
+    await act(async () => finish());
+    expect(screen.getByRole('button', { name: /check again/i })).toBeEnabled();
   });
 
   it.each(['unlinked', 'unknown'] as const)(
@@ -82,6 +125,7 @@ describe('AlertsSection connection', () => {
     expect(
       screen.getByText(/alerts are on but telegram is not connected, so nothing is sent\./i)
     ).toHaveTextContent(/switch alerts off and on to get a summary of what is low now/i);
+    expect(screen.queryByRole('button', { name: /test message/i })).not.toBeInTheDocument();
   });
 });
 
