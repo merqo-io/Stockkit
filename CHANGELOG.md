@@ -5,6 +5,8 @@
 ### Changed
 
 - Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
+- The Telegram connection and low-stock alerts on Profile are one card under the social links.
+- Re-pinned `@merqo/ui` to v0.89.0 (commit `93b4f1a`) for the one-card `VendorTelegramSection`.
 - Re-pinned `@merqo/ui` to v0.86.0 (commit `1c8240b`) for the `AdminOverview` template, the wider admin pages and the shared `AdminLoadError`.
 
 ### Added

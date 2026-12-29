@@ -1,7 +1,7 @@
 'use client';
 
 import type { LinkStatus } from '@/lib/alerts/telegram-link';
-import { Section, ToggleRow, VendorTelegramSection } from '@merqo/ui';
+import { ToggleRow, VendorTelegramSection } from '@merqo/ui';
 import { Button } from '@merqo/ui/primitives';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -41,74 +41,48 @@ const sentAtFormat = new Intl.DateTimeFormat('en-SG', {
 });
 
 export function AlertsSection({ linkStatus, settings }: Props) {
-  return (
-    <section aria-labelledby="alerts-heading" className="space-y-4">
-      <h2 id="alerts-heading" className="text-lg font-semibold tracking-tight">
-        Alerts
-      </h2>
-      <TelegramConnection linkStatus={linkStatus} />
-      <LowStockAlerts linkStatus={linkStatus} settings={settings} />
-    </section>
-  );
-}
-
-function TelegramConnection({ linkStatus }: { linkStatus: LinkStatus }) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
+  const linked = linkStatus === 'linked';
+  // Without a link there is nothing to set up, except turning off alerts left on.
+  const showSettings =
+    linked || (settings !== null && (linkStatus === 'unknown' || settings.enabled));
 
-  const checkAgain = (
-    <Button
-      type="button"
-      variant="outline"
-      disabled={refreshing}
-      onClick={() => startRefresh(() => router.refresh())}
-    >
-      Check connection again
-    </Button>
-  );
-
-  if (linkStatus === 'unknown') {
-    return (
-      <Section eyebrow="Connection" title="Telegram">
-        <p role="status" className="text-muted-foreground text-sm">
-          Could not check whether Telegram is connected. Try again later.
-        </p>
-        {checkAgain}
-      </Section>
-    );
+  async function disconnect() {
+    const result = await disconnectTelegram();
+    if (!result.success) throw new Error(result.error);
+    router.refresh();
   }
 
-  if (linkStatus === 'linked') {
-    return (
-      <VendorTelegramSection
-        connected
-        disconnectConsequence={DISCONNECT_CONSEQUENCE}
-        onDisconnect={async () => {
-          const result = await disconnectTelegram();
-          if (!result.success) throw new Error(result.error);
-          router.refresh();
-        }}
-        onError={() => toast.error('Could not disconnect Telegram. Try again.')}
-      />
-    );
+  async function connect() {
+    const result = await connectTelegram();
+    if (!result.success) throw new Error(result.error);
+    return { deepLink: result.deepLink, qrSvgMarkup: result.qrSvgMarkup };
+  }
+
+  function connectionProps() {
+    if (linkStatus === 'unknown') return { connected: 'unknown' as const };
+    if (linked) return { connected: true as const, onDisconnect: disconnect };
+    return { connected: false as const, onConnect: connect };
   }
 
   return (
-    <div className="space-y-2">
-      <VendorTelegramSection
-        connected={false}
-        onConnect={async () => {
-          const result = await connectTelegram();
-          if (!result.success) throw new Error(result.error);
-          return { deepLink: result.deepLink, qrSvgMarkup: result.qrSvgMarkup };
-        }}
-        onError={() => toast.error('Could not create a Telegram link. Try again.')}
-      />
-      <p className="text-muted-foreground text-sm">
-        After you press Start in Telegram, check the connection here.
-      </p>
-      {checkAgain}
-    </div>
+    <VendorTelegramSection
+      {...connectionProps()}
+      description="Get a Telegram message when a product turns low or out of stock."
+      disconnectConsequence={DISCONNECT_CONSEQUENCE}
+      onCheckConnection={() => startRefresh(() => router.refresh())}
+      checking={refreshing}
+      onError={() =>
+        toast.error(
+          linked
+            ? 'Could not disconnect Telegram. Try again.'
+            : 'Could not create a Telegram link. Try again.'
+        )
+      }
+    >
+      {showSettings ? <LowStockAlerts linkStatus={linkStatus} settings={settings} /> : null}
+    </VendorTelegramSection>
   );
 }
 
@@ -160,11 +134,7 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
   }
 
   return (
-    <Section
-      eyebrow="Low stock"
-      title="Low-stock alerts"
-      description="A Telegram message when a product turns low or out of stock. None are sent from 22:00 to 08:00 Singapore time; they are held until morning. Free on every plan."
-    >
+    <>
       {settings ? (
         <>
           <ToggleRow
@@ -176,23 +146,30 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
             disabled={saving || (!linked && !enabled)}
             onCheckedChange={toggle}
           />
-          <p className="text-muted-foreground text-sm">
-            {settings.lastSentAt
-              ? `Last alert sent ${sentAtFormat.format(new Date(settings.lastSentAt))} (Singapore time).`
-              : 'No alert has been sent yet.'}
-          </p>
+          <div className="text-muted-foreground space-y-1 text-sm">
+            <p>
+              {settings.lastSentAt
+                ? `Last alert sent ${sentAtFormat.format(new Date(settings.lastSentAt))} (Singapore time).`
+                : 'No alert has been sent yet.'}
+            </p>
+            <p>None are sent from 22:00 to 08:00 Singapore time; they are held until morning.</p>
+          </div>
         </>
       ) : (
         <p role="status" className="text-muted-foreground text-sm">
           Could not load your alert settings. Try again later.
         </p>
       )}
-      <Button type="button" variant="outline" disabled={testing} onClick={sendTest}>
-        {testing ? 'Sending…' : 'Send a test message'}
-      </Button>
-      <p role="status" className="text-sm">
-        {testResult}
-      </p>
-    </Section>
+      {linked && (
+        <div className="flex flex-col items-start gap-2">
+          <Button type="button" variant="outline" disabled={testing} onClick={sendTest}>
+            {testing ? 'Sending…' : 'Send a test message'}
+          </Button>
+          <p role="status" className="text-sm empty:sr-only">
+            {testResult}
+          </p>
+        </div>
+      )}
+    </>
   );
 }

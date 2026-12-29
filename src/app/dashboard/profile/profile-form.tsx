@@ -25,7 +25,7 @@ import { Button, Input, Label } from '@merqo/ui/primitives';
 import { IdCard, KeyRound, Share2, Store, UserRound } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { updateSocialLinks, updateStallName } from './actions';
 
@@ -41,6 +41,8 @@ interface Props {
   displayName: string;
   email: string;
   avatarUrl: string | null;
+  /** Rendered under the social links; kept outside any form. */
+  alerts?: ReactNode;
 }
 
 export function ProfileForm({
@@ -50,6 +52,7 @@ export function ProfileForm({
   displayName,
   email,
   avatarUrl,
+  alerts,
 }: Props) {
   const router = useRouter();
   const supabase = createClient();
@@ -343,6 +346,7 @@ export function ProfileForm({
               </Button>
             </div>
           </Section>
+          {alerts}
         </>
       }
     />

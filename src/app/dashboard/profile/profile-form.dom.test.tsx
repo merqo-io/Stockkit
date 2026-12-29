@@ -63,6 +63,14 @@ describe('ProfileForm', () => {
     uploadMock.mockResolvedValue({ error: null });
   });
 
+  it('renders the alerts card under the social links, outside any form', () => {
+    render(<ProfileForm {...defaultProps} alerts={<p>Alerts card</p>} />);
+
+    const card = screen.getByText('Alerts card');
+    expect(card.previousElementSibling).toHaveTextContent('Social links');
+    expect(card.closest('form')).toBeNull();
+  });
+
   it('saves the business name independently of other sections', async () => {
     const user = userEvent.setup();
     render(<ProfileForm {...defaultProps} />);
