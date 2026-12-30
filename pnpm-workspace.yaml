@@ -31,5 +31,6 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.0: '7.1.2' # patches critical GHSA-ghv9-86vm-4v8m
   semver@>=6.0.0 <6.3.2: '6.3.2' # patches Dependabot alert for semver ReDoS in the 6.x line
   semver@>=7.0.0 <7.8.6: '7.8.6' # patches Dependabot alert for semver ReDoS in the 7.x line
-  minimatch@>=7.0.0 <11.0.10: '11.0.10' # patches minimatch ReDoS (GHSA-3924-r96c-gp9w in 11.0.6-11.0.9)
+  minimatch@>=7.0.0 <11.0.25: '11.0.25' # patches minimatch ReDoS (GHSA-p9q2-3w37-w9wr)
+  qs@>=6.7.0 <6.16.1: '6.16.3' # patches qs DoS (GHSA-6pq8-jhm2-2vcw, GHSA-q8mj-m7cp-5q26); typed-rest-client pins qs exactly
   parse5@>=7.0.0 <8.1.1: '8.1.1' # patches high-severity DoS (GHSA-wp8c-jm64-5g84); reached through jsdom
