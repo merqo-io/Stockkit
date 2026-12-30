@@ -32,7 +32,8 @@ name/password), per
   the Telegram connection and, below its divider, the on/off switch (cannot be
   turned on until the link is confirmed), last sent time, quiet hours and test
   message. Not connected with alerts off shows the connection only; the test
-  message is offered only when connected.
+  message is offered only when connected. Connect Telegram opens a pop-up with
+  the QR code, which works once for 30 minutes.
 - `alert-settings.ts`: `readAlertSettings`, the RLS reads of
   `vendor_alert_settings` and `stock_alerts`.
 - `profile-form.tsx` — `ProfileForm({ vendorId, stallName, socialLinks,

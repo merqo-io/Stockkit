@@ -75,7 +75,7 @@ describe('AlertsSection connection', () => {
     expect(mocks.refresh).toHaveBeenCalled();
   });
 
-  it('checks the connection after a link is made and keeps the link open', async () => {
+  it('opens the link in a pop-up that stays open while the connection is checked', async () => {
     mocks.connectTelegram.mockResolvedValue({
       success: true,
       deepLink: 'https://t.me/bot?start=x',
@@ -85,11 +85,13 @@ describe('AlertsSection connection', () => {
     render(<AlertsSection linkStatus="unlinked" settings={off} />);
 
     await user.click(screen.getByRole('button', { name: /connect telegram/i }));
-    await user.click(screen.getByRole('button', { name: /check connection/i }));
+    const dialog = screen.getByRole('dialog', { name: /connect telegram/i });
+    expect(dialog).toHaveTextContent(/this code works once, for 30 minutes/i);
+    await user.click(within(dialog).getByRole('button', { name: /check connection/i }));
 
     expect(mocks.refresh).toHaveBeenCalled();
-    expect(await screen.findByText(/not connected yet/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /open telegram/i })).toBeInTheDocument();
+    expect(await within(dialog).findByText(/not connected yet/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: /open telegram/i })).toBeInTheDocument();
   });
 
   it('shows the check as pending while the refresh transition runs', async () => {
