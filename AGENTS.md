@@ -139,7 +139,7 @@ Task) so common work doesn't prompt; `deny` covers secret reads/edits and
 irreversible ops (`rm -rf`, `git push --force`/`-f`, `git reset --hard`,
 `git clean -fd/-fx`, `git filter-branch`, ref-delete), bare shells and `eval`. `ask` gates
 `curl`, `wget` and `Edit(...)` on the governance files: `AGENTS.md`, `CLAUDE.md`,
-`docs/CONSTITUTION.md`, `.claude/harness.json`, `.claude/settings.json`, `.claude/settings.local.json`.
+`docs/CONSTITUTION.md`, `.claude/harness.json`, `.claude/settings.json` and its untracked local override.
 Deny always wins; it's a guardrail, not a sandbox.
 Git hooks (lefthook, `lefthook.yml`): pre-commit lints and formats staged files,
 scans them with gitleaks when installed and runs the gate scripts; commit-msg
