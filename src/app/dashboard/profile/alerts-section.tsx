@@ -44,7 +44,7 @@ const sentAtFormat = new Intl.DateTimeFormat('en-SG', {
   hourCycle: 'h12',
 });
 
-// Under a year, so a date shown without its year cannot be read as last year's.
+// Under a year, so a date without its year is unambiguous. Older ones drop the time to fit.
 const RECENT_ALERT_MS = 183 * 24 * 60 * 60 * 1000;
 
 /** Assembled from parts: the server's and the browser's ICU join them differently. */
@@ -54,7 +54,6 @@ function lastAlertText(lastSentAt: string | null): string {
   const sent = Object.fromEntries(
     sentAtFormat.formatToParts(sentAt).map((part) => [part.type, part.value])
   );
-  // Only one of year and time fits beside the card's buttons.
   if (Date.now() - sentAt.getTime() > RECENT_ALERT_MS) {
     return `Last alert ${sent.day} ${sent.month} ${sent.year}`;
   }
