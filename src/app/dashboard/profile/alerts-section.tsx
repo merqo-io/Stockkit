@@ -90,7 +90,6 @@ export function AlertsSection({ linkStatus, settings }: Props) {
     });
   }
 
-  // The alerts row already says what the card does.
   const rowShown = showSettings && settings !== null;
 
   function connectionProps() {
