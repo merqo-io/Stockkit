@@ -6,6 +6,7 @@
 
 - The Telegram alerts card on Profile is cleaner: the last alert sits at the bottom beside "Send test" and Disconnect, the description shows only when there is no alerts row, and the row reads "When a product is low or runs out. Quiet from 10 pm to 8 am."
 - Re-pinned `@merqo/ui` to commit `ef3bf5e` for that card.
+- Development harness moved from templateCentral 7.2.2 to Protostar 9.0.2: git hooks run on lefthook, CI runs the Protostar merge gates, and the Docker image no longer needs corepack.
 - The Terms and Privacy pages render on the server, so their text and the Markdown renderer are no longer sent to the browser. The pages look the same.
 - Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
 - The Telegram connection and low-stock alerts on Profile are one card under the social links.
