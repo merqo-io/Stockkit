@@ -30,6 +30,7 @@
 
 ### Security
 
+- Bumped transitive `js-yaml` to 4.3.3 to patch GHSA-2xrw-5p2q-h55j.
 - Raised the transitive `minimatch` override to 11.0.25 (GHSA-p9q2-3w37-w9wr) and added a `qs` 6.16.3 override (GHSA-6pq8-jhm2-2vcw, GHSA-q8mj-m7cp-5q26).
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
 - Pinned transitive `semver` to 6.3.2 and 7.8.6, and `minimatch` 7.x through 10.x to 11.0.10, via `pnpm-workspace.yaml` overrides to close the open Dependabot alerts. `minimatch` 11.0.10 also clears GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9).
