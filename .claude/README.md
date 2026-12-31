@@ -11,7 +11,7 @@ and its verifier.
 - `harness.json` — harness manifest: Protostar version/stack/route metadata, plus `seeded_files` — the enforcement-layer file list (path + sha256 `origin_hash`) that `verify-harness.sh` compares against committed HEAD blobs. Of the workflow files, only `ci.yml` is listed, so any change to it, such as to its token `permissions`, needs a human `regen-harness.sh` run after that change is committed (it hashes `HEAD`), with the new `origin_hash` committed in the same PR or `verify-harness.sh` fails; `security.yml` needs neither.
 - `ci-gates.sh` + `gates.txt`: the merge gates CI runs, and the list of which gates must run where
 - `dep-audit-allow.txt`: expiring advisory allowlist for `ci-gates.sh deps`
-- `gate-baseline.txt`: findings that predate the gates; only new ones fail
+- `gate-baseline.txt`: findings that predate the gates; only new ones fail. Its `bundle-size` row is the gzip total accepted over `bundle-budget.txt`, which the CI build measures with a fixed fake Server Actions key so the result is repeatable
 - `allowed-licences.txt`, `licence-exceptions.txt`, `registry-hosts.txt`, `release-age-exclude.txt`, `change-size-exclude.txt`, `bundle-budget.txt`, `complexity-ignore-allow.txt`, `test-count.txt`: the gates' allow-lists and budgets
 - `review-checklist.txt`, `review-checklist-stack.txt`, `agents/code-reviewer.md`: the pre-merge review
 - `harness-reviewed.txt`, `seeded-paths.txt`: which seeded files are kept local, and what the refresh seeded
