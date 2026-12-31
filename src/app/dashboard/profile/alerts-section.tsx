@@ -44,15 +44,22 @@ const sentAtFormat = new Intl.DateTimeFormat('en-SG', {
   hourCycle: 'h12',
 });
 
+// Under a year, so a date shown without its year cannot be read as last year's.
+const RECENT_ALERT_MS = 183 * 24 * 60 * 60 * 1000;
+
 /** Assembled from parts: the server's and the browser's ICU join them differently. */
 function lastAlertText(lastSentAt: string | null): string {
   if (!lastSentAt) return 'No alert sent yet.';
-  const partsOf = (date: Date) =>
-    Object.fromEntries(sentAtFormat.formatToParts(date).map((part) => [part.type, part.value]));
-  const sent = partsOf(new Date(lastSentAt));
-  const year = sent.year === partsOf(new Date()).year ? '' : ` ${sent.year}`;
+  const sentAt = new Date(lastSentAt);
+  const sent = Object.fromEntries(
+    sentAtFormat.formatToParts(sentAt).map((part) => [part.type, part.value])
+  );
+  // Only one of year and time fits beside the card's buttons.
+  if (Date.now() - sentAt.getTime() > RECENT_ALERT_MS) {
+    return `Last alert ${sent.day} ${sent.month} ${sent.year}`;
+  }
   const time = `${sent.hour}:${sent.minute} ${sent.dayPeriod.toLowerCase()}`;
-  return `Last alert ${sent.day} ${sent.month}${year}, ${time}`;
+  return `Last alert ${sent.day} ${sent.month}, ${time}`;
 }
 
 export function AlertsSection({ linkStatus, settings }: Props) {
