@@ -18,7 +18,9 @@ and `security.yml` (gitleaks secret scan, dependency audit, CodeQL).
   `allow-gate-change` labels; change size is skipped on a `staging` to `main`
   promote);
   `build` ("build (next build)": builds with dummy Supabase env vars, checks the
-  bundle budget, then smoke-tests the built app); `db` ("db (migrations +
+  bundle budget, then smoke-tests the built app; its
+  `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` is a fixed fake key that keeps the
+  bundle size repeatable, never a deployment setting); `db` ("db (migrations +
   pgTAP RLS)" — `supabase start` applies every migration in
   `supabase/migrations/`, failing the job if one is malformed, then
   `supabase test db` runs the pgTAP suite in `supabase/tests/`, then a step
