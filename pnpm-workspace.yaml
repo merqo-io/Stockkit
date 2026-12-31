@@ -12,7 +12,7 @@ blockExoticSubdeps: true
 # pnpm 11 blocks all install scripts by default; add native packages here as needed.
 allowBuilds:
   lefthook: false
-  '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/ef3bf5ec0683bffece58cd28950424c41a55a9c0': true
+  '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/8ae7ab87d953df6db7c0ca6a4905b9112f3dff19': true
   'unrs-resolver@1.12.2': true
   sharp: false
 
