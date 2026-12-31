@@ -4,7 +4,7 @@ ARG NODE=node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f57
 ARG NODE_BUILD=node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 ARG APP_UID=1001
 ARG APP_GID=1001
-ARG APP_USERNAME=container-user
+ARG APP_USER=container-user
 ARG APP_GROUPNAME=container-group
 ARG APP_DIR=/app
 ARG PORT=3000
@@ -13,7 +13,7 @@ FROM ${NODE_BUILD} AS base
 ARG APP_DIR
 ARG APP_UID
 ARG APP_GID
-ARG APP_USERNAME
+ARG APP_USER
 ARG APP_GROUPNAME
 
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -24,7 +24,7 @@ WORKDIR ${APP_DIR}
 RUN apk add --no-cache dumb-init ca-certificates \
     && apk upgrade --no-cache \
     && addgroup -g ${APP_GID} ${APP_GROUPNAME} \
-    && adduser -S -u ${APP_UID} -h ${APP_DIR} -s /sbin/nologin -G ${APP_GROUPNAME} ${APP_USERNAME}
+    && adduser -S -u ${APP_UID} -h ${APP_DIR} -s /sbin/nologin -G ${APP_GROUPNAME} ${APP_USER}
 
 FROM base AS deps
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* pnpm-workspace.yaml* ./
@@ -54,8 +54,8 @@ RUN \
 FROM deps AS dev
 ENV NODE_ENV="development"
 COPY ./ ./
-RUN apk add --no-cache curl
-RUN chmod +x docker-entrypoint.sh
+RUN apk add --no-cache curl \
+    && chmod +x docker-entrypoint.sh
 ENTRYPOINT ["./docker-entrypoint.sh"]
 CMD ["dev"]
 
