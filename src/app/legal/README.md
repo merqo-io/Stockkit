@@ -8,14 +8,9 @@ routes to it and, on `accept/`, records the vendor's acceptance with merqo.
 
 ## Contents
 
-- `legal-page-client.tsx` — `LegalPageClient`, a `"use client"` wrapper that
-  renders `@merqo/ui`'s `LegalPage` with StockKit's `Wordmark` (linked home by
-  `LegalPage`) and `next/link`. It exists because the published `LegalPage`
-  bundle drops the `"use client"` boundary of the `LegalDocument` inside it,
-  which breaks rendering from a Server Component. Delete it once the package
-  keeps the boundary.
-- `terms/page.tsx` — `TermsPage`, a Server Component rendering
-  `<LegalPageClient doc="terms" kit="stockkit" />` and exporting
+- `terms/page.tsx` — `TermsPage`, a Server Component rendering `@merqo/ui`'s
+  `<LegalPage doc="terms" kit="stockkit" />` with StockKit's `Wordmark` (linked
+  home by `LegalPage`) and `next/link`, and exporting
   `legalPageMetadata("terms")`. The `kit` prop scopes the rendered Annex to
   StockKit's own schedule only, not every sibling kit's.
 - `privacy/page.tsx` — `PrivacyPage`, the same for `doc="privacy"`.

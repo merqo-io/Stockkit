@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The Terms and Privacy pages render on the server, so their text and the Markdown renderer are no longer sent to the browser. The pages look the same.
 - Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
 - The Telegram connection and low-stock alerts on Profile are one card under the social links.
 - The Telegram alerts card on Profile matches the other cards: one low-stock alerts row with the switch on the right, then the connection at the bottom with "Send a test message" beside Disconnect.

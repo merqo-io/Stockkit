@@ -57,6 +57,8 @@ The staff `/admin` pages use the shared admin templates from `@merqo/ui`. The ov
 
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
+`/legal/terms` and `/legal/privacy` are Server Components that render `LegalPage` from `@merqo/ui`, so the legal text and the Markdown renderer are not sent to the browser.
+
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.
 
 Archiving a product shows an Undo toast and saves when it closes; the product search has a clear button. The admin console now has a "Back to dashboard" link in its nav, uses the shared page header, and shows flat bordered panels and tiles; a vendor with no waste ratio shows "None" instead of a dash. Signed-in visits to the landing pages no longer return a 500.
