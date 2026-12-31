@@ -61,7 +61,7 @@ jobs:
       - name: Docs check
         run: bash scripts/check-docs.sh
       - name: Test budget
-        run: bash .claude/ci-gates.sh testbudget
+        run: bash .claude/ci-gates.sh testbudget staging
       - name: Supply chain
         run: bash .claude/ci-gates.sh supplychain
       - name: Workflow hardening
