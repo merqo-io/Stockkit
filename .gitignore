@@ -68,3 +68,7 @@ PRODUCT.md
 
 # Written by the skill-usage hook on every skill call; local only.
 .claude/skill-usage.log
+# Added by Protostar: files the harness gates write
+diff-cover.txt
+sbom.json
+/dist/
