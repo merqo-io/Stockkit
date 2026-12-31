@@ -20,7 +20,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const off = { enabled: false, lastSentAt: null };
 const theSwitch = () => screen.getByRole('switch', { name: 'Low-stock alerts' });
-const testButton = () => screen.getByRole('button', { name: /send a test message/i });
+const testButton = () => screen.getByRole('button', { name: 'Send test' });
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -36,7 +36,7 @@ describe('AlertsSection connection', () => {
     expect(theSwitch()).toBeEnabled();
     expect(testButton()).toBeInTheDocument();
     expect(theSwitch()).toHaveAccessibleDescription(
-      'When a product turns low or runs out. Held from 10 pm to 8 am, Singapore time. No alert sent yet.'
+      'When a product is low or runs out. Quiet from 10\u00a0pm to 8\u00a0am.'
     );
 
     await user.click(screen.getByRole('button', { name: /disconnect/i }));
@@ -48,7 +48,7 @@ describe('AlertsSection connection', () => {
 
     expect(screen.getByRole('button', { name: /connect telegram/i })).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /test message/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /send test|sending/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/10 pm/)).not.toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe('AlertsSection connection', () => {
     expect(screen.getByText(/could not check whether telegram is connected/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /disconnect/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /connect telegram/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /test message/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /send test|sending/i })).not.toBeInTheDocument();
     expect(theSwitch()).toBeDisabled();
     expect(
       screen.getByText('The Telegram connection could not be checked. Try again.')
@@ -131,7 +131,7 @@ describe('AlertsSection connection', () => {
       screen.getByText(/alerts are on but telegram is not connected, so nothing is sent\./i)
     ).toHaveTextContent(/switch alerts off and on to get a summary of what is low now/i);
     expect(theSwitch()).toHaveAccessibleDescription(/nothing is sent/);
-    expect(screen.queryByRole('button', { name: /test message/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /send test|sending/i })).not.toBeInTheDocument();
   });
 });
 
@@ -268,15 +268,57 @@ describe('AlertsSection last alert', () => {
   });
 
   it.each([
-    ['this year, in Singapore time', '2026-12-30T04:50:00Z', 'Last alert: 30 Dec, 12:50 pm'],
-    ['just after midnight', '2026-12-23T16:05:00Z', 'Last alert: 24 Dec, 12:05 am'],
-    ['an earlier year', '2025-12-24T00:30:00Z', 'Last alert: 24 Dec 2025, 8:30 am'],
-    ['a year that only differs in UTC', '2025-12-31T17:00:00Z', 'Last alert: 1 Jan, 1:00 am'],
+    ['this year, in Singapore time', '2026-12-30T04:50:00Z', 'Last alert 30 Dec, 12:50 pm'],
+    ['just after midnight', '2026-12-23T16:05:00Z', 'Last alert 24 Dec, 12:05 am'],
+    ['an earlier year', '2025-12-24T00:30:00Z', 'Last alert 24 Dec 2025, 8:30 am'],
+    ['a year that only differs in UTC', '2025-12-31T17:00:00Z', 'Last alert 1 Jan, 1:00 am'],
   ])('shows a time from %s', (_name, lastSentAt, text) => {
     render(<AlertsSection linkStatus="linked" settings={{ enabled: true, lastSentAt }} />);
 
     expect(screen.getByText(text)).toBeInTheDocument();
-    expect(theSwitch()).toHaveAccessibleDescription(expect.stringContaining(text));
+  });
+
+  it('sits in the footer beside the buttons, not in the switch row', () => {
+    render(<AlertsSection linkStatus="linked" settings={off} />);
+
+    const note = screen.getByText('No alert sent yet.');
+    const disconnect = screen.getByRole('button', { name: /disconnect/i });
+    expect(note.closest('label')).toBeNull();
+    expect(note.parentElement).toContainElement(disconnect);
+    expect(theSwitch()).not.toHaveAccessibleDescription(/alert sent/i);
+  });
+
+  it('is left out when settings could not be read', () => {
+    render(<AlertsSection linkStatus="linked" settings={null} />);
+
+    expect(screen.queryByText(/last alert|alert sent/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('AlertsSection card description', () => {
+  const description = 'Get a Telegram message when a product turns low or out of stock.';
+
+  it.each([
+    ['linked', off],
+    ['unknown', off],
+    ['unlinked', { ...off, enabled: true }],
+  ] as const)('is left out above the alerts row when %s', (linkStatus, settings) => {
+    render(<AlertsSection linkStatus={linkStatus} settings={settings} />);
+
+    expect(theSwitch()).toBeInTheDocument();
+    expect(screen.queryByText(description)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['unlinked', off],
+    ['unlinked', null],
+    ['unknown', null],
+    ['linked', null],
+  ] as const)('says what the card does when there is no row (%s)', (linkStatus, settings) => {
+    render(<AlertsSection linkStatus={linkStatus} settings={settings} />);
+
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.getByText(description)).toBeInTheDocument();
   });
 });
 
@@ -289,6 +331,20 @@ describe('AlertsSection test message', () => {
     expect(theSwitch().compareDocumentPosition(testButton())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
+  });
+
+  it('reads Sending while the message is on its way', async () => {
+    let finish: (result: unknown) => void = () => {};
+    mocks.sendTestAlert.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const user = userEvent.setup();
+    render(<AlertsSection linkStatus="linked" settings={off} />);
+
+    await user.click(testButton());
+
+    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    // An unsettled action would keep every later transition pending.
+    await act(async () => finish({ success: true, result: 'sent' }));
+    expect(testButton()).toBeEnabled();
   });
 
   it('announces the result outside the button row', async () => {
