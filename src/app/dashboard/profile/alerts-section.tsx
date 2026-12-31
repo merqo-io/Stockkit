@@ -52,7 +52,7 @@ function lastAlertText(lastSentAt: string | null): string {
   const sent = partsOf(new Date(lastSentAt));
   const year = sent.year === partsOf(new Date()).year ? '' : ` ${sent.year}`;
   const time = `${sent.hour}:${sent.minute} ${sent.dayPeriod.toLowerCase()}`;
-  return `Last alert: ${sent.day} ${sent.month}${year}, ${time}`;
+  return `Last alert ${sent.day} ${sent.month}${year}, ${time}`;
 }
 
 export function AlertsSection({ linkStatus, settings }: Props) {
@@ -90,6 +90,8 @@ export function AlertsSection({ linkStatus, settings }: Props) {
     });
   }
 
+  const rowShown = showSettings && settings !== null;
+
   function connectionProps() {
     if (linkStatus === 'unknown') return { connected: 'unknown' as const };
     if (linked) return { connected: true as const, onDisconnect: disconnect };
@@ -99,13 +101,16 @@ export function AlertsSection({ linkStatus, settings }: Props) {
   return (
     <VendorTelegramSection
       {...connectionProps()}
-      description="Get a Telegram message when a product turns low or out of stock."
+      description={
+        rowShown ? '' : 'Get a Telegram message when a product turns low or out of stock.'
+      }
+      note={settings ? lastAlertText(settings.lastSentAt) : undefined}
       disconnectConsequence={DISCONNECT_CONSEQUENCE}
       onCheckConnection={() => startRefresh(() => router.refresh())}
       checking={refreshing}
       actions={
         <Button type="button" variant="outline" disabled={testing} onClick={sendTest}>
-          {testing ? 'Sending…' : 'Send a test message'}
+          {testing ? 'Sending…' : 'Send test'}
         </Button>
       }
       onError={() =>
@@ -175,10 +180,7 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
           Low-stock alerts
         </span>
         <span id="stock-alerts-about" className="text-muted-foreground block">
-          When a product turns low or runs out. Held from 10 pm to 8 am, Singapore time.
-        </span>
-        <span id="stock-alerts-last" className="text-muted-foreground block text-xs">
-          {lastAlertText(settings.lastSentAt)}
+          When a product is low or runs out. Quiet from 10&nbsp;pm to 8&nbsp;am.
         </span>
         {hint ? (
           <span id="stock-alerts-hint" className="block">
@@ -193,7 +195,7 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
         disabled={saving || (!linked && !enabled)}
         onCheckedChange={toggle}
         aria-labelledby="stock-alerts-label"
-        aria-describedby={`stock-alerts-about stock-alerts-last${hint ? ' stock-alerts-hint' : ''}`}
+        aria-describedby={`stock-alerts-about${hint ? ' stock-alerts-hint' : ''}`}
         className="mt-0.5"
       />
     </div>
