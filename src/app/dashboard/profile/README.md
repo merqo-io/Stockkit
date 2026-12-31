@@ -34,7 +34,8 @@ name/password), per
   with the quiet hours, then the test message result, then the footer with the
   last alert in Singapore time on the left and "Send test" beside Disconnect.
   An alert up to 183 days old shows day, month and time; an older one shows the
-  date with its year and no time, so the line stays short enough for that row.
+  date with its year and no time. The line is also one text size smaller than the
+  card's, so it stays on that row.
   The card's description shows only when there is no alerts row. Not connected
   with alerts off shows the connection only; the last alert and the test
   message are shown only when connected. Connect Telegram opens a pop-up with

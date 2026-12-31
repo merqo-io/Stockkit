@@ -110,7 +110,9 @@ export function AlertsSection({ linkStatus, settings }: Props) {
       description={
         rowShown ? '' : 'Get a Telegram message when a product turns low or out of stock.'
       }
-      note={settings ? lastAlertText(settings.lastSentAt) : undefined}
+      note={
+        settings ? <span className="text-xs">{lastAlertText(settings.lastSentAt)}</span> : undefined
+      }
       disconnectConsequence={DISCONNECT_CONSEQUENCE}
       onCheckConnection={() => startRefresh(() => router.refresh())}
       checking={refreshing}

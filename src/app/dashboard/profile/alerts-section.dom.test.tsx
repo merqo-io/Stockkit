@@ -285,7 +285,7 @@ describe('AlertsSection last alert', () => {
   ])('shows a time from %s', (_name, lastSentAt, text) => {
     render(<AlertsSection linkStatus="linked" settings={{ enabled: true, lastSentAt }} />);
 
-    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByText(text)).toHaveClass('text-xs');
   });
 });
 
@@ -295,7 +295,9 @@ describe('AlertsSection test message', () => {
 
     const disconnect = screen.getByRole('button', { name: /disconnect/i });
     expect(testButton().parentElement).toBe(disconnect.parentElement);
-    expect(screen.getByText('No alert sent yet.').parentElement).toContainElement(disconnect);
+    const note = screen.getByText('No alert sent yet.');
+    expect(note).toHaveClass('text-xs');
+    expect(note.closest('div')?.parentElement).toContainElement(disconnect);
     expect(theSwitch().compareDocumentPosition(testButton())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
