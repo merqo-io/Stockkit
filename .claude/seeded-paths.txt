@@ -9,13 +9,16 @@
 .claude/hooks/lib-json.sh
 .claude/hooks/lib-stdin.sh
 .claude/hooks/post-edit-comment-check.sh
+.claude/hooks/skill-usage-log.sh
 .claude/licence-exceptions.txt
+.claude/regen-harness.sh
 .claude/registry-hosts.txt
 .claude/release-age-exclude.txt
 .claude/review-checklist-stack.txt
 .claude/review-checklist.txt
 .claude/skills/skill-audit/SKILL.md
 .claude/skills/test-consolidate/SKILL.md
+.claude/verify-harness.sh
 .lefthook/commit-msg.sh
 .lefthook/pre-push/harness-base
 scripts/check-affected-tests.sh
@@ -36,6 +39,7 @@ scripts/check-head-match.sh
 scripts/check-import-layers.sh
 scripts/check-licences.sh
 scripts/check-red-on-base.sh
+scripts/check-route-logging.mjs
 scripts/check-shared-gates.sh
 scripts/check-supply-chain.sh
 scripts/check-test-count.sh

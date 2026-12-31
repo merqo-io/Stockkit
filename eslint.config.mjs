@@ -75,6 +75,7 @@ const config = [
 const tcBase = config;
 
 const tcConfig = [
+  { ignores: ['scripts/check-route-logging.mjs'] },
   { ignores: ['scripts/{check-comments,duplicate-tests-ts}.mjs'] },
   ...[tcBase].flat(),
   { ignores: ['coverage/**'] },
