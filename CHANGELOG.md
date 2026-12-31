@@ -7,6 +7,8 @@
 - The Terms and Privacy pages render on the server, so their text and the Markdown renderer are no longer sent to the browser. The pages look the same.
 - Staff `/admin` uses the screen width. The overview shows vendors needing a look with the reason, key numbers (with movements in the last 7 days), recent movements as a table and vendor counts by status. The vendor list adds Why and Last movement columns.
 - The Telegram connection and low-stock alerts on Profile are one card under the social links.
+- The Telegram alerts card on Profile matches the other cards: one low-stock alerts row with the switch on the right, then the connection at the bottom with "Send a test message" beside Disconnect.
+- Re-pinned `@merqo/ui` to v0.91.0 (commit `ccc9f9e`) for that layout.
 - Connect Telegram on Profile opens a pop-up with the QR code. It says the code works once, for 30 minutes, offers a new code after that, and checks the connection when you come back from Telegram.
 - Re-pinned `@merqo/ui` to v0.90.0 (commit `fed8090`) for that pop-up.
 - Re-pinned `@merqo/ui` to v0.89.0 (commit `93b4f1a`) for the one-card `VendorTelegramSection`.
@@ -29,6 +31,7 @@
 
 ### Security
 
+- Bumped transitive `js-yaml` to 4.3.3 to patch GHSA-2xrw-5p2q-h55j.
 - Raised the transitive `minimatch` override to 11.0.25 (GHSA-p9q2-3w37-w9wr) and added a `qs` 6.16.3 override (GHSA-6pq8-jhm2-2vcw, GHSA-q8mj-m7cp-5q26).
 - Bumped dev dependency `vite` to 8.1.7 to patch GHSA-p4f5-76q4-ffq7, where the network-exposed dev server permitted remote code execution (vulnerable `>=8.0.0 <8.1.7`).
 - Pinned transitive `semver` to 6.3.2 and 7.8.6, and `minimatch` 7.x through 10.x to 11.0.10, via `pnpm-workspace.yaml` overrides to close the open Dependabot alerts. `minimatch` 11.0.10 also clears GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9).

@@ -1,8 +1,8 @@
 'use client';
 
 import type { LinkStatus } from '@/lib/alerts/telegram-link';
-import { ToggleRow, VendorTelegramSection } from '@merqo/ui';
-import { Button } from '@merqo/ui/primitives';
+import { VendorTelegramSection } from '@merqo/ui';
+import { Button, Switch } from '@merqo/ui/primitives';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -36,14 +36,31 @@ const TEST_RESULTS = {
 
 const sentAtFormat = new Intl.DateTimeFormat('en-SG', {
   timeZone: 'Asia/Singapore',
-  dateStyle: 'medium',
-  timeStyle: 'short',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hourCycle: 'h12',
 });
+
+/** Assembled from parts: the server's and the browser's ICU join them differently. */
+function lastAlertText(lastSentAt: string | null): string {
+  if (!lastSentAt) return 'No alert sent yet.';
+  const partsOf = (date: Date) =>
+    Object.fromEntries(sentAtFormat.formatToParts(date).map((part) => [part.type, part.value]));
+  const sent = partsOf(new Date(lastSentAt));
+  const year = sent.year === partsOf(new Date()).year ? '' : ` ${sent.year}`;
+  const time = `${sent.hour}:${sent.minute} ${sent.dayPeriod.toLowerCase()}`;
+  return `Last alert: ${sent.day} ${sent.month}${year}, ${time}`;
+}
 
 export function AlertsSection({ linkStatus, settings }: Props) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const linked = linkStatus === 'linked';
+  const [testing, startTest] = useTransition();
+  const [testResult, setTestResult] = useState<string | null>(null);
   // Without a link there is nothing to set up, except turning off alerts left on.
   const showSettings =
     linked || (settings !== null && (linkStatus === 'unknown' || settings.enabled));
@@ -51,6 +68,7 @@ export function AlertsSection({ linkStatus, settings }: Props) {
   async function disconnect() {
     const result = await disconnectTelegram();
     if (!result.success) throw new Error(result.error);
+    setTestResult(null);
     router.refresh();
   }
 
@@ -58,6 +76,18 @@ export function AlertsSection({ linkStatus, settings }: Props) {
     const result = await connectTelegram();
     if (!result.success) throw new Error(result.error);
     return { deepLink: result.deepLink, qrSvgMarkup: result.qrSvgMarkup };
+  }
+
+  function sendTest() {
+    setTestResult(null);
+    startTest(async () => {
+      try {
+        const result = await sendTestAlert();
+        setTestResult(result.success ? TEST_RESULTS[result.result] : result.error);
+      } catch {
+        setTestResult(TEST_RESULTS.failed);
+      }
+    });
   }
 
   function connectionProps() {
@@ -73,6 +103,11 @@ export function AlertsSection({ linkStatus, settings }: Props) {
       disconnectConsequence={DISCONNECT_CONSEQUENCE}
       onCheckConnection={() => startRefresh(() => router.refresh())}
       checking={refreshing}
+      actions={
+        <Button type="button" variant="outline" disabled={testing} onClick={sendTest}>
+          {testing ? 'Sending…' : 'Send a test message'}
+        </Button>
+      }
       onError={() =>
         toast.error(
           linked
@@ -82,6 +117,11 @@ export function AlertsSection({ linkStatus, settings }: Props) {
       }
     >
       {showSettings ? <LowStockAlerts linkStatus={linkStatus} settings={settings} /> : null}
+      {linked && (
+        <p role="status" className="text-sm empty:sr-only">
+          {testResult}
+        </p>
+      )}
     </VendorTelegramSection>
   );
 }
@@ -100,10 +140,9 @@ function switchHint(linkStatus: LinkStatus, enabled: boolean): string | undefine
 function LowStockAlerts({ linkStatus, settings }: Props) {
   const router = useRouter();
   const [saving, startSave] = useTransition();
-  const [testing, startTest] = useTransition();
-  const [testResult, setTestResult] = useState<string | null>(null);
   const enabled = settings?.enabled ?? false;
   const linked = linkStatus === 'linked';
+  const hint = switchHint(linkStatus, enabled);
 
   function toggle(next: boolean) {
     startSave(async () => {
@@ -121,55 +160,42 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
     });
   }
 
-  function sendTest() {
-    setTestResult(null);
-    startTest(async () => {
-      try {
-        const result = await sendTestAlert();
-        setTestResult(result.success ? TEST_RESULTS[result.result] : result.error);
-      } catch {
-        setTestResult(TEST_RESULTS.failed);
-      }
-    });
+  if (!settings) {
+    return (
+      <p role="status" className="text-muted-foreground text-sm">
+        Could not load your alert settings. Try again later.
+      </p>
+    );
   }
 
   return (
-    <>
-      {settings ? (
-        <>
-          <ToggleRow
-            id="stock-alerts"
-            label="Send low-stock alerts"
-            description={switchHint(linkStatus, enabled)}
-            checked={enabled}
-            // Turning off stays possible without a link.
-            disabled={saving || (!linked && !enabled)}
-            onCheckedChange={toggle}
-          />
-          <div className="text-muted-foreground space-y-1 text-sm">
-            <p>
-              {settings.lastSentAt
-                ? `Last alert sent ${sentAtFormat.format(new Date(settings.lastSentAt))} (Singapore time).`
-                : 'No alert has been sent yet.'}
-            </p>
-            <p>None are sent from 22:00 to 08:00 Singapore time; they are held until morning.</p>
-          </div>
-        </>
-      ) : (
-        <p role="status" className="text-muted-foreground text-sm">
-          Could not load your alert settings. Try again later.
-        </p>
-      )}
-      {linked && (
-        <div className="flex flex-col items-start gap-2">
-          <Button type="button" variant="outline" disabled={testing} onClick={sendTest}>
-            {testing ? 'Sending…' : 'Send a test message'}
-          </Button>
-          <p role="status" className="text-sm empty:sr-only">
-            {testResult}
-          </p>
-        </div>
-      )}
-    </>
+    <div className="flex items-start gap-3">
+      <label htmlFor="stock-alerts" className="min-w-0 flex-1 space-y-1 text-sm">
+        <span id="stock-alerts-label" className="block font-medium">
+          Low-stock alerts
+        </span>
+        <span id="stock-alerts-about" className="text-muted-foreground block">
+          When a product turns low or runs out. Held from 10 pm to 8 am, Singapore time.
+        </span>
+        <span id="stock-alerts-last" className="text-muted-foreground block text-xs">
+          {lastAlertText(settings.lastSentAt)}
+        </span>
+        {hint ? (
+          <span id="stock-alerts-hint" className="block">
+            {hint}
+          </span>
+        ) : null}
+      </label>
+      <Switch
+        id="stock-alerts"
+        checked={enabled}
+        // Turning off stays possible without a link.
+        disabled={saving || (!linked && !enabled)}
+        onCheckedChange={toggle}
+        aria-labelledby="stock-alerts-label"
+        aria-describedby={`stock-alerts-about stock-alerts-last${hint ? ' stock-alerts-hint' : ''}`}
+        className="mt-0.5"
+      />
+    </div>
   );
 }
