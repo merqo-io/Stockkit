@@ -17,10 +17,9 @@ an explicit `## Human Approval Override` section in the PR description.
 
 ## 3. Security Invariants
 
-- Secrets stay out of code, git, logs and build output. Load them from environment
-  variables fed by a secrets manager.
-- Routes that read or change user data authenticate before running business logic.
-  Add authentication (Supabase Auth) before the first such route.
+- Secrets stay out of code, git, logs and build output. They live in Vercel project environment variables (GitHub Actions secrets for workflows) and in an untracked `.env.local` for local work.
+- People sign in with Supabase Auth (email and password, or Google). Routes that read or change their data authenticate before running business logic.
+- Service-to-service routes (`/api/merqo/*`, `/api/qkit/*`, `/api/cron/*`) check their own bearer secret instead; keep one secret per purpose.
 - No secrets in `NEXT_PUBLIC_*` variables.
 
 ## 4. Testing Invariants

@@ -21,7 +21,7 @@
     "test:ci": "vitest run --coverage",
     "test:mutation": "stryker run",
     "test:e2e": "playwright test",
-    "prepare": "lefthook install || true",
+    "prepare": "node -e \"const s=require('child_process').spawnSync;if(s('git',['config','--get','core.hooksPath']).status===0&&!process.env.CI&&!process.env.VERCEL){console.error('Git hooks are NOT installed: core.hooksPath is set. Run: git config --unset core.hooksPath, then: pnpm exec lefthook install');process.exit(1)}s('lefthook install',{stdio:'inherit',shell:true})\"",
     "check:project": "prettier --check . && eslint . && tsc --noEmit && node scripts/check-route-logging.mjs",
     "lint:project": "eslint ."
   },

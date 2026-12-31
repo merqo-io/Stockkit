@@ -33,6 +33,16 @@ Kept local or merged:
 - `.env.example`: the Google OAuth names are commented, since only
   `supabase/config.toml` reads them.
 
+Accepted with the template:
+
+- No `tsc` per edit, on `SubagentStop` or on pre-commit: the Stop hook
+  typechecks instead.
+- Pre-push runs the tests related to the change; CI runs the full suite.
+- Changelog entries may be `changelog.d/` fragments.
+
+CI differs from the template on a `staging` to `main` promote: change size is
+skipped, since each change already passed it.
+
 Not adopted yet: removing `.husky/` and `.claude/deps-gate.sh` (a follow-up
 change), test sharding, Node 26, pnpm 12.
 

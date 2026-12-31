@@ -328,7 +328,7 @@ pnpm format     # prettier --write
 ```
 
 `prepare` (`lefthook install`) runs on `pnpm install` and wires up the git
-hooks in `lefthook.yml`. A clone that used husky first runs
+hooks in `lefthook.yml`. On a clone that used husky it fails until you run
 `git config --unset core.hooksPath`, then `pnpm exec lefthook install`.
 
 Tests: `*.dom.test.tsx` for full RTL+jsdom component-render tests,

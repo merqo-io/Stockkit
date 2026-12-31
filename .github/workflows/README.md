@@ -15,7 +15,8 @@ and `security.yml` (gitleaks secret scan, dependency audit, CodeQL).
   the `.claude/ci-gates.sh` gates, `pnpm check` and `pnpm test:ci`; the PR-only
   gates, including changelog, comments and changed-line coverage, compare with the
   PR base branch and honour the `skip-changelog`, `skip-comment-check` and
-  `allow-gate-change` labels);
+  `allow-gate-change` labels; change size is skipped on a `staging` to `main`
+  promote);
   `build` ("build (next build)": builds with dummy Supabase env vars, checks the
   bundle budget, then smoke-tests the built app); `db` ("db (migrations +
   pgTAP RLS)" — `supabase start` applies every migration in

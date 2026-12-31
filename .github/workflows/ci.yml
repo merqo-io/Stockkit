@@ -42,10 +42,12 @@ jobs:
           else
             echo "::notice::the base branch predates the harness base check"
           fi
+      # The label goes to the script, which never waives a change to the enforcement files.
       - name: Gate config is no weaker than the base branch ('allow-gate-change' label bypasses)
-        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-gate-change')
+        if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
         run: |
           mbase=$(git merge-base "refs/remotes/origin/$BASE_REF" HEAD)
           if git cat-file -e "$mbase:.claude/ci-gates.sh" 2>/dev/null; then
@@ -79,8 +81,11 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: bash .claude/ci-gates.sh secrets "$BASE_REF"
+      # A promote re-reads changes that each passed this budget on their way into staging.
       - name: Change size
-        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-gate-change')
+        if: >-
+          github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-gate-change') &&
+          !(github.head_ref == 'staging' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository)
         env:
           BASE_REF: ${{ github.base_ref }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
