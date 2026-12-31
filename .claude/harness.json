@@ -1,122 +1,102 @@
 {
-  "templatecentral_version": "7.2.2",
+  "protostar_version": "9.0.2",
+  "templatecentral_version": "9.0.2",
   "stack": "nextjs",
   "seeded_at": "2026-07-22",
   "reviewed_at": "2026-11-04",
   "adoWiki": false,
   "richReadme": true,
+  "route": "adopt",
+  "applied": true,
   "seeded_files": {
-    "AGENTS.md": {
-      "origin_hash": "3c3b6b90a8136e5df54a0f370369113d7fa33c6cf5e088acd4cb1c562af24de3",
-      "path": "AGENTS.md"
-    },
-    ".claude/settings.json": {
-      "origin_hash": "b6b7b60b6f4315311f8d3278c9187dbb15ce6e08eb6ba92eb31a0a087fd09562",
-      "path": ".claude/settings.json"
-    },
-    ".claude/hooks/block-no-verify.sh": {
-      "origin_hash": "f946e5872fc18d0fce24634d4e441bf6307eaac63cd865c3f3f6aff4f1098328",
-      "path": ".claude/hooks/block-no-verify.sh"
-    },
-    ".claude/hooks/protect-files.sh": {
-      "origin_hash": "a682c2c259a098ec41ff69894def6d3d2246bf8db69b3f233c598f3987c4c75b",
-      "path": ".claude/hooks/protect-files.sh"
-    },
-    ".claude/hooks/user-prompt-guard.cjs": {
-      "origin_hash": "c2caf4b848a00e182e3f4c70517cc774e9c873d346a01e5311ea87eb2872b803",
-      "path": ".claude/hooks/user-prompt-guard.cjs"
-    },
-    ".claude/hooks/post-edit-comment-check.sh": {
-      "origin_hash": "506aa92359903beb7bf7c8d35636f0150d4f4939c25b680821ae662ab5324275",
-      "path": ".claude/hooks/post-edit-comment-check.sh"
-    },
-    ".claude/comment-hygiene-patterns.txt": {
-      "origin_hash": "61e448dd1b798c211ec37f4efc9667275a0eaea0ba3be2217d4d187d15cbf078",
-      "path": ".claude/comment-hygiene-patterns.txt"
-    },
-    ".husky/lib/comment-hygiene.sh": {
-      "origin_hash": "1f5802dce703fa1313fd82375befed40fa603991382c48fdf5a5893f30a7b166",
-      "path": ".husky/lib/comment-hygiene.sh"
-    },
-    ".claude/hooks/post-edit-typecheck.sh": {
-      "origin_hash": "c69f6097a629aa85f321c8c08b61d6dee62d75b82f8647e7034fd0cc08a8172e",
-      "path": ".claude/hooks/post-edit-typecheck.sh"
-    },
-    ".claude/hooks/session-context.sh": {
-      "origin_hash": "038362dfce87e6128e5d4e333ae492b794c7af77c24a3df62774172c7f1cd087",
-      "path": ".claude/hooks/session-context.sh"
-    },
-    ".claude/hooks/skill-usage-log.sh": {
-      "origin_hash": "db8271e45ac10d7e77fe25eddae497f967a78a483f935c824a34f7f61be0ebdf",
-      "path": ".claude/hooks/skill-usage-log.sh"
-    },
-    ".claude/hooks/stop-checks.sh": {
-      "origin_hash": "a6ab4ee64c6a3b533ed5f1cda6122a46e2009bc4a17c159605e29d1317cd7415",
-      "path": ".claude/hooks/stop-checks.sh"
-    },
-    ".claude/hooks/subagent-stop.sh": {
-      "origin_hash": "48d0784d1cca1174cb9877d7b9d8579f3585ca53dc927d3e463ca1fdde24922d",
-      "path": ".claude/hooks/subagent-stop.sh"
-    },
-    ".claude/skills/next-verify/SKILL.md": {
-      "origin_hash": "ac36738a9e29db89ec83b3deaebc87b0ba2487eef229c808b566914887603d03",
-      "path": ".claude/skills/next-verify/SKILL.md"
-    },
-    ".claude/skills/supabase-migrate/SKILL.md": {
-      "origin_hash": "9fc629fe0b162eff1e062dff81e95749b2f9043a06b791da60d7a0da9db34b7a",
-      "path": ".claude/skills/supabase-migrate/SKILL.md"
-    },
-    ".husky/pre-commit": {
-      "origin_hash": "d2e7fc67c52c52b92b59483cb2ff7192622327df7eede66fcc1b2606ea5f239c",
-      "path": ".husky/pre-commit"
-    },
-    ".husky/commit-msg": {
-      "origin_hash": "542e5d3b30c42e64b3234d23d2e385ce4b1a3671231aa406b5ba2a80560dd35b",
-      "path": ".husky/commit-msg"
-    },
-    ".husky/pre-push": {
-      "origin_hash": "6a188b7cbbb034423607cd91ce20c78e62823775d24ce0c13ebdab9606f2b68c",
-      "path": ".husky/pre-push"
-    },
-    ".husky/lib/readme-coupling.sh": {
-      "origin_hash": "368a87cf51dbc4b5bfacafd80e44b8033cb926e2e2c09daa76eaac69a15756bd",
-      "path": ".husky/lib/readme-coupling.sh"
-    },
-    ".husky/lib/commit-msg-check.sh": {
-      "origin_hash": "7e90a71545213bdfd63ac45bfad3ef25c06a7ad96d6bbd4a4833c8664bf5bc23",
-      "path": ".husky/lib/commit-msg-check.sh"
-    },
-    ".husky/lib/pre-commit.sh": {
-      "origin_hash": "5f76b3061adf482c71501b7944e4620cd47962ca5f27e69d78b358659026f5b2",
-      "path": ".husky/lib/pre-commit.sh"
-    },
-    ".husky/lib/pre-push.sh": {
-      "origin_hash": "41e14be97718ce02e5b39bd63cceaea29d149a7f13b88cc33aa2d75a788992b6",
-      "path": ".husky/lib/pre-push.sh"
-    },
-    ".gitleaks.toml": {
-      "origin_hash": "f9cd4aac35f474f9a48c691b4fd46642388389fa650481342fc4d5ad6216de4e",
-      "path": ".gitleaks.toml"
-    },
-    ".github/workflows/ci.yml": {
-      "origin_hash": "0a3c3624fdf12728527e72d1cb79a38e576aaa390466869679edc8a776251521",
-      "path": ".github/workflows/ci.yml"
-    },
-    ".claude/verify-harness.sh": {
-      "origin_hash": "33b1c81e067a2a18a1635c753f921c7143cc658a246c5b8b2e54828137cb4918",
-      "path": ".claude/verify-harness.sh"
-    },
-    ".claude/regen-harness.sh": {
-      "origin_hash": "888ee29fd7a5312d2662abdb447ca94feaed57249287510d8227ec8a6ee186ee",
-      "path": ".claude/regen-harness.sh"
-    },
-    ".claude/deps-gate.sh": {
-      "origin_hash": "ddfd9aa43a84429f576a38c7bda5eb754c95eea186baeb27f28c8b71479bf195",
-      "path": ".claude/deps-gate.sh"
-    },
-    ".claude/dep-audit-allow.txt": {
-      "origin_hash": "1b1aa7ce946db18b417352ed016f5329c70d90b382fc735af395de58143de0b2",
-      "path": ".claude/dep-audit-allow.txt"
-    }
+    "AGENTS.md": { "origin_hash": "3c3b6b90a8136e5df54a0f370369113d7fa33c6cf5e088acd4cb1c562af24de3", "path": "AGENTS.md" },
+    ".claude/settings.json": { "origin_hash": "b6b7b60b6f4315311f8d3278c9187dbb15ce6e08eb6ba92eb31a0a087fd09562", "path": ".claude/settings.json" },
+    ".claude/hooks/block-no-verify.sh": { "origin_hash": "f946e5872fc18d0fce24634d4e441bf6307eaac63cd865c3f3f6aff4f1098328", "path": ".claude/hooks/block-no-verify.sh" },
+    ".claude/hooks/protect-files.sh": { "origin_hash": "a682c2c259a098ec41ff69894def6d3d2246bf8db69b3f233c598f3987c4c75b", "path": ".claude/hooks/protect-files.sh" },
+    ".claude/hooks/user-prompt-guard.cjs": { "origin_hash": "c2caf4b848a00e182e3f4c70517cc774e9c873d346a01e5311ea87eb2872b803", "path": ".claude/hooks/user-prompt-guard.cjs" },
+    ".claude/hooks/post-edit-comment-check.sh": { "origin_hash": "f8f50c4a02500a0cc32f44ae02f13f6bf9c22f83f690c58183a1cc11b446bd80", "path": ".claude/hooks/post-edit-comment-check.sh" },
+    ".claude/comment-hygiene-patterns.txt": { "origin_hash": "32a45f86ab44cb1a7ce76f02cfe5929e56b0902611dd93ef75b27c4c23b78863", "path": ".claude/comment-hygiene-patterns.txt" },
+    ".husky/lib/comment-hygiene.sh": { "origin_hash": "1f5802dce703fa1313fd82375befed40fa603991382c48fdf5a5893f30a7b166", "path": ".husky/lib/comment-hygiene.sh" },
+    ".claude/hooks/session-context.sh": { "origin_hash": "038362dfce87e6128e5d4e333ae492b794c7af77c24a3df62774172c7f1cd087", "path": ".claude/hooks/session-context.sh" },
+    ".claude/hooks/skill-usage-log.sh": { "origin_hash": "db8271e45ac10d7e77fe25eddae497f967a78a483f935c824a34f7f61be0ebdf", "path": ".claude/hooks/skill-usage-log.sh" },
+    ".claude/hooks/stop-checks.sh": { "origin_hash": "a6ab4ee64c6a3b533ed5f1cda6122a46e2009bc4a17c159605e29d1317cd7415", "path": ".claude/hooks/stop-checks.sh" },
+    ".claude/skills/next-verify/SKILL.md": { "origin_hash": "ac36738a9e29db89ec83b3deaebc87b0ba2487eef229c808b566914887603d03", "path": ".claude/skills/next-verify/SKILL.md" },
+    ".claude/skills/supabase-migrate/SKILL.md": { "origin_hash": "9fc629fe0b162eff1e062dff81e95749b2f9043a06b791da60d7a0da9db34b7a", "path": ".claude/skills/supabase-migrate/SKILL.md" },
+    ".husky/pre-commit": { "origin_hash": "d2e7fc67c52c52b92b59483cb2ff7192622327df7eede66fcc1b2606ea5f239c", "path": ".husky/pre-commit" },
+    ".husky/commit-msg": { "origin_hash": "542e5d3b30c42e64b3234d23d2e385ce4b1a3671231aa406b5ba2a80560dd35b", "path": ".husky/commit-msg" },
+    ".husky/pre-push": { "origin_hash": "6a188b7cbbb034423607cd91ce20c78e62823775d24ce0c13ebdab9606f2b68c", "path": ".husky/pre-push" },
+    ".husky/lib/readme-coupling.sh": { "origin_hash": "368a87cf51dbc4b5bfacafd80e44b8033cb926e2e2c09daa76eaac69a15756bd", "path": ".husky/lib/readme-coupling.sh" },
+    ".husky/lib/commit-msg-check.sh": { "origin_hash": "7e90a71545213bdfd63ac45bfad3ef25c06a7ad96d6bbd4a4833c8664bf5bc23", "path": ".husky/lib/commit-msg-check.sh" },
+    ".husky/lib/pre-commit.sh": { "origin_hash": "5f76b3061adf482c71501b7944e4620cd47962ca5f27e69d78b358659026f5b2", "path": ".husky/lib/pre-commit.sh" },
+    ".husky/lib/pre-push.sh": { "origin_hash": "41e14be97718ce02e5b39bd63cceaea29d149a7f13b88cc33aa2d75a788992b6", "path": ".husky/lib/pre-push.sh" },
+    ".gitleaks.toml": { "origin_hash": "a3374637251f659fab22f5286c33287d06bd5a4ad7230f2f68b3b7c8f3dfb960", "path": ".gitleaks.toml" },
+    ".github/workflows/ci.yml": { "origin_hash": "0a3c3624fdf12728527e72d1cb79a38e576aaa390466869679edc8a776251521", "path": ".github/workflows/ci.yml" },
+    ".claude/verify-harness.sh": { "origin_hash": "33b1c81e067a2a18a1635c753f921c7143cc658a246c5b8b2e54828137cb4918", "path": ".claude/verify-harness.sh" },
+    ".claude/regen-harness.sh": { "origin_hash": "888ee29fd7a5312d2662abdb447ca94feaed57249287510d8227ec8a6ee186ee", "path": ".claude/regen-harness.sh" },
+    ".claude/deps-gate.sh": { "origin_hash": "ddfd9aa43a84429f576a38c7bda5eb754c95eea186baeb27f28c8b71479bf195", "path": ".claude/deps-gate.sh" },
+    ".claude/dep-audit-allow.txt": { "origin_hash": "1b1aa7ce946db18b417352ed016f5329c70d90b382fc735af395de58143de0b2", "path": ".claude/dep-audit-allow.txt" },
+    ".claude/agents/code-reviewer.md": { "origin_hash": "d72da0ab2d4f3116bfaa7568e8e01ea263bd3bbe214dfb5fe2114b1ace374d23", "path": ".claude/agents/code-reviewer.md" },
+    ".claude/allowed-licences.txt": { "origin_hash": "5132ec8855bad3e87c31ba896a29a9ed0e08e717d51f10c6c663e9c0425f49dc", "path": ".claude/allowed-licences.txt" },
+    ".claude/bundle-budget.txt": { "origin_hash": "d35d58b2694150af2b0be3b0bb8bfa650428055c2bb912e8ed730f5028956665", "path": ".claude/bundle-budget.txt" },
+    ".claude/change-size-exclude.txt": { "origin_hash": "7d3875fda36d78d41af413784b6b0169758a7566ca93abff75646d17152f6ac8", "path": ".claude/change-size-exclude.txt" },
+    ".claude/ci-gates.sh": { "origin_hash": "945da0f0af5a897eca2844c5878fd560461c3dfdab9dbe319ba85e55d1012821", "path": ".claude/ci-gates.sh" },
+    ".claude/gates.txt": { "origin_hash": "50213349866e1e94c85a027a8019550215a6ed1eb2cd11f9d511de9148eeec59", "path": ".claude/gates.txt" },
+    ".claude/hooks/block-env-access.sh": { "origin_hash": "f76f7b3c9b7164531b8f556016c02dc8cf39b5e01296f51d16a81f7492504283", "path": ".claude/hooks/block-env-access.sh" },
+    ".claude/hooks/lib-json.sh": { "origin_hash": "977e731922bb6df67f37a780163c524add93bfe05e1a6d8ae52a9079747f40a1", "path": ".claude/hooks/lib-json.sh" },
+    ".claude/hooks/lib-stdin.sh": { "origin_hash": "b9be6703e8ede3879142791e3e7dc60c78862b39f2a8d22d0d3e8d51f6f2007f", "path": ".claude/hooks/lib-stdin.sh" },
+    ".claude/licence-exceptions.txt": { "origin_hash": "129bcea263152cebd7f387d63bf270e6fcaf22ff2428114d2b75162f87cef6d3", "path": ".claude/licence-exceptions.txt" },
+    ".claude/registry-hosts.txt": { "origin_hash": "8061cd22a740680944b108fb971d0012b90117bdf62dbbd3ff48e21581d6fb36", "path": ".claude/registry-hosts.txt" },
+    ".claude/release-age-exclude.txt": { "origin_hash": "b5d1c5041186b5db736ac88ec51cbe072dc1fd473372b3c366c1ff1735b47d2b", "path": ".claude/release-age-exclude.txt" },
+    ".claude/review-checklist-stack.txt": { "origin_hash": "c65d2586c151849d03ce0b4afec81ec560db1dd16f2970dccc0a0e117c9c7ed9", "path": ".claude/review-checklist-stack.txt" },
+    ".claude/review-checklist.txt": { "origin_hash": "47bbe8da14879c90bd6dbb50d305bd9933b539eda4d6d0c56edf6fcda611080a", "path": ".claude/review-checklist.txt" },
+    ".claude/seeded-paths.txt": { "origin_hash": "c9ee93275b6ebfdd08f1bb61fab6d9ba3b8888d7eedb8eea841eec7c2b80146b", "path": ".claude/seeded-paths.txt" },
+    ".claude/skills/skill-audit/SKILL.md": { "origin_hash": "1d0d59af797b6b9acfd05082a40293826796b493a3a23bda6e55e869df08bbfb", "path": ".claude/skills/skill-audit/SKILL.md" },
+    ".claude/skills/test-consolidate/SKILL.md": { "origin_hash": "054f4977ddd22b06c192c45fec89889feb84bd8933675b6bdebb111cc007d87b", "path": ".claude/skills/test-consolidate/SKILL.md" },
+    ".jscpd.json": { "origin_hash": "9b29dd3633468a84a23496dbd1f41da10070f912cbaac7f74062161072adc5c7", "path": ".jscpd.json" },
+    ".lefthook/commit-msg.sh": { "origin_hash": "25e865bf3600eb750ea273eab217192307df144b5dc3063c049c69b9218bf536", "path": ".lefthook/commit-msg.sh" },
+    ".lefthook/pre-push/harness-base": { "origin_hash": "ee99c9cfb784d2fd8ad6382d8f4ed505d4b23b68101636d32afe9e5d0db0bbd6", "path": ".lefthook/pre-push/harness-base" },
+    "FUTURE.md": { "origin_hash": "45986ab13d07a1756d091921b1728ce49473e44f256b78d08117eb7506d649d8", "path": "FUTURE.md" },
+    "docs/CONSTITUTION.md": { "origin_hash": "fb0a026eecfdb42d8d1b414256a0d05839cb48dcf4cd36f5cb803f426a136bb6", "path": "docs/CONSTITUTION.md" },
+    "docs/adr/0001-test-each-behaviour-once.md": { "origin_hash": "d46a55b9d304826a642ebc185a9972bb99b85a0ad2adc25afbdef778f8814ebf", "path": "docs/adr/0001-test-each-behaviour-once.md" },
+    "docs/harness.md": { "origin_hash": "c47f6d5b08005903fc7dec57bd8b668b799afd9787105fe0985a6cac3806e853", "path": "docs/harness.md" },
+    "lefthook.yml": { "origin_hash": "2461c3767ef239e58528f42d3b11a3eb83f99a57c24e6e677c0fa45f9f051631", "path": "lefthook.yml" },
+    "scripts/check-affected-tests.sh": { "origin_hash": "32211840025f334af273efb3c9fa9ac827196e77cf931aed905fc7de3e73198e", "path": "scripts/check-affected-tests.sh" },
+    "scripts/check-bundle-size.sh": { "origin_hash": "c6e83b7ab8a8564ca12ee9279b154b790e9b9b96cacb5e3fd69fa90da5751a5c", "path": "scripts/check-bundle-size.sh" },
+    "scripts/check-change-size.sh": { "origin_hash": "94493c54a18a4d6aa479a805b1595349554084f8768f2422b4ca86b7a34d3026", "path": "scripts/check-change-size.sh" },
+    "scripts/check-comments.mjs": { "origin_hash": "559081fd11702c4bcbadabc5896c4b7d0eb3f2a8caea6b76a7a496acd18020d6", "path": "scripts/check-comments.mjs" },
+    "scripts/check-comments.py": { "origin_hash": "f3f13038efb285201194cac3fea48f237ff0190b9c106c5169eaf3d5ec1f3e7a", "path": "scripts/check-comments.py" },
+    "scripts/check-comments.sh": { "origin_hash": "c9fbe6502ce1f1cf4ca5fd0ea96938805c151753052dacc6d3a7352050ef389e", "path": "scripts/check-comments.sh" },
+    "scripts/check-contract.sh": { "origin_hash": "c2538c73c4a8814d9f59218454e1f71da51614be741db1821fbe90121d051306", "path": "scripts/check-contract.sh" },
+    "scripts/check-dead-code.sh": { "origin_hash": "dce4fba620a495993c90cfc2fe880729585c788b49ac4225a7f5a95c5a3710a8", "path": "scripts/check-dead-code.sh" },
+    "scripts/check-dockerfile.sh": { "origin_hash": "d5a7944eff53945cbb30d649332372f8a92deaa332fc1803e246c40c19a5d1c8", "path": "scripts/check-dockerfile.sh" },
+    "scripts/check-docs.sh": { "origin_hash": "8512ab03a1c677aafbaeb42cb5b498e81efe797d26efb8b2112d8f8531af08aa", "path": "scripts/check-docs.sh" },
+    "scripts/check-duplicate-tests.sh": { "origin_hash": "dd2f0907d34b68838dc87cc779e643d7b6726f94e7d96d0b54010ddeadb08e1e", "path": "scripts/check-duplicate-tests.sh" },
+    "scripts/check-env-example.sh": { "origin_hash": "840156634b517a38a755de42b6e35ec30977ab43b258bbcfb7fef2bb407e9040", "path": "scripts/check-env-example.sh" },
+    "scripts/check-exclude-reasons.sh": { "origin_hash": "7cd2612b5ab3325b143528e1803eb153613c40f75a776691e60ee839e0eed75e", "path": "scripts/check-exclude-reasons.sh" },
+    "scripts/check-harness-base.sh": { "origin_hash": "54bc9e55b373064dacc965b02592724a5b883d6c04fb1bfca5e29b47eadc1a2d", "path": "scripts/check-harness-base.sh" },
+    "scripts/check-head-match.sh": { "origin_hash": "68046013cd601fffeef4f08065fa924fcc7f135e82dd94e0101074d714e397a2", "path": "scripts/check-head-match.sh" },
+    "scripts/check-import-layers.sh": { "origin_hash": "4539bc9ba97602c3d3642fea879c3455d82b22c7a89f960bb51f24e59626cb57", "path": "scripts/check-import-layers.sh" },
+    "scripts/check-licences.sh": { "origin_hash": "d30d49ca6db797347766a7379263d2b54e1ef527d0e5dff0a1919a1c9bf22621", "path": "scripts/check-licences.sh" },
+    "scripts/check-red-on-base.sh": { "origin_hash": "56e696b057aa0ee7e0e8899439011814284420c9146f71422a539d64c3cb84e9", "path": "scripts/check-red-on-base.sh" },
+    "scripts/check-shared-gates.sh": { "origin_hash": "2ae78952d87cb29965a29b7cdfb7fb60621536ba259f18e5c6df773d405ac62c", "path": "scripts/check-shared-gates.sh" },
+    "scripts/check-supply-chain.sh": { "origin_hash": "5ae102fcb07fa0b88f40913d3b6bbc78299ec773e01d31df862fa172651e611a", "path": "scripts/check-supply-chain.sh" },
+    "scripts/check-test-count.sh": { "origin_hash": "ed50c540ee58320af9db90bf311ce92e6eb3dec1e02f648b7e7673d0009c96d2", "path": "scripts/check-test-count.sh" },
+    "scripts/check-workarounds.sh": { "origin_hash": "5c6c1dd06298d769e238de4676f9008a2adf10e6e81aecd5019dd59d1d905060", "path": "scripts/check-workarounds.sh" },
+    "scripts/check-workflows.sh": { "origin_hash": "bead4b9e555b434a9d4a207501b693b0d4faef54fe5f1acbcaee7839339aa696", "path": "scripts/check-workflows.sh" },
+    "scripts/duplicate-tests-ts.mjs": { "origin_hash": "849f0fd7b084ec84e2f8c9172f4dc495cc12b8c6f94d1775b24e91449269d1e2", "path": "scripts/duplicate-tests-ts.mjs" },
+    "scripts/gate-baseline.sh": { "origin_hash": "0fc1f90150aa3e9a8127d11ed96dd27d16521795756b7112e6756957041408d2", "path": "scripts/gate-baseline.sh" },
+    "scripts/gate-baselined.sh": { "origin_hash": "457b6bedd3018057a1135b98252ed963d40f3d26c4e252b3b4898f9e25f23987", "path": "scripts/gate-baselined.sh" },
+    "scripts/gate-ratchet.sh": { "origin_hash": "07c3ee1763c847d79bb5de640037fd330ed95dbd23a6f8c9adbc2532f4925ba1", "path": "scripts/gate-ratchet.sh" },
+    "scripts/generate-sbom.sh": { "origin_hash": "422f5bf65014370f5a8c2513c253c4847d8acc1598150b2495be82ae9070583d", "path": "scripts/generate-sbom.sh" },
+    "scripts/lib.sh": { "origin_hash": "9db3d98cdf84db550d0ec93a3918242a4d1ed677e31650f528ebc61c6863a2d7", "path": "scripts/lib.sh" },
+    "scripts/remove-harness.sh": { "origin_hash": "f6b5ee4d8fbbab14d10ae4b78461c5404909c128ba434789056446de2909d856", "path": "scripts/remove-harness.sh" },
+    "scripts/run-verify.sh": { "origin_hash": "96208b18c4a2a3048cba90392d322bb056e40a6d665a9a29fd512d45878ca021", "path": "scripts/run-verify.sh" },
+    "scripts/scan-secrets.sh": { "origin_hash": "40207b00df2359cca58c254c7ca22e8de1b1cc4dbbeb7ef383aa0689e5fd84e2", "path": "scripts/scan-secrets.sh" },
+    "scripts/seeded-diff.sh": { "origin_hash": "d552bdbf52c40a7c11b7dfe267dd3346539c28f205bcce6f1b47c913ce8e5318", "path": "scripts/seeded-diff.sh" },
+    "scripts/seeded-files.sh": { "origin_hash": "c8bab78e5d01fc226c86d37a4cf1998d6a2727e9cd33cf38f0ff75b03a7141c5", "path": "scripts/seeded-files.sh" },
+    "scripts/set-coverage-floor.sh": { "origin_hash": "80949ab073ba2d120d58cf313587c9060a27c3b3c7c19196efd747a12cee7f67", "path": "scripts/set-coverage-floor.sh" },
+    "scripts/smoke.sh": { "origin_hash": "e98362fe797bdc5af8ebad0ca5d44650111fd338bbbd869e33829bdbeec86b78", "path": "scripts/smoke.sh" },
+    "scripts/test-budget.sh": { "origin_hash": "9226e5c5003aff8b16d88845bd5426cd167b9fc54f0332161e5f16318bb4d8da", "path": "scripts/test-budget.sh" },
+    "scripts/check-route-logging.mjs": { "origin_hash": "ca5dd6ebb98ab8d2a5be1dccd1530d66c2c0be94fb102d93d573f7ddff16b8c0", "path": "scripts/check-route-logging.mjs" }
   }
 }

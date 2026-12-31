@@ -1,3 +1,6 @@
+# pnpm's own default, so nothing loosens; raise to 10080 once the current security overrides are a week old.
+minimumReleaseAge: 1440
+
 # pnpm-workspace.yaml — project-level pnpm 11 settings.
 # Auth/registry settings belong in .npmrc; all other settings belong here.
 
@@ -8,6 +11,7 @@ blockExoticSubdeps: true
 # Explicitly allowlist packages permitted to run install-time build scripts.
 # pnpm 11 blocks all install scripts by default; add native packages here as needed.
 allowBuilds:
+  lefthook: false
   '@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/fed80909f080907ca34aafb7b5f31a6c016077f0': true
   'unrs-resolver@1.12.2': true
   sharp: false
@@ -19,7 +23,7 @@ overrides:
 
   undici@<7.30.1: '>=7.30.1 <8'
   fast-uri@<4.2.3: '>=4.2.3 <5'
-  js-yaml@<4.3.1: '>=4.3.1 <5'
+  js-yaml@<4.3.3: '>=4.3.3 <5'
   js-yaml@>=5.0.0 <5.4.1: '>=5.4.1 <6'
   brace-expansion@<1.1.21: '>=1.1.21 <2'
   brace-expansion@>=2.0.0 <2.1.4: '>=2.1.4 <3'

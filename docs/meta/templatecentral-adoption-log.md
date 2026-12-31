@@ -2,6 +2,40 @@
 
 Moved out of `AGENTS.md` to keep the always-loaded context small.
 
+## Protostar 9.0.2 review (2026-12-31)
+
+templateCentral is now Protostar. `harness.json` moved 7.2.2 to 9.0.2 with
+`harness-refresh.sh --route adopt`. The seeded files are adopted as shipped
+unless listed below.
+
+Kept local or merged:
+
+- `settings.json`: hand-merged. Template deny and ask rules and hooks added; the
+  local bare-tool `allow` list stays (`harness-merge.sh` refuses it, deny and
+  ask still win). Hooks stay shell strings, because a bare `bash` in exec form
+  resolves to the WSL launcher on Windows; `cd "${CLAUDE_PROJECT_DIR:-.}"` then
+  a relative script path keeps `harness-live.sh` able to see them.
+- `block-no-verify.sh`: local parser kept (it blocks commits to `main` and more
+  than the template does); the `LEFTHOOK` and `GIT_CONFIG_*` blocks ported.
+- `protect-files.sh`: local guard kept (blocks reads, resolves symlinks); the
+  new gate files added to the ask list.
+- `user-prompt-guard.cjs`: template, plus the local injection advisory.
+- `stop-checks.sh`: template, with the limit raised to fit this suite.
+- `session-context.sh`, `dependabot.yml`: local (`--keep`).
+- `ci.yml`: hand-written so the six required check names stay; it runs every
+  gate in `gates.txt`, keeps the `e2e`, `db`, `mutation` and
+  `readme-freshness` jobs, and stays on Node 24.22.1.
+- `pnpm-workspace.yaml`: `minimumReleaseAge` 1440, not 10080, while two
+  security overrides are younger than a week.
+- `gate-baseline.txt`: the Windows run recorded duplication paths that CI cannot
+  match and Dockerfile and workflow findings that are now fixed; those rows were
+  removed by hand.
+- `.env.example`: the Google OAuth names are commented, since only
+  `supabase/config.toml` reads them.
+
+Not adopted yet: removing `.husky/` and `.claude/deps-gate.sh` (a follow-up
+change), test sharding, Node 26, pnpm 12.
+
 ## templateCentral 7.2.2 review (2026-11-04)
 
 `harness.json` moved 6.0.4 → 7.2.2 by 3-way merge against merqo's adoption

@@ -1,7 +1,7 @@
 import { merqoAdminAccess, merqoEslintPreset, merqoNoLocalCopies } from '@merqo/ui/eslint';
 import coreWebVitals from 'eslint-config-next/core-web-vitals';
 import typescript from 'eslint-config-next/typescript';
-import sonarjs from 'eslint-plugin-sonarjs';
+import { default as sonarjs, default as tcSonarjs } from 'eslint-plugin-sonarjs';
 
 const tsPlugin = typescript.find((c) => c.plugins?.['@typescript-eslint']).plugins[
   '@typescript-eslint'
@@ -72,4 +72,16 @@ const config = [
   },
 ];
 
-export default config;
+const tcBase = config;
+
+const tcConfig = [
+  { ignores: ['scripts/{check-comments,duplicate-tests-ts}.mjs'] },
+  ...[tcBase].flat(),
+  { ignores: ['coverage/**'] },
+  {
+    plugins: { sonarjs: tcSonarjs.configs.recommended.plugins.sonarjs },
+    rules: { 'sonarjs/cognitive-complexity': ['error', 15] },
+  },
+];
+
+export default tcConfig;

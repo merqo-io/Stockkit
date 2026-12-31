@@ -4,8 +4,12 @@
 
 The git-hook layer (husky v9 — no native binary, so nothing for Windows
 Smart App Control to block, unlike lefthook's unsigned `lefthook.exe`).
-`pnpm install`'s `prepare` script runs `husky`, which points
-`core.hooksPath` at this directory.
+`pnpm install` no longer installs husky.
+
+`lefthook.yml` replaces this layer. The folder stays so a clone whose
+`core.hooksPath` still points here keeps its hooks; on such a clone run
+`git config --unset core.hooksPath`, then `pnpm exec lefthook install`. It is
+removed in a follow-up change.
 
 ## Contents
 

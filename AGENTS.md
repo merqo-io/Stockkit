@@ -1,11 +1,12 @@
-<!-- templateCentral: nextjs@7.2.2 (Supabase variant — shared project, schema per kit) -->
+<!-- protostar: nextjs@7.2.2 -->
 
 # AGENTS.md — StockKit
 
-> STOP — This project diverges from the stock templateCentral Next.js stack on
-> the data layer only. Auth/DB are **Supabase** (`@supabase/ssr`), not
+> STOP — This project diverges from the stock Protostar Next.js stack on
+> the data layer only. Auth/DB are **Supabase** (`@supabase/ssr`, shared
+> project, schema per kit), not
 > better-auth + Drizzle. Authorization is enforced in Postgres via **RLS**, not
-> an app repository layer. Runtime matches tc: Next 16, route protection in
+> an app repository layer. Runtime matches Protostar: Next 16, route protection in
 > `src/proxy.ts`, and `cookies()`/`headers()`/`params`/`searchParams` are async.
 
 ## What StockKit is
@@ -114,8 +115,9 @@ Full schema notes: `docs/DATA-MODEL.md`. Rules that bind every change:
   one deliberate typographic signature (a "ledger" motif). Don't drop it on
   new numeric displays.
 
-The templateCentral 6.0.4 and 7.2.2 adoption reviews (2026-10-12, 2026-11-04) — what was adopted and
-what was not — is in `docs/meta/templatecentral-adoption-log.md`.
+The harness adoption reviews (what was adopted and what was not, including
+the move from templateCentral to Protostar) are in
+`docs/meta/templatecentral-adoption-log.md`.
 
 ## AI Harness
 
@@ -127,34 +129,37 @@ code, skills and specifications remain unrestricted. The Bash guard continues
 to block hook bypasses, protected-branch force pushes and destructive guard edits.
 UserPromptSubmit: credential-shaped input is blocked; injection-phrase matches
 produce advisory context so quoted security research can proceed.
-PostToolUse: `tsc --noEmit --incremental` after every Edit/Write. Feedback-only.
-Stop: exits 0 when `stop_hook_active` (no re-entry loop); else runs the test
-suite, exit 2 feeds failures back, exit 0 on pass.
-SessionStart (startup|resume|compact): prints the always-on invariants only (AGENTS.md loads through the `CLAUDE.md` import).
+PreToolUse(Bash) also blocks reading environment files.
+PostToolUse: comment-hygiene feedback after every Edit/Write.
+Stop: typechecks and tests uncommitted changes; exit 2 feeds failures back, at
+most three times, then reports `UNVERIFIED:`.
+SessionStart (startup|resume|clear|compact): prints the always-on invariants only (AGENTS.md loads through the `CLAUDE.md` import).
 `permissions`: max-privilege — bare-tool `allow` (Bash/Read/Edit/Write/web/Skill/
 Task) so common work doesn't prompt; `deny` covers secret reads/edits and
 irreversible ops (`rm -rf`, `git push --force`/`-f`, `git reset --hard`,
-`git clean -fd/-fx`, `git filter-branch`, ref-delete). `ask` gates `Edit(...)`
-on the medium-security governance files: `AGENTS.md`, `CLAUDE.md`,
-`.claude/harness.json`, `.claude/settings.json`, `.claude/settings.local.json`.
+`git clean -fd/-fx`, `git filter-branch`, ref-delete), bare shells and `eval`. `ask` gates
+`curl`, `wget` and `Edit(...)` on the governance files: `AGENTS.md`, `CLAUDE.md`,
+`docs/CONSTITUTION.md`, `.claude/harness.json`, `.claude/settings.json`, `.claude/settings.local.json`.
 Deny always wins; it's a guardrail, not a sandbox.
-Git hooks (husky): pre-commit runs format/lint/typecheck + gitleaks
-secret-scan on staged files, plus a readme-coupling staleness warning;
-commit-msg enforces Conventional Commits; pre-push runs the harness
-integrity check + quality gate. Migrated 2026-08-01 off lefthook, whose
-unsigned `lefthook.exe` Windows Smart App Control blocks unconditionally —
-see `docs/superpowers/specs/2026-08-01-lefthook-to-husky-migration-design.md`.
-CI (GitHub Actions): hard gate on changed-line coverage (`diff-cover`
-≥80%), lockfile-in-sync (`--frozen-lockfile`), a changelog-touched check, a
-readme-freshness check, harness integrity, a `db` job (pgTAP RLS suite), and
-(via `security.yml`) a full-history gitleaks scan + the fail-closed deps gate `.claude/deps-gate.sh` (`pnpm audit` high/critical; expiring suppressions only in `.claude/dep-audit-allow.txt`) + a
-dormant self-skipping CodeQL job. An `e2e` job ("e2e (public smoke)") runs
+Git hooks (lefthook, `lefthook.yml`): pre-commit lints and formats staged files,
+scans them with gitleaks when installed and runs the gate scripts; commit-msg
+enforces Conventional Commits; pre-push runs the harness check, `pnpm check`,
+tests with coverage and the merge gates in `.claude/gates.txt`. See
+`docs/harness.md`.
+CI (GitHub Actions): `ci.yml` runs the `.claude/ci-gates.sh` gates (changed-line
+coverage ≥80%, changelog, comments, dependency audit, secrets, dead code,
+bundle budget, smoke and the rest of `.claude/gates.txt`), a README-freshness
+check, harness integrity and a `db` job (pgTAP RLS suite); `security.yml` adds a
+full-history gitleaks scan, the same fail-closed dependency gate (expiring
+suppressions only in `.claude/dep-audit-allow.txt`) and a dormant
+self-skipping CodeQL job. Findings that predate a gate are recorded in
+`.claude/gate-baseline.txt`; only new ones fail. An `e2e` job ("e2e (public smoke)") runs
 the Playwright specs in `e2e/`. The advisory
 "mutation (changed lib)" job runs Stryker (`stryker.conf.json`) on the
 `src/lib` files a PR changes (none on `staging` -> `main` promotes; a low
 score never fails it); `pnpm test:mutation` runs it on demand.
 RLS isolation: `supabase/tests/rls.test.sql` via `supabase test db`.
-Project skills (directory form, `<name>/SKILL.md`): `.claude/skills/` (`next-verify`, `supabase-migrate`) |
+Project skills (directory form, `<name>/SKILL.md`): `.claude/skills/` (`next-verify`, `skill-audit`, `supabase-migrate`, `test-consolidate`) | Agent: `.claude/agents/code-reviewer.md` |
 Manifest: `.claude/harness.json`
 
 ## Project-Specific Notes
