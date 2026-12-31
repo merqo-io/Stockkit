@@ -21,6 +21,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const off = { enabled: false, lastSentAt: null };
 const theSwitch = () => screen.getByRole('switch', { name: 'Low-stock alerts' });
 const testButton = () => screen.getByRole('button', { name: 'Send test' });
+const description = () => screen.queryByText(/get a telegram message when/i);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -38,6 +39,8 @@ describe('AlertsSection connection', () => {
     expect(theSwitch()).toHaveAccessibleDescription(
       'When a product is low or runs out. Quiet from 10\u00a0pm to 8\u00a0am.'
     );
+    expect(screen.getByText('No alert sent yet.').closest('label')).toBeNull();
+    expect(description()).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /disconnect/i }));
     expect(screen.getByText(/all your merqo kits/i)).toBeInTheDocument();
@@ -50,6 +53,7 @@ describe('AlertsSection connection', () => {
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /send test|sending/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/10 pm/)).not.toBeInTheDocument();
+    expect(description()).toBeInTheDocument();
   });
 
   it('offers only to connect when not linked and settings could not be read', () => {
@@ -57,6 +61,7 @@ describe('AlertsSection connection', () => {
 
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.queryByText(/could not load your alert settings/i)).not.toBeInTheDocument();
+    expect(description()).toBeInTheDocument();
   });
 
   it('says it could not check, without claiming either state', async () => {
@@ -68,6 +73,7 @@ describe('AlertsSection connection', () => {
     expect(screen.queryByRole('button', { name: /connect telegram/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /send test|sending/i })).not.toBeInTheDocument();
     expect(theSwitch()).toBeDisabled();
+    expect(description()).toBeNull();
     expect(
       screen.getByText('The Telegram connection could not be checked. Try again.')
     ).toBeInTheDocument();
@@ -131,6 +137,7 @@ describe('AlertsSection connection', () => {
       screen.getByText(/alerts are on but telegram is not connected, so nothing is sent\./i)
     ).toHaveTextContent(/switch alerts off and on to get a summary of what is low now/i);
     expect(theSwitch()).toHaveAccessibleDescription(/nothing is sent/);
+    expect(description()).toBeNull();
     expect(screen.queryByRole('button', { name: /send test|sending/i })).not.toBeInTheDocument();
   });
 });
@@ -255,6 +262,8 @@ describe('AlertsSection switch', () => {
 
     expect(screen.getByText(/could not load your alert settings/i)).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByText(/alert sent|last alert/i)).toBeNull();
+    expect(description()).toBeInTheDocument();
   });
 });
 
@@ -277,49 +286,6 @@ describe('AlertsSection last alert', () => {
 
     expect(screen.getByText(text)).toBeInTheDocument();
   });
-
-  it('sits in the footer beside the buttons, not in the switch row', () => {
-    render(<AlertsSection linkStatus="linked" settings={off} />);
-
-    const note = screen.getByText('No alert sent yet.');
-    const disconnect = screen.getByRole('button', { name: /disconnect/i });
-    expect(note.closest('label')).toBeNull();
-    expect(note.parentElement).toContainElement(disconnect);
-    expect(theSwitch()).not.toHaveAccessibleDescription(/alert sent/i);
-  });
-
-  it('is left out when settings could not be read', () => {
-    render(<AlertsSection linkStatus="linked" settings={null} />);
-
-    expect(screen.queryByText(/last alert|alert sent/i)).not.toBeInTheDocument();
-  });
-});
-
-describe('AlertsSection card description', () => {
-  const description = 'Get a Telegram message when a product turns low or out of stock.';
-
-  it.each([
-    ['linked', off],
-    ['unknown', off],
-    ['unlinked', { ...off, enabled: true }],
-  ] as const)('is left out above the alerts row when %s', (linkStatus, settings) => {
-    render(<AlertsSection linkStatus={linkStatus} settings={settings} />);
-
-    expect(theSwitch()).toBeInTheDocument();
-    expect(screen.queryByText(description)).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ['unlinked', off],
-    ['unlinked', null],
-    ['unknown', null],
-    ['linked', null],
-  ] as const)('says what the card does when there is no row (%s)', (linkStatus, settings) => {
-    render(<AlertsSection linkStatus={linkStatus} settings={settings} />);
-
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-    expect(screen.getByText(description)).toBeInTheDocument();
-  });
 });
 
 describe('AlertsSection test message', () => {
@@ -328,31 +294,21 @@ describe('AlertsSection test message', () => {
 
     const disconnect = screen.getByRole('button', { name: /disconnect/i });
     expect(testButton().parentElement).toBe(disconnect.parentElement);
+    expect(screen.getByText('No alert sent yet.').parentElement).toContainElement(disconnect);
     expect(theSwitch().compareDocumentPosition(testButton())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
   });
 
-  it('reads Sending while the message is on its way', async () => {
+  it('announces the result outside the button row', async () => {
     let finish: (result: unknown) => void = () => {};
     mocks.sendTestAlert.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     const user = userEvent.setup();
     render(<AlertsSection linkStatus="linked" settings={off} />);
 
     await user.click(testButton());
-
     expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
-    // An unsettled action would keep every later transition pending.
     await act(async () => finish({ success: true, result: 'sent' }));
-    expect(testButton()).toBeEnabled();
-  });
-
-  it('announces the result outside the button row', async () => {
-    mocks.sendTestAlert.mockResolvedValue({ success: true, result: 'sent' });
-    const user = userEvent.setup();
-    render(<AlertsSection linkStatus="linked" settings={off} />);
-
-    await user.click(testButton());
 
     const result = await screen.findByText(/test message sent/i);
     expect(result).toHaveAttribute('role', 'status');
