@@ -28,12 +28,14 @@ name/password), per
   `set_stock_alerts`, then sends the summary after the response),
   `sendTestAlert()` (5 per hour), `connectTelegram()` (10 per hour) and
   `disconnectTelegram()`.
-- `alerts-section.tsx`: one `@merqo/ui` `VendorTelegramSection` card holding
-  the Telegram connection and, below its divider, the on/off switch (cannot be
-  turned on until the link is confirmed), last sent time, quiet hours and test
-  message. Not connected with alerts off shows the connection only; the test
-  message is offered only when connected. Connect Telegram opens a pop-up with
-  the QR code, which works once for 30 minutes.
+- `alerts-section.tsx`: one `@merqo/ui` `VendorTelegramSection` card, laid
+  out like the Social links card: the header, then the "Low-stock alerts" row
+  (text left, switch right, which cannot be turned on until the link is
+  confirmed) with quiet hours and the last alert in Singapore time, then the
+  test message result, then the connection row with "Send a test message"
+  beside Disconnect. Not connected with alerts off shows the connection only;
+  the test message is offered only when connected. Connect Telegram opens a
+  pop-up with the QR code, which works once for 30 minutes.
 - `alert-settings.ts`: `readAlertSettings`, the RLS reads of
   `vendor_alert_settings` and `stock_alerts`.
 - `profile-form.tsx` — `ProfileForm({ vendorId, stallName, socialLinks,
