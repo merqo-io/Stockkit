@@ -30,7 +30,7 @@ name/password), per
   `disconnectTelegram()`.
 - `alerts-section.tsx`: one `@merqo/ui` `VendorTelegramSection` card: the
   header with the connection badge, then the "Low-stock alerts" row (text
-  left, switch right, which cannot be turned on until the link is confirmed)
+  left, switch right, which cannot be turned on until the link is confirmed, while alerts already on can be turned off)
   with the quiet hours, then the test message result, then the footer with the
   last alert in Singapore time on the left and "Send test" beside Disconnect.
   An alert up to 183 days old shows day, month and time; an older one shows the
