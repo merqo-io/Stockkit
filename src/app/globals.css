@@ -7,7 +7,7 @@
 
 @theme inline {
   /* Fonts & radius */
-  --font-sans: var(--font-lato);
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
