@@ -15,7 +15,7 @@ interface NavProps {
 
 // Server component: the shell is @merqo/ui's LandingNav and the signed-in end is its
 // LandingAccountNav client island; the dashboard uses its own DashboardNav. The
-// max-[375px] and max-[340px] variants keep the signed-out row from clipping on phones.
+// max-[...] variants keep the 20px side margins of the signed-out row on phones.
 export function Nav({ user = null }: NavProps) {
   return (
     <LandingNav
@@ -23,7 +23,7 @@ export function Nav({ user = null }: NavProps) {
         // eslint-disable-next-line @next/next/no-html-link-for-pages -- Link leaves the old hash in the URL bar on a fragment-only jump
         <a
           href="/#top"
-          className="font-display text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80 max-[375px]:text-2xl"
+          className="font-display text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80 max-[400px]:text-2xl max-[340px]:text-xl"
         >
           <BrandText />
         </a>
@@ -51,15 +51,15 @@ export function Nav({ user = null }: NavProps) {
               {/* A text link: ghost-button padding pushes the row past a 375px screen. */}
               <Link
                 href={PAGE_ROUTES.LOGIN}
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-1 text-sm whitespace-nowrap outline-none focus-visible:ring-[3px]"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-1 text-sm whitespace-nowrap outline-none focus-visible:ring-[3px] max-[340px]:px-0"
               >
                 Sign in
               </Link>
-              <Button asChild size="sm" className="min-h-11 font-semibold max-[340px]:px-2">
+              <Button asChild size="sm" className="min-h-11 font-semibold max-[360px]:px-2">
                 <a href={WAITLIST_URL}>
                   {/* One span keeps the words from becoming separate flex items, which would add the button gap between them. */}
                   <span>
-                    Join <span className="max-[375px]:hidden">the</span> waitlist
+                    Join <span className="max-[400px]:hidden">the</span> waitlist
                   </span>
                 </a>
               </Button>
