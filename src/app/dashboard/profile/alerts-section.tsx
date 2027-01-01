@@ -150,6 +150,7 @@ function switchHint(linkStatus: LinkStatus, enabled: boolean): string | undefine
     : 'Connect Telegram before you turn alerts on.';
 }
 
+// Turning off stays possible without a link.
 function LowStockAlerts({ linkStatus, settings }: Props) {
   const router = useRouter();
   const [saving, startSave] = useTransition();
@@ -199,7 +200,6 @@ function LowStockAlerts({ linkStatus, settings }: Props) {
       <Switch
         id="stock-alerts"
         checked={enabled}
-        // Turning off stays possible without a link.
         disabled={saving || (!linked && !enabled)}
         onCheckedChange={toggle}
         aria-labelledby="stock-alerts-label"
