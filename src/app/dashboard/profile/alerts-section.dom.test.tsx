@@ -270,21 +270,22 @@ describe('AlertsSection switch', () => {
 describe('AlertsSection last alert', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-12-31T04:00:00Z'));
+    vi.setSystemTime(new Date('2027-01-01T04:00:00Z'));
   });
   afterEach(() => {
     vi.useRealTimers();
   });
 
   it.each([
-    ['this year, in Singapore time', '2026-12-30T04:50:00Z', 'Last alert 30 Dec, 12:50 pm'],
+    ['late last year, in Singapore time', '2026-12-30T04:50:00Z', 'Last alert 30 Dec, 12:50 pm'],
     ['just after midnight', '2026-12-23T16:05:00Z', 'Last alert 24 Dec, 12:05 am'],
-    ['an earlier year', '2025-12-24T00:30:00Z', 'Last alert 24 Dec 2025, 8:30 am'],
-    ['a year that only differs in UTC', '2025-12-31T17:00:00Z', 'Last alert 1 Jan, 1:00 am'],
+    ['exactly 183 days ago', '2026-07-02T04:00:00Z', 'Last alert 2 Jul, 12:00 pm'],
+    ['over 183 days ago', '2026-07-02T03:59:00Z', 'Last alert 2 Jul 2026'],
+    ['a year that only differs in UTC', '2025-12-31T17:00:00Z', 'Last alert 1 Jan 2026'],
   ])('shows a time from %s', (_name, lastSentAt, text) => {
     render(<AlertsSection linkStatus="linked" settings={{ enabled: true, lastSentAt }} />);
 
-    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByText(text)).toHaveClass('text-xs');
   });
 });
 
@@ -294,7 +295,9 @@ describe('AlertsSection test message', () => {
 
     const disconnect = screen.getByRole('button', { name: /disconnect/i });
     expect(testButton().parentElement).toBe(disconnect.parentElement);
-    expect(screen.getByText('No alert sent yet.').parentElement).toContainElement(disconnect);
+    const note = screen.getByText('No alert sent yet.');
+    expect(note).toHaveClass('text-xs');
+    expect(note.closest('div')?.parentElement).toContainElement(disconnect);
     expect(theSwitch().compareDocumentPosition(testButton())).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );

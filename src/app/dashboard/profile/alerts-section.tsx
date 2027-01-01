@@ -44,15 +44,21 @@ const sentAtFormat = new Intl.DateTimeFormat('en-SG', {
   hourCycle: 'h12',
 });
 
+// Under a year, so a date without its year is unambiguous. Older ones drop the time to fit.
+const RECENT_ALERT_MS = 183 * 24 * 60 * 60 * 1000;
+
 /** Assembled from parts: the server's and the browser's ICU join them differently. */
 function lastAlertText(lastSentAt: string | null): string {
   if (!lastSentAt) return 'No alert sent yet.';
-  const partsOf = (date: Date) =>
-    Object.fromEntries(sentAtFormat.formatToParts(date).map((part) => [part.type, part.value]));
-  const sent = partsOf(new Date(lastSentAt));
-  const year = sent.year === partsOf(new Date()).year ? '' : ` ${sent.year}`;
+  const sentAt = new Date(lastSentAt);
+  const sent = Object.fromEntries(
+    sentAtFormat.formatToParts(sentAt).map((part) => [part.type, part.value])
+  );
+  if (Date.now() - sentAt.getTime() > RECENT_ALERT_MS) {
+    return `Last alert ${sent.day} ${sent.month} ${sent.year}`;
+  }
   const time = `${sent.hour}:${sent.minute} ${sent.dayPeriod.toLowerCase()}`;
-  return `Last alert ${sent.day} ${sent.month}${year}, ${time}`;
+  return `Last alert ${sent.day} ${sent.month}, ${time}`;
 }
 
 export function AlertsSection({ linkStatus, settings }: Props) {
@@ -104,7 +110,9 @@ export function AlertsSection({ linkStatus, settings }: Props) {
       description={
         rowShown ? '' : 'Get a Telegram message when a product turns low or out of stock.'
       }
-      note={settings ? lastAlertText(settings.lastSentAt) : undefined}
+      note={
+        settings ? <span className="text-xs">{lastAlertText(settings.lastSentAt)}</span> : undefined
+      }
       disconnectConsequence={DISCONNECT_CONSEQUENCE}
       onCheckConnection={() => startRefresh(() => router.refresh())}
       checking={refreshing}
