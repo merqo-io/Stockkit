@@ -124,7 +124,7 @@ shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
 `@merqo/ui` is pinned at v0.92.0, whose festive components decorate the signed-in dashboard and the sign-in page during a festival run (see `src/app/dashboard/README.md`). The profile page's Telegram alerts card connects
-Telegram and switches low-stock alerts on and off. The theme defines `--warning`, `--gold` and
+Telegram, switches low-stock alerts on and off and shows when the last alert was sent. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
