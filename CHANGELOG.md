@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Text shows in Lato as intended instead of the device's system font. Headings styled with Fraunces show it too; they also fell back to the system font. Numbers in the monospace font look as before. Lato has no medium or semibold weight, so medium labels look regular and semibold ones bold. Two unused Lato weights are no longer downloaded.
+
 ### Changed
 
 - A source comment on the Telegram alerts card moved so the release passes the Comments gate. Nothing changes on screen.

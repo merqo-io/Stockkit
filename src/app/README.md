@@ -35,6 +35,11 @@ headings stay on the plain body sans, a deliberate Persuade/Operate split.
 Its `metadata.title` is a default ("StockKit | Inventory Tracking") plus a
 `%s | StockKit` template for per-page titles; the default follows every sibling
 kit's "Name | Tagline" browser-tab shape.
+The three font variable classes sit on `<html>`: Tailwind puts the default
+`font-family` there, and a variable set any lower does not resolve at the root,
+so the page falls back to the system font. Lato has no 500 or 600, so
+`font-medium` draws as 400 and `font-semibold` as 700; `font-extrabold` draws
+as 900.
 
 `layout.tsx` also wraps the app in `@merqo/ui`'s `Providers` (next-themes
 with `defaultTheme="system"` + `enableSystem`, plus the toaster), so the `.dark` palette in
