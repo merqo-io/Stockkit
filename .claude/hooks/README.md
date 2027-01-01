@@ -10,7 +10,7 @@ harness.
 ## Contents
 
 - `block-no-verify.sh` — PreToolUse(Bash): blocks `--no-verify`/`-n` on
-  `git commit`, `HUSKY=0`/`HUSKY_SKIP_HOOKS`/`core.hooksPath=` bypasses,
+  `git commit`, `HUSKY=`/`LEFTHOOK=0`/`LEFTHOOK_SKIP`/`GIT_CONFIG_*`/`core.hooksPath` bypasses,
   direct commits to `main`, force-push to a protected branch,
   `git checkout/restore` on guard-layer files, and recursive-force `rm` on
   source directories; exit 2 blocks. A strict `&&` chain
@@ -18,9 +18,8 @@ harness.
   so it passes from a `main` checkout when the `cd` lands on a feature branch;
   anything looser keeps the starting directory as a candidate.
   `block-no-verify.test.sh` is its regression suite.
-- `post-edit-typecheck.sh` — PostToolUse(Edit|Write), `.ts`/`.tsx` files
-  only: runs incremental `tsc --noEmit` and surfaces the last 5 lines;
-  feedback-only, never blocks.
+- `block-env-access.sh`: PreToolUse(Bash): blocks commands that read or copy
+  environment files.
 - `post-edit-comment-check.sh` — PostToolUse(Edit|Write), `.ts`/`.tsx`/`.js`/
   `.jsx`/`.mjs`/`.cjs` files: flags change-narration comments (patterns from
   `../comment-hygiene-patterns.txt`, e.g. a comment starting "Changed" or
@@ -37,16 +36,13 @@ harness.
 - `skill-usage-log.sh` — PostToolUse(`Skill`): appends a
   `timestamp\tskill-name` line to `.claude/skill-usage.log`; always exits 0;
   the data source for a future skill-usage audit.
-- `stop-checks.sh` — Stop: runs `pnpm test`; on failure, tails the last 20
-  lines to stderr and exits 2 to force a fix before the turn ends;
-  short-circuits to exit 0 when `stop_hook_active` is true, avoiding a
-  re-entry loop.
-- `subagent-stop.sh` — SubagentStop: if a subagent left uncommitted
-  `.ts`/`.tsx` changes (working tree or staged), runs `tsc --noEmit` and
-  exits 2 with the last 20 lines of errors, blocking a handback of broken
-  code.
-- `user-prompt-guard.cjs` — UserPromptSubmit: injection phrases emit advisory
-  context; detected credentials block the prompt with exit 2.
+- `stop-checks.sh`: Stop: typechecks and runs the tests of uncommitted
+  changes within `STOP_GATE_LIMIT` seconds; exit 2 forces a fix, at most three
+  times, then it reports `UNVERIFIED:`.
+- `lib-stdin.sh`, `lib-json.sh`: bounded stdin read and JSON parsing shared by
+  the hooks.
+- `user-prompt-guard.cjs`: UserPromptSubmit: injection phrases emit advisory
+  context; detected credentials or unreadable input block the prompt with exit 2.
 
 ## Connectivity
 

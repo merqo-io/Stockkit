@@ -4,8 +4,14 @@
 
 The git-hook layer (husky v9 — no native binary, so nothing for Windows
 Smart App Control to block, unlike lefthook's unsigned `lefthook.exe`).
-`pnpm install`'s `prepare` script runs `husky`, which points
-`core.hooksPath` at this directory.
+`pnpm install` no longer installs husky.
+
+`lefthook.yml` replaces this layer. A clone whose `core.hooksPath` still
+points into this folder runs these hooks only where husky's generated,
+untracked underscore folder exists: a new worktree or fresh checkout folder has
+none, so no hook runs there. On such a clone `pnpm install` fails with a message (outside CI
+and Vercel); run `git config --unset core.hooksPath`, then
+`pnpm exec lefthook install`. The folder is removed in a follow-up change.
 
 ## Contents
 
@@ -33,7 +39,7 @@ Husky invokes `pre-commit`/`commit-msg`/`pre-push` directly by name — no
 central config file (unlike lefthook's `lefthook.yml`). `commit-msg` passes
 husky's message-file path straight through as `$1`, a plain argv element;
 this is why the Windows-path-with-space argv-rejoin wrapper
-`.lefthook/commit-msg/commit-msg.sh` used to need (lefthook's `{1}` template
+lefthook used to need here (its `{1}` template
 substitution mis-quoted when the checkout path itself contains a space, as
 this repo's does — "Merqo Business") is gone, not ported. `pre-push`
 separately runs `.claude/verify-harness.sh` and the full

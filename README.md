@@ -57,6 +57,8 @@ The staff `/admin` pages use the shared admin templates from `@merqo/ui`. The ov
 
 The `/mfa` two-step sign-in form is the shared `MfaForm` from `@merqo/ui` behind a thin local adapter (`src/app/mfa/mfa-form.tsx`) that wires Supabase enrol and verify.
 
+`/legal/terms` and `/legal/privacy` are Server Components that render `LegalPage` from `@merqo/ui`, so the legal text and the Markdown renderer are not sent to the browser.
+
 The stock-history CSV export, its file download and the viewport checks in the dashboard tour and products list use the shared `toCsv`, `downloadCsv` and `useMediaQuery` from `@merqo/ui`.
 
 Archiving a product shows an Undo toast and saves when it closes; the product search has a clear button. The admin console now has a "Back to dashboard" link in its nav, uses the shared page header, and shows flat bordered panels and tiles; a vendor with no waste ratio shows "None" instead of a dash. Signed-in visits to the landing pages no longer return a 500.
@@ -102,8 +104,8 @@ dashboard, SSO handles auth, this is pure in-product navigation. A vendor's
 plan is a cache of the entitlement merqo pushes to `POST /api/merqo/entitlement`
 (`stockkit.vendor_entitlements`, migration `0025`); StockKit holds no price or
 plan toggle of its own. A
-mechanical comment-hygiene check (templateCentral 5.13.0's pattern list)
-runs on every edit and in CI, flagging change-narration comments and
+mechanical comment-hygiene check
+runs on every edit, at commit and in CI, flagging change-narration comments and
 oversized comment blocks. `pnpm-workspace.yaml`'s `overrides` force-patches
 transitive dependency CVEs, both from Next.js's own bundled deps
 (`sharp`/`postcss`/`nanoid`) and dev-only tooling (`undici`/`fast-uri`/
@@ -111,7 +113,7 @@ transitive dependency CVEs, both from Next.js's own bundled deps
 via eslint and `@stryker-mutator/core`, `qs`, pulled in via
 `@stryker-mutator/core`'s `typed-rest-client`, and
 `postcss-selector-parser` (pinned to 7.1.8), pulled in via `@tailwindcss/typography`) — each entry
-comments its advisory ID. `.claude/deps-gate.sh` (a fail-closed `pnpm audit --prod` high/critical gate) hard-gates
+comments its advisory ID. `.claude/ci-gates.sh deps` (a fail-closed dependency audit) hard-gates
 CI; bump the relevant floor here when a new advisory lands rather than
 waiting on the upstream package to update.
 
@@ -121,8 +123,8 @@ Next.js 16.4.6 (App Router, Turbopack) · TypeScript strict · Tailwind v4 ·
 shadcn/ui (new-york) · Supabase (`@supabase/ssr` — auth, Postgres, RLS) ·
 React Hook Form · Zod · Vitest 4 · pnpm.
 
-`@merqo/ui` is pinned at v0.89.0, whose festive components decorate the signed-in dashboard and the sign-in page during a festival run (see `src/app/dashboard/README.md`). The profile page's Telegram alerts card connects
-Telegram and switches low-stock alerts on and off. The theme defines `--warning`, `--gold` and
+`@merqo/ui` is pinned at v0.92.0, whose festive components decorate the signed-in dashboard and the sign-in page during a festival run (see `src/app/dashboard/README.md`). The profile page's Telegram alerts card connects
+Telegram, switches low-stock alerts on and off (turning them off needs no link) and shows when the last alert was sent. The theme defines `--warning`, `--gold` and
 `--gold-foreground` (light and dark) for the shared `Badge` variants, and the
 unit picker's `Command` comes from `@merqo/ui/primitives`, so there is no
 local `src/components/ui/`.
@@ -327,9 +329,9 @@ pnpm check      # prettier --check + eslint + tsc --noEmit + route-logging check
 pnpm format     # prettier --write
 ```
 
-`prepare` (`husky`) runs automatically on `pnpm install` and wires up the
-git hooks in `.husky/` (no native binary, so nothing for Windows Smart App
-Control to block).
+`prepare` (`lefthook install`) runs on `pnpm install` and wires up the git
+hooks in `lefthook.yml`. On a clone that used husky it fails until you run
+`git config --unset core.hooksPath`, then `pnpm exec lefthook install`.
 
 Tests: `*.dom.test.tsx` for full RTL+jsdom component-render tests,
 `*.test.ts`/`*.test.tsx` for logic-only tests — see AGENTS.md. Every
@@ -422,9 +424,9 @@ The shared UI dependency is pinned to immutable commit 272bf23cfbdf53e50fa6366a6
 
 Component reuse decisions and preserved behavior are documented in [the cleanup spec](docs/meta/2026-10-10-component-reuse-spec.md). Stock reason labels and password fields are shared locally; product details expose the existing Pro CSV export action.
 
-The AI harness follows templateCentral 7.2.2: hook commands are anchored on the project directory, and the guard against committing to `main` reads the branch of the directory a command runs in (a strict `&&` chain only by the directories git runs in). The dependency audit is the fail-closed `.claude/deps-gate.sh`, with expiring suppressions only in `.claude/dep-audit-allow.txt`. `docs/meta/templatecentral-adoption-log.md` lists what was adopted. `AGENTS.md` is kept under 200 lines; the file layout and full data model live in `docs/FILE-LAYOUT.md` and `docs/DATA-MODEL.md`.
+The AI harness follows Protostar 9.0.2 (formerly templateCentral); `docs/harness.md` describes its gates. Hook commands are anchored on the project directory, and the guard against committing to `main` reads the branch of the directory a command runs in (a strict `&&` chain only by the directories git runs in). The dependency audit is fail-closed, with expiring suppressions only in `.claude/dep-audit-allow.txt`. Findings that predate a gate are recorded in `.claude/gate-baseline.txt`. `docs/meta/templatecentral-adoption-log.md` lists what was adopted. `AGENTS.md` is kept under 200 lines; the file layout and full data model live in `docs/FILE-LAYOUT.md` and `docs/DATA-MODEL.md`.
 
-Line 1 of `AGENTS.md` carries the templateCentral version marker (`nextjs@7.2.2`), matching `.claude/harness.json`.
+Line 1 of `AGENTS.md` carries the Protostar schema marker; the plugin version is in `.claude/harness.json`.
 
 ## Security headers and MFA
 

@@ -1,8 +1,10 @@
-ARG NODE=node:24-alpine
-ARG NODE_BUILD=node:24-alpine
+# Base images are pinned by digest (scripts/check-dockerfile.sh); bump tag and digest together:
+# `docker buildx imagetools inspect <image>:<tag>`.
+ARG NODE=node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+ARG NODE_BUILD=node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 ARG APP_UID=1001
 ARG APP_GID=1001
-ARG APP_USERNAME=container-user
+ARG APP_USER=container-user
 ARG APP_GROUPNAME=container-group
 ARG APP_DIR=/app
 ARG PORT=3000
@@ -11,7 +13,7 @@ FROM ${NODE_BUILD} AS base
 ARG APP_DIR
 ARG APP_UID
 ARG APP_GID
-ARG APP_USERNAME
+ARG APP_USER
 ARG APP_GROUPNAME
 
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -22,13 +24,19 @@ WORKDIR ${APP_DIR}
 RUN apk add --no-cache dumb-init ca-certificates \
     && apk upgrade --no-cache \
     && addgroup -g ${APP_GID} ${APP_GROUPNAME} \
-    && adduser -S -u ${APP_UID} -h ${APP_DIR} -s /sbin/nologin -G ${APP_GROUPNAME} ${APP_USERNAME}
+    && adduser -S -u ${APP_UID} -h ${APP_DIR} -s /sbin/nologin -G ${APP_GROUPNAME} ${APP_USER}
 
 FROM base AS deps
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* pnpm-workspace.yaml* ./
+# The package manager version comes from package.json: install the manager at the version package.json pins.
 RUN \
-  if [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  elif [ -f yarn.lock ]; then yarn --frozen-lockfile; \
+  pm="$(node -p "String(require('./package.json').packageManager || '').split('+')[0]")" || exit 1; \
+  if [ -f pnpm-lock.yaml ]; then \
+    case "$pm" in pnpm@[0-9]*) npm install -g "pnpm@${pm#pnpm@}" && pnpm i --frozen-lockfile ;; \
+      *) echo 'pnpm-lock.yaml needs "packageManager": "pnpm@<version>" in package.json' >&2; exit 1 ;; esac; \
+  elif [ -f yarn.lock ]; then \
+    case "$pm" in yarn@1.*) npm install -g "yarn@${pm#yarn@}" && yarn --frozen-lockfile ;; \
+      *) echo 'yarn.lock needs "packageManager": "yarn@1.<minor>.<patch>" in package.json' >&2; exit 1 ;; esac; \
   elif [ -f package-lock.json ]; then npm ci; \
   else echo "Lockfile not found." && exit 1; \
   fi
@@ -37,7 +45,7 @@ FROM deps AS builder
 ENV NODE_OPTIONS=--max-old-space-size=4096
 COPY ./ ./
 RUN \
-  if [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
+  if [ -f pnpm-lock.yaml ]; then pnpm run build; \
   elif [ -f yarn.lock ]; then yarn run build; \
   elif [ -f package-lock.json ]; then npm run build; \
   else echo "Lockfile not found." && exit 1; \
@@ -46,8 +54,8 @@ RUN \
 FROM deps AS dev
 ENV NODE_ENV="development"
 COPY ./ ./
-RUN apk add --no-cache curl
-RUN chmod +x docker-entrypoint.sh
+RUN apk add --no-cache curl \
+    && chmod +x docker-entrypoint.sh
 ENTRYPOINT ["./docker-entrypoint.sh"]
 CMD ["dev"]
 
