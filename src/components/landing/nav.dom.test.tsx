@@ -33,6 +33,7 @@ describe('Nav', () => {
     expect(link.getAttribute('href')).toBe('/login');
     expect(link.className).toContain('min-h-11');
     expect(link.className).toContain('min-w-11');
+    expect(link.className).toContain('whitespace-nowrap');
   });
 
   it('keeps the signed-out actions at least 44px tall', () => {
@@ -42,14 +43,28 @@ describe('Nav', () => {
     }
   });
 
-  it('shrinks the wordmark and drops "the" from the CTA below 360px', () => {
+  it('shrinks the wordmark and drops "the" from the CTA below 400px', () => {
     render(<Nav />);
     const wordmark = screen.getByRole('link', { name: 'StockKit' });
-    expect(wordmark.className).toContain('max-[360px]:text-2xl');
+    expect(wordmark.className).toContain('max-[400px]:text-2xl');
     const cta = screen.getByRole('link', { name: 'Join the waitlist' });
     expect(cta.textContent).toBe('Join the waitlist');
-    const the = cta.querySelector('[class="max-[360px]:hidden"]');
+    const the = cta.querySelector('[class="max-[400px]:hidden"]');
     expect(the?.textContent).toBe('the');
+  });
+
+  it('tightens the CTA padding below 360px so both side margins stay', () => {
+    render(<Nav />);
+    const cta = screen.getByRole('link', { name: 'Join the waitlist' });
+    expect(cta.className).toContain('max-[360px]:px-2');
+  });
+
+  it('shrinks the wordmark and Sign in padding once more below 340px', () => {
+    render(<Nav />);
+    expect(screen.getByRole('link', { name: 'StockKit' }).className).toContain(
+      'max-[340px]:text-xl'
+    );
+    expect(screen.getByRole('link', { name: 'Sign in' }).className).toContain('max-[340px]:px-0');
   });
 
   it('shows Dashboard and the account menu when signed in', () => {

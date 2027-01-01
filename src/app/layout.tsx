@@ -9,7 +9,7 @@ import './globals.css';
 const lato = Lato({
   variable: '--font-lato',
   subsets: ['latin'],
-  weight: ['100', '300', '400', '700', '900'],
+  weight: ['400', '700', '900'],
 });
 
 const geistMono = Geist_Mono({
@@ -37,10 +37,13 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className="no-scrollbar">
-      <body
-        className={`${lato.variable} ${geistMono.variable} ${fraunces.variable} relative antialiased`}
-      >
+    <html
+      lang="en"
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={`${lato.variable} ${geistMono.variable} ${fraunces.variable} no-scrollbar`}
+    >
+      <body className="relative antialiased">
         {/* `defaultTheme="system"` + `enableSystem` (next-themes' own default,
             spelled out here so it isn't lost to a future edit) makes the
             already-built `.dark` palette in globals.css reachable via OS/

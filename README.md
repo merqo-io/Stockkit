@@ -8,15 +8,18 @@ see stock value and low-stock flags on a dashboard. The landing footer
 matches QKit's exactly (`layout="compact"`, single-row wordmark, `a merqo kit` tagline, `© 2026 merqo`, sign-in
 link, no bottom CTA band above it), and the page's `BackToTop` button and
 "Join the waitlist" CTA size match the cross-kit landing-page parity pass.
+The signed-out landing header keeps the same 20px margin on both sides on phones
+by using a smaller wordmark and a shorter button label below 400px (see
+`src/components/landing/README.md`).
 Google OAuth sign-in forces the consent screen
 to English (`hl=en`), matching the same fix in PayKit and merqo. The Free
 plan's 20-active-product cap is enforced in Postgres against both new
 inserts and reactivating a deactivated product, not just in the app layer
 (`supabase/migrations/0011_product_limit_rls.sql`,
 `0012_product_reactivation_limit.sql`). Display font is Fraunces
-(`src/app/layout.tsx`), the shared family face every merqo kit now uses —
-see `docs/business/2026-08-13-typography-family-standard.md` in the
-workspace root for why. Dark theme is reachable via OS/browser preference
+(`src/app/layout.tsx`), the shared family face every merqo kit now uses (see
+`docs/business/2026-08-13-typography-family-standard.md` in the workspace root
+for why); body text is Lato, with the font variable classes on `<html>`. Dark theme is reachable via OS/browser preference
 (`ThemeProvider`'s `defaultTheme="system"`) or a manual Light/Dark/System
 override in the signed-in dashboard's `@merqo/ui` `AccountMenu` (v0.19.0+) —
 no kit-local toggle on the public landing page anymore. Brand theme is
