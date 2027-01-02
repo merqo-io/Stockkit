@@ -15,7 +15,6 @@ and its verifier.
 - `allowed-licences.txt`, `licence-exceptions.txt`, `registry-hosts.txt`, `release-age-exclude.txt`, `change-size-exclude.txt`, `bundle-budget.txt`, `complexity-ignore-allow.txt`, `test-count.txt`: the gates' allow-lists and budgets
 - `review-checklist.txt`, `review-checklist-stack.txt`, `agents/code-reviewer.md`: the pre-merge review
 - `harness-reviewed.txt`, `seeded-paths.txt`: which seeded files are kept local, and what the refresh seeded
-- `deps-gate.sh`: unused; removed together with `.husky/`
 - `comment-hygiene-patterns.txt`: the shared change-narration pattern list read by `hooks/post-edit-comment-check.sh` and `scripts/check-comments.sh`
 - `hooks/`: the lifecycle scripts `settings.json` wires up (`hooks/README.md`)
 - `regen-harness.sh`: human-run only; rewrites `origin_hash` values in `harness.json` to bless an intentional harness edit

@@ -20,7 +20,7 @@ both link sets rendering with the right `href`s.
 `@merqo/ui`'s `Providers` mounts the theme provider and the toaster
 (rich colours for error/success toasts); there is no local copy. It doesn't wrap any
 client-side data-fetching context (no `QueryClientProvider`) — this app
-uses Server Components + Server Actions throughout, per AGENTS.md, so
+uses Server Components + Server Actions throughout, so
 there's nothing for one to do.
 
 ## Shared package note

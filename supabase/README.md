@@ -40,8 +40,8 @@ configured in this app's dev/CI environment, and why every `/dashboard` page
 is `revalidate = 0` as a result. `tests/` is run standalone (`supabase test
 db`) against a freshly-migrated database and is independent of the Next.js
 app; it's the authoritative check that `migrations/`'s RLS policies actually
-hold cross-vendor isolation, and is referenced directly from `AGENTS.md`'s
-"RLS isolation" note.
+hold cross-vendor isolation; CI's `db` job runs it (see
+`.github/workflows/README.md`).
 
 ## Parent
 
