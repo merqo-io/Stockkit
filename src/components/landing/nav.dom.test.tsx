@@ -51,6 +51,8 @@ describe('Nav', () => {
     render(<Nav />);
     const wordmark = screen.getByRole('link', { name: 'StockKit' });
     expect(wordmark.className).toContain('max-[400px]:text-2xl');
+    expect(wordmark.className).toContain('focus-visible:ring-2');
+    expect(wordmark.className).toContain('focus-visible:ring-ring ');
     const cta = screen.getByRole('link', { name: 'Join the waitlist' });
     expect(cta.textContent).toBe('Join the waitlist');
     const the = cta.querySelector('[class="max-[400px]:hidden"]');
