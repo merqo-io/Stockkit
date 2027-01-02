@@ -34,6 +34,10 @@ describe('Nav', () => {
     expect(link.className).toContain('min-h-11');
     expect(link.className).toContain('min-w-11');
     expect(link.className).toContain('whitespace-nowrap');
+    expect(link.className).toContain('focus-visible:ring-2');
+    expect(link.className).toContain('focus-visible:ring-ring ');
+    expect(link.className).toContain('focus-visible:ring-offset-2');
+    expect(link.className).not.toMatch(/ring-ring\/50|ring-\[3px\]/);
   });
 
   it('keeps the signed-out actions at least 44px tall', () => {
