@@ -2,6 +2,14 @@
 
 Moved out of `AGENTS.md` to keep the always-loaded context small.
 
+## Protostar 9.0.3 review (2027-01-03)
+
+`harness.json` moved 9.0.2 to 9.0.3 with `harness-refresh.sh`. The content
+change is `scripts/check-docs.sh`, which accepts a relative path argument; the
+older copy refused every Markdown commit on Windows. The same change trims
+`AGENTS.md`, speeds up CI, and removes `.husky/` and `.claude/deps-gate.sh`,
+which nothing calls.
+
 ## Protostar 9.0.2 review (2026-12-31)
 
 templateCentral is now Protostar. `harness.json` moved 7.2.2 to 9.0.2 with

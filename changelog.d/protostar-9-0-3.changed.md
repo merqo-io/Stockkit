@@ -1,0 +1,1 @@
+- Internal tooling refresh: faster automated checks and tidier project docs. Nothing changes in the app.
