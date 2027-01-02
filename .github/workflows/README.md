@@ -8,7 +8,9 @@ and `security.yml` (gitleaks secret scan, dependency audit, CodeQL).
 
 ## Contents
 
-- `ci.yml` — triggers on push to `main` or `staging` and on every PR. Workflow-level
+- `ci.yml` — triggers on push to `main` or `staging` and on every PR; every job is
+  skipped for the `staging-sync` push to `staging`, which repeats a commit also
+  tested on `main`. Workflow-level
   `permissions: contents: read` gives every job a read-only token; a job that
   needs more must declare it itself. Jobs: `test`
   ("check + unit": `pnpm install --frozen-lockfile`, `.claude/verify-harness.sh`,
@@ -21,7 +23,7 @@ and `security.yml` (gitleaks secret scan, dependency audit, CodeQL).
   bundle budget, then smoke-tests the built app; its
   `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` is a fixed fake key that keeps the
   bundle size repeatable, never a deployment setting); `db` ("db (migrations +
-  pgTAP RLS)" — `supabase start` applies every migration in
+  pgTAP RLS)" — `supabase db start` applies every migration in
   `supabase/migrations/`, failing the job if one is malformed, then
   `supabase test db` runs the pgTAP suite in `supabase/tests/`, then a step
   `CALL`s `stockkit.apply_all_qkit_sales()` on CI-only fixtures, which pgTAP
@@ -67,7 +69,7 @@ every file in `supabase/migrations/` applying cleanly and on
 see `.claude/README.md`. `security.yml` is what the `secret-scan`
 step in `lefthook.yml` mirrors locally, minus CodeQL/audit.
 
-The `readme-freshness` gate skips `.claude/.harness-base/`, a snapshot of seeded harness files with no READMEs of its own.
+The `readme-freshness` gate skips `.claude/.harness-base/`, a snapshot of seeded harness files with no READMEs of its own, and `changelog.d/`, so a PR that only adds a changelog fragment passes.
 
 ## Parent
 
