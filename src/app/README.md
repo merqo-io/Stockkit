@@ -13,6 +13,7 @@ to; `auth/callback/` and `api/` are plain Route Handlers; `auth/confirm/` is the
 and the `.tap-area` utility, and its `prefers-reduced-motion` block switches off
 pulse, spin and the tw-animate enter/exit animations. The landing has no
 entrance animation, so there is no `fade-rise` keyframe.
+Its base layer draws the default focus outline in the full `ring` colour, never at reduced opacity, which falls under 3:1 contrast.
 It also defines the `--success` token (the stock-ok green, darker in light mode and lighter in dark mode) that the shared `DeltaPill` reads as `text-success`.
 It also defines `--warning`, `--gold` and `--gold-foreground` (light and dark, text at least 4.5:1) for the shared `Badge` `warning` and `gold` variants.
 `globals.css`'s `@source` includes `node_modules/@merqo/ui/dist` so the

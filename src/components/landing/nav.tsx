@@ -23,7 +23,7 @@ export function Nav({ user = null }: NavProps) {
         // eslint-disable-next-line @next/next/no-html-link-for-pages -- Link leaves the old hash in the URL bar on a fragment-only jump
         <a
           href="/#top"
-          className="font-display text-3xl font-semibold tracking-tight transition-opacity hover:opacity-80 max-[400px]:text-2xl max-[340px]:text-xl"
+          className="font-display focus-visible:ring-ring focus-visible:ring-offset-background rounded-sm text-3xl font-semibold tracking-tight transition-opacity outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-offset-2 max-[400px]:text-2xl max-[340px]:text-xl"
         >
           <BrandText />
         </a>

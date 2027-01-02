@@ -1,0 +1,1 @@
+- Keyboard focus outlines are drawn in the full ring colour instead of half strength, and the landing page wordmark shows a focus ring when you Tab to it.
