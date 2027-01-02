@@ -51,7 +51,7 @@ export function Nav({ user = null }: NavProps) {
               {/* A text link: ghost-button padding pushes the row past a 375px screen. */}
               <Link
                 href={PAGE_ROUTES.LOGIN}
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-1 text-sm whitespace-nowrap outline-none focus-visible:ring-[3px] max-[340px]:px-0"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-offset-2 max-[340px]:px-0"
               >
                 Sign in
               </Link>

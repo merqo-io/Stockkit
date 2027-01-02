@@ -1,0 +1,2 @@
+- Cards are flat: they keep their border and lose the shadow.
+- The keyboard focus outline on buttons, links and fields, including Sign in on the landing page, is solid and easier to see.
